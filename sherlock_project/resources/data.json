@@ -2333,11 +2333,10 @@
     "username_claimed": "blue"
   },
   "Replicate": {
-      "errorType": "status_code",
-      "url": "https://replicate.com/{}",
-      "urlMain": "https://replicate.com/",
-      "username_claimed": "meta",
-      "username_unclaimed": "noonewouldeverusethis7"
+    "errorType": "status_code",
+    "url": "https://replicate.com/{}",
+    "urlMain": "https://replicate.com/",
+    "username_claimed": "meta"
   },
   "ResearchGate": {
     "errorType": "response_url",
