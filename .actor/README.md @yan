@@ -20,8 +20,8 @@ This Actor wraps the [Sherlock Project](https://sherlockproject.xyz/) to provide
 ### Apify CLI
 
 ```bash
-apify call YOUR_USERNAME/sherlock --input='{
-  "usernames": ["johndoe", "janedoe"]
+apify call @puspasofyan_/sherlock --input='{
+  "@puspasofyan_": ["johndoe", "janedoe"]
 }'
 ```
 
