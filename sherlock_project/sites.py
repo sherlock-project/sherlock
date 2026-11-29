@@ -6,12 +6,67 @@ This is the raw data that will be used to search for usernames.
 from __future__ import annotations
 
 import json
+import os
 import requests
 import secrets
 
 
 MANIFEST_URL = "https://data.sherlockproject.xyz"
 EXCLUSIONS_URL = "https://raw.githubusercontent.com/sherlock-project/sherlock/refs/heads/exclusions/false_positive_exclusions.txt"
+
+BUNDLED_MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "resources", "data.json")
+
+
+def _load_manifest_url(data_file_path):
+    """Download and parse a manifest from a URL."""
+    # Reference is to a URL.
+    try:
+        response = requests.get(url=data_file_path, timeout=30)
+    except Exception as error:
+        raise FileNotFoundError(
+            f"Problem while attempting to access data file URL '{data_file_path}':  {error}"
+        )
+
+    if response.status_code != 200:
+        # Include the status code and a short body snippet so users
+        # can tell the difference between e.g. a 404 (URL moved),
+        # 5xx (host outage), or a captive-portal HTML page.
+        body_snippet = response.text[:200].strip()
+        raise FileNotFoundError(
+            f"Bad response while accessing data file URL "
+            f"'{data_file_path}': HTTP {response.status_code} "
+            f"{response.reason}. "
+            f"Response body starts with: {body_snippet!r}"
+        )
+    try:
+        site_data = response.json()
+    except Exception as error:
+        raise ValueError(
+            f"Problem parsing json contents at '{data_file_path}':  {error}."
+        )
+
+    return site_data
+
+
+def _load_manifest_file(data_file_path):
+    """Read and parse a manifest from a local file."""
+    # Reference is to a file.
+    try:
+        with open(data_file_path, "r", encoding="utf-8") as file:
+            try:
+                site_data = json.load(file)
+            except Exception as error:
+                raise ValueError(
+                    f"Problem parsing json contents at '{data_file_path}':  {error}."
+                )
+
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Problem while attempting to access "
+                                f"data file '{data_file_path}'."
+                                )
+
+    return site_data
+
 
 class SiteInformation:
     def __init__(self, name, url_home, url_username_format, username_claimed,
@@ -121,54 +176,29 @@ class SitesInformation:
         if do_not_exclude is None:
             do_not_exclude = []
 
-        if not data_file_path:
+        using_default_manifest = not data_file_path
+        if using_default_manifest:
             # The default data file is the live data.json which is in the GitHub repo. The reason why we are using
             # this instead of the local one is so that the user has the most up-to-date data. This prevents
             # users from creating issue about false positives which has already been fixed or having outdated data
             data_file_path = MANIFEST_URL
 
         if data_file_path.lower().startswith(("http://", "https://")):
-            # Reference is to a URL.
             try:
-                response = requests.get(url=data_file_path, timeout=30)
-            except Exception as error:
-                raise FileNotFoundError(
-                    f"Problem while attempting to access data file URL '{data_file_path}':  {error}"
-                )
-
-            if response.status_code != 200:
-                # Include the status code and a short body snippet so users
-                # can tell the difference between e.g. a 404 (URL moved),
-                # 5xx (host outage), or a captive-portal HTML page.
-                body_snippet = response.text[:200].strip()
-                raise FileNotFoundError(
-                    f"Bad response while accessing data file URL "
-                    f"'{data_file_path}': HTTP {response.status_code} "
-                    f"{response.reason}. "
-                    f"Response body starts with: {body_snippet!r}"
-                )
-            try:
-                site_data = response.json()
-            except Exception as error:
-                raise ValueError(
-                    f"Problem parsing json contents at '{data_file_path}':  {error}."
-                )
-
+                site_data = _load_manifest_url(data_file_path)
+            except (FileNotFoundError, ValueError) as error:
+                if not using_default_manifest:
+                    raise
+                # The default remote manifest is unreachable (offline, outage,
+                # captive portal, an old release pointing at a moved URL...).
+                # Fall back to the manifest bundled with this release rather
+                # than refusing to run at all (#2924).
+                print(f"Warning: {error}")
+                print("Warning: Falling back to the site list bundled with this version of Sherlock.")
+                data_file_path = BUNDLED_MANIFEST_PATH
+                site_data = _load_manifest_file(data_file_path)
         else:
-            # Reference is to a file.
-            try:
-                with open(data_file_path, "r", encoding="utf-8") as file:
-                    try:
-                        site_data = json.load(file)
-                    except Exception as error:
-                        raise ValueError(
-                            f"Problem parsing json contents at '{data_file_path}':  {error}."
-                        )
-
-            except FileNotFoundError:
-                raise FileNotFoundError(f"Problem while attempting to access "
-                                        f"data file '{data_file_path}'."
-                                        )
+            site_data = _load_manifest_file(data_file_path)
 
         if not isinstance(site_data, dict):
             raise ValueError(

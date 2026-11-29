@@ -9,8 +9,6 @@ from sherlock_interactives import Interactives, InteractivesSubprocessError
 from sherlock_project import sherlock
 from sherlock_project.sites import SiteInformation
 from sherlock_project.result import QueryResult, QueryStatus
-from sherlock_interactives import Interactives
-from sherlock_interactives import InteractivesSubprocessError
 
 def test_remove_nsfw(sites_obj):
     nsfw_target: str = 'Xvideos'

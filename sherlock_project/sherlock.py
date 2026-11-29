@@ -20,10 +20,12 @@ except ImportError:
 
 import csv
 import math
+import threading
 import signal
 import pandas as pd
 import os
 import re
+from urllib.parse import urlparse
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from json import loads as json_loads
 from typing import Optional
@@ -166,6 +168,37 @@ def interpolate_string(input_object, username):
     return input_object
 
 
+def safe_result_filename(username: str) -> str:
+    """Reduce a username to a single, safe filename component.
+
+    Result files are named after the username, so a username containing path
+    separators (for example "../poc" or an absolute path) would otherwise make
+    the result file escape the output folder. Both "/" and "\\" are treated as
+    separators on every platform.
+
+    Raises ValueError if nothing usable remains (e.g. "..", "." or "a/").
+    """
+    filename = username.replace("\\", "/").split("/")[-1]
+    if filename in ("", ".", "..") or "\x00" in filename:
+        raise ValueError(f"username {username!r} cannot be used to name a result file")
+    return filename
+
+
+def url_host_is_valid(url: str) -> bool:
+    """Return False when the host name of url cannot be a valid DNS name.
+
+    Each dot-separated label must be 1-63 characters long and the whole name
+    at most 253 characters, otherwise urllib3 refuses to connect with
+    LocationParseError ("label empty or too long").
+    """
+    host = urlparse(url).hostname
+    if not host:
+        return False
+    if len(host) > 253:
+        return False
+    return all(0 < len(label) <= 63 for label in host.split("."))
+
+
 def check_for_parameter(username):
     """checks if {?} exists in the username
     if exist it means that sherlock is looking for more multiple username"""
@@ -187,14 +220,17 @@ def check_message_query_status(response_text, errors, status_code) -> QueryStatu
     """Determine the query status for a "message"-type site.
 
     The absence of the "not found" message is only meaningful when the server
-    actually answered the request. On a server error (HTTP 5xx) the body cannot
-    be trusted, so the status is UNKNOWN rather than a false CLAIMED.
+    actually answered the request. On a server error (HTTP 5xx) or a rate limit
+    (HTTP 429) the body cannot be trusted, so the status is UNKNOWN rather than
+    a false CLAIMED.
     """
     if isinstance(errors, str):
         errors = [errors]
     if any(error in response_text for error in errors):
         return QueryStatus.AVAILABLE
-    if status_code >= 500:
+    # 429 Too Many Requests: the body is a rate-limit notice, not the
+    # profile page, so a missing "not found" marker proves nothing.
+    if status_code >= 500 or status_code == 429:
         return QueryStatus.UNKNOWN
     return QueryStatus.CLAIMED
 
@@ -281,8 +317,15 @@ def sherlock(
         # An empty username is invalid for every site, even if the site's
         # regexCheck happens to match it or the site has no regexCheck at all
         regex_check = net_info.get("regexCheck")
+        # A username can also produce a URL whose host name is not valid
+        # (e.g. "alice." or a 70 character name on https://{}.example.com).
+        # urllib3 raises LocationParseError for those, so skip them as
+        # illegal for this site instead of sending the request (#2970).
         if username == "" or (
             regex_check and re.search(regex_check, username) is None
+        ) or not url_host_is_valid(url) or (
+            net_info.get("urlProbe") is not None
+            and not url_host_is_valid(interpolate_string(net_info["urlProbe"], username))
         ):
             # No need to do the check at the site: this username is not allowed.
             results_site["status"] = QueryResult(
@@ -431,7 +474,10 @@ def sherlock(
             r'<span id="challenge-error-text">', # 2024-11-11 Cloudflare error page
             r'AwsWafIntegration.forceRefreshToken', # 2024-11-11 Cloudfront (AWS)
             r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:', # 2024-04-09 PerimeterX / Human Security
-            r'name="jsc_token"', # 2026-11-08 Reddit JS challenge page
+            r'name="jsc_token"', # 2026-11-08 Reddit JS challenge page (#3183)
+            r"fetch('/validate-captcha', {", # 2026-11-17 DDoS-Guard captcha page, baby.ru (#3236)
+            r'Client does not have access rights to the content so server is rejecting to give proper response.', # 2026-11-10 DDoS-Guard 403 page, AniWorld (#3202)
+            r'SlardarWAF', # 2025-05-17 TikTok SlardarWAF / ByteDance (#2958)
         ]
 
         WAFHitHeaders = {
@@ -445,7 +491,7 @@ def sherlock(
             query_status = QueryStatus.WAF
 
         elif any(
-            r.headers.get(header_name, "").lower() == expected_value
+            (getattr(r, "headers", None) or {}).get(header_name, "").lower() == expected_value
             for header_name, expected_value in WAFHitHeaders.items()
         ):
             query_status = QueryStatus.WAF
@@ -564,15 +610,36 @@ def timeout_check(value):
             f"Invalid timeout value: {value}. Timeout must be a finite, positive number."
         )
 
+    # Values above the platform's maximum wait time (about 292 years) make
+    # socket.settimeout() raise OverflowError deep inside urllib3, which
+    # would crash the whole run instead of being reported per site.
+    if float_value > threading.TIMEOUT_MAX:
+        raise ArgumentTypeError(
+            f"Invalid timeout value: {value}. Timeout must not exceed "
+            f"{int(threading.TIMEOUT_MAX)} seconds."
+        )
+
     return float_value
 
 
 def handler(signal_received, frame):
-    """Exit gracefully without throwing errors
+    """Exit immediately and quietly on Ctrl-C (SIGINT).
+
+    Requests run in non-daemon ThreadPoolExecutor workers. A plain sys.exit()
+    makes the interpreter join those threads at shutdown, so Sherlock keeps
+    running until every in-flight request finishes or times out (up to
+    --timeout seconds, 60 by default), and Python 3.13+ also prints a
+    "Exception ignored on threading shutdown" traceback on a second Ctrl-C.
+    Flush what has been printed so far and leave without waiting (#2756).
 
     Source: https://www.devdungeon.com/content/python-catch-sigint-ctrl-c
     """
-    sys.exit(0)
+    try:
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except Exception:
+        pass
+    os._exit(130)
 
 
 def pull_request_manifest_url(status_code: int, payload) -> str:
@@ -605,6 +672,73 @@ def pull_request_manifest_url(status_code: int, payload) -> str:
         "https://raw.githubusercontent.com/sherlock-project/sherlock/"
         f"{sha}/sherlock_project/resources/data.json"
     )
+
+
+def report_path(username, extension, output=None, folderoutput=None):
+    """Return the path of the result file for a username and report format."""
+    if output:
+        return output
+    filename = f"{safe_result_filename(username)}.{extension}"
+    if folderoutput:
+        return os.path.join(folderoutput, filename)
+    return filename
+
+
+def _report_rows(results, print_found, print_all):
+    """Yield (site, result) pairs that belong in the csv/xlsx reports."""
+    for site, result in results.items():
+        if print_found and not print_all and result["status"].status != QueryStatus.CLAIMED:
+            continue
+        yield site, result
+
+
+def write_txt_report(result_file, username, results, print_found=True, print_all=False):
+    with open(result_file, "w", encoding="utf-8") as file:
+        exists_counter = 0
+        for website_name in results:
+            dictionary = results[website_name]
+            if dictionary.get("status").status == QueryStatus.CLAIMED:
+                exists_counter += 1
+                file.write(dictionary["url_user"] + "\n")
+        file.write(f"Total Websites Username Detected On : {exists_counter}\n")
+
+
+def write_csv_report(result_file, username, results, print_found=True, print_all=False):
+    with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
+        writer = csv.writer(csv_report)
+        writer.writerow(
+            ["username", "name", "url_main", "url_user", "exists", "http_status", "response_time_s"]
+        )
+        for site, result in _report_rows(results, print_found, print_all):
+            response_time_s = result["status"].query_time
+            writer.writerow(
+                [
+                    username,
+                    site,
+                    result["url_main"],
+                    result["url_user"],
+                    str(result["status"].status),
+                    result["http_status"],
+                    "" if response_time_s is None else response_time_s,
+                ]
+            )
+
+
+def write_xlsx_report(result_file, username, results, print_found=True, print_all=False):
+    rows = list(_report_rows(results, print_found, print_all))
+    response_times = [r["status"].query_time for _, r in rows]
+    DataFrame = pd.DataFrame(
+        {
+            "username": [username] * len(rows),
+            "name": [site for site, _ in rows],
+            "url_main": [f'=HYPERLINK("{r["url_main"]}")' for _, r in rows],
+            "url_user": [f'=HYPERLINK("{r["url_user"]}")' for _, r in rows],
+            "exists": [str(r["status"].status) for _, r in rows],
+            "http_status": [r["http_status"] for _, r in rows],
+            "response_time_s": ["" if t is None else t for t in response_times],
+        }
+    )
+    DataFrame.to_excel(result_file, sheet_name="sheet1", index=False)
 
 
 def main():
@@ -799,15 +933,42 @@ def main():
         print("You can only use one of the output methods.")
         sys.exit(1)
 
-    # Check validity for single username output.
-    if args.output is not None and len(args.username) != 1:
-        print("You can only use --output with a single username")
+    # Expand any {?} wildcards up front, so that every username-based check
+    # below (and the --output guard in particular) sees the real list of
+    # usernames before any network request is made.
+    all_usernames = []
+    for username in args.username:
+        if check_for_parameter(username):
+            for name in multiple_usernames(username):
+                all_usernames.append(name)
+        else:
+            all_usernames.append(username)
+
+    # Check validity for single username output. A single {?} argument
+    # expands into several usernames, which would overwrite each other.
+    if args.output is not None and len(all_usernames) != 1:
+        print(
+            "You can only use --output with a single username "
+            "(a {?} wildcard expands to more than one)."
+        )
         sys.exit(1)
 
     # Check that --output is only combined with a single output format.
     if args.output is not None and sum((args.output_txt, args.csv, args.xlsx)) > 1:
         print("You can only use --output with a single output format")
         sys.exit(1)
+
+    # Result files are named after the username (except when --output names
+    # the file directly). Make sure every such username reduces to a safe,
+    # single filename component before searching, so "../x" or "/abs/path"
+    # cannot write outside the working/output directory.
+    if args.output is None and (args.output_txt or args.csv or args.xlsx):
+        for username in all_usernames:
+            try:
+                safe_result_filename(username)
+            except ValueError as error:
+                print(f"Error: {error}.")
+                sys.exit(1)
 
     # Create object with all information about sites we are aware of.
     try:
@@ -889,19 +1050,7 @@ def main():
     )
 
     # Run report on all specified users.
-    all_usernames = []
-    for username in args.username:
-        if check_for_parameter(username):
-            for name in multiple_usernames(username):
-                all_usernames.append(name)
-        else:
-            all_usernames.append(username)
-
-    # Check validity for single username output after wildcard expansion.
-    if args.output is not None and len(all_usernames) != 1:
-        print("You can only use --output with a single username")
-        sys.exit(1)
-
+    write_failed = False
     for username in all_usernames:
         results = sherlock(
             username,
@@ -926,115 +1075,38 @@ def main():
                 file=sys.stderr,
             )
 
-        if args.output:
-            result_file = args.output
-        elif args.folderoutput:
-            # The usernames results should be stored in a targeted folder.
-            # If the folder doesn't exist, create it first
-            os.makedirs(args.folderoutput, exist_ok=True)
-            result_file = os.path.join(args.folderoutput, f"{username}.txt")
-        else:
-            result_file = f"{username}.txt"
+        # --output on its own (no format flag) keeps its historical meaning of
+        # "write the text report to this file".
+        write_txt = args.output_txt or (
+            args.output is not None and not args.csv and not args.xlsx
+        )
 
-        if args.output_txt or args.output:
-            with open(result_file, "w", encoding="utf-8") as file:
-                exists_counter = 0
-                for website_name in results:
-                    dictionary = results[website_name]
-                    if dictionary.get("status").status == QueryStatus.CLAIMED:
-                        exists_counter += 1
-                        file.write(dictionary["url_user"] + "\n")
-                file.write(f"Total Websites Username Detected On : {exists_counter}\n")
-
-        if args.csv:
-            if args.output:
-                result_file = args.output
-            else:
-                result_file = f"{username}.csv"
-            if args.folderoutput:
-                # The usernames results should be stored in a targeted folder.
-                # If the folder doesn't exist, create it first
-                os.makedirs(args.folderoutput, exist_ok=True)
-                result_file = os.path.join(args.folderoutput, result_file)
-
-            with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
-                writer = csv.writer(csv_report)
-                writer.writerow(
-                    [
-                        "username",
-                        "name",
-                        "url_main",
-                        "url_user",
-                        "exists",
-                        "http_status",
-                        "response_time_s",
-                    ]
+        for extension, enabled, writer in (
+            ("txt", write_txt, write_txt_report),
+            ("csv", args.csv, write_csv_report),
+            ("xlsx", args.xlsx, write_xlsx_report),
+        ):
+            if not enabled:
+                continue
+            result_file = report_path(username, extension, args.output, args.folderoutput)
+            try:
+                if args.folderoutput:
+                    os.makedirs(args.folderoutput, exist_ok=True)
+                writer(result_file, username, results, args.print_found, args.print_all)
+            except OSError as error:
+                # Fail soft: report the problem and carry on with the remaining
+                # formats and usernames instead of aborting the whole run.
+                write_failed = True
+                print(
+                    f"Error: could not write {extension} report to '{result_file}': {error}",
+                    file=sys.stderr,
                 )
-                for site in results:
-                    if (
-                        args.print_found
-                        and not args.print_all
-                        and results[site]["status"].status != QueryStatus.CLAIMED
-                    ):
-                        continue
-
-                    response_time_s = results[site]["status"].query_time
-                    if response_time_s is None:
-                        response_time_s = ""
-                    writer.writerow(
-                        [
-                            username,
-                            site,
-                            results[site]["url_main"],
-                            results[site]["url_user"],
-                            str(results[site]["status"].status),
-                            results[site]["http_status"],
-                            response_time_s,
-                        ]
-                    )
-        if args.xlsx:
-            usernames = []
-            names = []
-            url_main = []
-            url_user = []
-            exists = []
-            http_status = []
-            response_time_s = []
-
-            for site in results:
-                if (
-                    args.print_found
-                    and not args.print_all
-                    and results[site]["status"].status != QueryStatus.CLAIMED
-                ):
-                    continue
-
-                response_time = results[site]["status"].query_time
-                response_time_s.append("" if response_time is None else response_time)
-                usernames.append(username)
-                names.append(site)
-                url_main.append(results[site]["url_main"])
-                url_user.append(results[site]["url_user"])
-                exists.append(str(results[site]["status"].status))
-                http_status.append(results[site]["http_status"])
-
-            DataFrame = pd.DataFrame(
-                {
-                    "username": usernames,
-                    "name": names,
-                    "url_main": [f'=HYPERLINK(\"{u}\")' for u in url_main],
-                    "url_user": [f'=HYPERLINK(\"{u}\")' for u in url_user],
-                    "exists": exists,
-                    "http_status": http_status,
-                    "response_time_s": response_time_s,
-                }
-            )
-            DataFrame.to_excel(
-                args.output or f"{username}.xlsx", sheet_name="sheet1", index=False
-            )
 
         print()
         query_notify.finish()
+
+    if write_failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
