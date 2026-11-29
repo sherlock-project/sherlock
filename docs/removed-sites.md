@@ -1971,3 +1971,15 @@ __2026-11-28 :__ Site is now invite-only and serves its login form in place of e
     "username_claimed": "blue"
   },
 ```
+## CodersRank
+__2025-10-25 :__ Site fails to load all user profiles and only returns negatives
+```json
+  "CodersRank": {
+    "errorMsg": "not a registered member",
+    "errorType": "message",
+    "regexCheck": "^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$",
+    "url": "https://profile.codersrank.io/user/{}/",
+    "urlMain": "https://codersrank.io/",
+    "username_claimed": "rootkit7628"
+  },
+```
