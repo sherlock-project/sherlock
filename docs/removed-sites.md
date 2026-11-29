@@ -2037,3 +2037,14 @@ __2026-09-16 :__ F3 has ceased operations; domain has expired and redirects to a
   },
 ```
 
+## Hubski
+__2026-11-28 :__ Site is now invite-only and serves its login form in place of every page, including profiles, to logged-out visitors
+```json
+  "Hubski": {
+    "errorMsg": "No such user",
+    "errorType": "message",
+    "url": "https://hubski.com/user/{}",
+    "urlMain": "https://hubski.com/",
+    "username_claimed": "blue"
+  },
+```
