@@ -741,13 +741,6 @@
     "urlMain": "https://cracked.ax/",
     "username_claimed": "Blue"
   },
-  "crates.io": {
-    "errorType": "status_code",
-    "url": "https://crates.io/users/{}",
-    "urlMain": "https://crates.io/",
-    "urlProbe": "https://crates.io/api/v1/users/{}",
-    "username_claimed": "dtolnay"
-  },
   "Credly": {
     "errorType": "status_code",
     "url": "https://www.credly.com/users/{}",
@@ -1442,12 +1435,6 @@
     "url": "https://www.imood.com/users/{}",
     "urlMain": "https://www.imood.com/",
     "username_claimed": "blue"
-  },
-  "Inkitt": {
-    "errorType": "status_code",
-    "url": "https://www.inkitt.com/{}",
-    "urlMain": "https://www.inkitt.com/",
-    "username_claimed": "inkitt"
   },
   "Instagram": {
     "errorMsg": "<title>Instagram</title>\n",
