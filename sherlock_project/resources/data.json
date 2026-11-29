@@ -1195,7 +1195,9 @@
     "username_claimed": "red"
   },
   "Houzz": {
+    "__comment__": "GET (not HEAD) so the bot challenge page served with HTTP 200 is detected as WAF instead of a false positive (#3224)",
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://houzz.com/user/{}",
     "urlMain": "https://houzz.com/",
     "username_claimed": "blue"
@@ -1899,12 +1901,6 @@
     "urlMain": "https://www.promodescuentos.com/",
     "username_claimed": "blue",
     "request_method": "GET"
-  },
-  "Periscope": {
-    "errorType": "status_code",
-    "url": "https://www.periscope.tv/{}/",
-    "urlMain": "https://www.periscope.tv/",
-    "username_claimed": "blue"
   },
   "Pinkbike": {
     "errorType": "status_code",
@@ -3275,16 +3271,6 @@
     "urlMain": "https://platzi.com/",
     "username_claimed": "freddier",
     "request_method": "GET"
-  },
-  "BabyRu": {
-    "url": "https://www.baby.ru/u/{}",
-    "urlMain": "https://www.baby.ru/",
-    "errorType": "message",
-    "errorMsg": [
-      "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430, \u043a\u043e\u0442\u043e\u0440\u0443\u044e \u0432\u044b \u0438\u0441\u043a\u0430\u043b\u0438, \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430",
-      "\u0414\u043e\u0441\u0442\u0443\u043f \u0441 \u0432\u0430\u0448\u0435\u0433\u043e IP-\u0430\u0434\u0440\u0435\u0441\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d"
-    ],
-    "username_claimed": "example"
   },
   "Wowhead": {
     "url": "https://wowhead.com/user={}",

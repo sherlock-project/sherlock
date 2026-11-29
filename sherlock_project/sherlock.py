@@ -478,6 +478,7 @@ def sherlock(
             r"fetch('/validate-captcha', {", # 2026-11-17 DDoS-Guard captcha page, baby.ru (#3236)
             r'Client does not have access rights to the content so server is rejecting to give proper response.', # 2026-11-10 DDoS-Guard 403 page, AniWorld (#3202)
             r'SlardarWAF', # 2025-05-17 TikTok SlardarWAF / ByteDance (#2958)
+            r'<title>Client Challenge</title>', # 2026-11-10 bot challenge page served with HTTP 200, Houzz (#3224)
         ]
 
         WAFHitHeaders = {

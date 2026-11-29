@@ -1995,3 +1995,34 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+## BabyRu
+__2026-11-29 :__ Profile pages are no longer reachable by username. Every
+`https://www.baby.ru/u/<name>/` path (including the previous claimed username
+and common names) returns HTTP 404 with the site's home-page title, so
+claimed and unclaimed usernames cannot be told apart (#3097).
+```json
+  "BabyRu": {
+    "url": "https://www.baby.ru/u/{}",
+    "urlMain": "https://www.baby.ru/",
+    "errorType": "message",
+    "errorMsg": [
+      "Страница, которую вы искали, не найдена",
+      "Доступ с вашего IP-адреса временно ограничен"
+    ],
+    "username_claimed": "example"
+  }
+```
+
+## Periscope
+__2026-11-29 :__ Periscope was shut down by Twitter in March 2021; every
+profile URL now returns 404, so the entry can only produce false negatives
+(reported in #3028).
+```json
+  "Periscope": {
+    "errorType": "status_code",
+    "url": "https://www.periscope.tv/{}/",
+    "urlMain": "https://www.periscope.tv/",
+    "username_claimed": "blue"
+  }
+```
