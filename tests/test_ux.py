@@ -142,3 +142,11 @@ def test_no_sites_available(tmp_path, monkeypatch, capsys, manifest):
 
     assert error.value.code == 1
     assert "No sites available to search" in capsys.readouterr().out
+@pytest.mark.parametrize('cliargs', [
+    '--timeout abc testuser',
+    '--timeout not-a-number testuser',
+])
+def test_invalid_timeout_reports_argparse_error(cliargs):
+    with pytest.raises(InteractivesSubprocessError, match=r"argument --timeout: Invalid timeout value"):
+        Interactives.run_cli(cliargs)
+
