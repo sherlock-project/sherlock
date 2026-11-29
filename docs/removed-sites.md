@@ -1992,5 +1992,14 @@ __2026-11-11 :__ Every profile request returns an AWS WAF challenge (HTTP 202, e
     "url": "https://www.gaiaonline.com/profiles/{}",
     "urlMain": "https://www.gaiaonline.com/",
     "username_claimed": "adam"
+## PCGamer
+__2026-11-10 :__ Every profile request is redirected to a bot-challenge page (/.stile/challenge, HTTP 200) regardless of whether the username exists, so the errorMsg never appears and all usernames are reported as claimed
+```json
+  "PCGamer": {
+    "errorMsg": "The specified member cannot be found. Please enter a member's entire name.",
+    "errorType": "message",
+    "url": "https://forums.pcgamer.com/members/?username={}",
+    "urlMain": "https://pcgamer.com",
+    "username_claimed": "admin"
   },
 ```
