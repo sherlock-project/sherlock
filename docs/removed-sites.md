@@ -2026,3 +2026,14 @@ profile URL now returns 404, so the entry can only produce false negatives
     "username_claimed": "blue"
   }
 ```
+## F3.cool
+__2026-09-16 :__ F3 has ceased operations; domain has expired and redirects to a parked GoDaddy page
+```json
+  "F3.cool": {
+    "errorType": "status_code",
+    "url": "https://f3.cool/{}/",
+    "urlMain": "https://f3.cool/",
+    "username_claimed": "blue"
+  },
+```
+
