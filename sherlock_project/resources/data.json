@@ -417,7 +417,7 @@
     "errorType": "message",
     "url": "https://career.habr.com/{}",
     "urlMain": "https://career.habr.com/",
-    "username_claimed": "blue"
+    "username_claimed": "admin"
   },
   "CashApp": {
     "errorType": "status_code",
