@@ -3088,12 +3088,6 @@
     "urlProbe": "https://www.minds.com/api/v3/register/validate?username={}",
     "username_claimed": "john"
   },
-  "moikrug": {
-    "errorType": "status_code",
-    "url": "https://moikrug.ru/{}",
-    "urlMain": "https://moikrug.ru/",
-    "username_claimed": "blue"
-  },
   "mstdn.io": {
     "errorType": "status_code",
     "url": "https://mstdn.io/@{}",
