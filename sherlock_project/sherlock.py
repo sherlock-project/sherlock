@@ -227,6 +227,8 @@ def sherlock(
     # Results from analysis of all sites
     results_total = {}
 
+    head_fallbacks = {}
+
     # First create futures for all requests. This allows for the requests to run in parallel
     for social_network, net_info in site_data.items():
         # Results from analysis of this specific site
@@ -312,24 +314,18 @@ def sherlock(
                 allow_redirects = True
 
             # This future starts running the request in a new thread, doesn't block the main thread
+            request_kwargs = {
+                "headers": headers,
+                "allow_redirects": allow_redirects,
+                "timeout": timeout,
+                "json": request_payload,
+            }
             if proxy is not None:
-                proxies = {"http": proxy, "https": proxy}
-                future = request(
-                    url=url_probe,
-                    headers=headers,
-                    proxies=proxies,
-                    allow_redirects=allow_redirects,
-                    timeout=timeout,
-                    json=request_payload,
-                )
-            else:
-                future = request(
-                    url=url_probe,
-                    headers=headers,
-                    allow_redirects=allow_redirects,
-                    timeout=timeout,
-                    json=request_payload,
-                )
+                request_kwargs["proxies"] = {"http": proxy, "https": proxy}
+            future = request(url=url_probe, **request_kwargs)
+
+            if request == session.head and request_method is None:
+                head_fallbacks[social_network] = (url_probe, request_kwargs)
 
             # Store future in data for access later
             net_info["request_future"] = future
@@ -359,6 +355,18 @@ def sherlock(
         r, error_text, exception_text = get_response(
             request_future=future, error_type=error_type, social_network=social_network
         )
+
+        if (
+            social_network in head_fallbacks
+            and r is not None
+            and r.status_code in (405, 501)
+        ):
+            url_probe, request_kwargs = head_fallbacks[social_network]
+            r, error_text, exception_text = get_response(
+                request_future=session.get(url=url_probe, **request_kwargs),
+                error_type=error_type,
+                social_network=social_network,
+            )
 
         # Get response time for response of our request.
         try:
