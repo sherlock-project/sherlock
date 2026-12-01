@@ -1364,6 +1364,7 @@
   },
   "Kaggle": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://www.kaggle.com/{}",
     "urlMain": "https://www.kaggle.com/",
     "username_claimed": "dansbecker"
