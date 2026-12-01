@@ -2862,13 +2862,6 @@
     "urlMain": "http://www.authorstream.com/",
     "username_claimed": "blue"
   },
-  "babyblogRU": {
-    "errorType": "response_url",
-    "errorUrl": "https://www.babyblog.ru/",
-    "url": "https://www.babyblog.ru/user/{}",
-    "urlMain": "https://www.babyblog.ru/",
-    "username_claimed": "blue"
-  },
   "chaos.social": {
     "errorType": "status_code",
     "url": "https://chaos.social/@{}",
