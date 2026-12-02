@@ -1,0 +1,17 @@
+{
+  "name": "sherlock",
+  "description": "Agent skills for Sherlock username reconnaissance across social networks",
+  "owner": {
+    "name": "Sherlock Project"
+  },
+  "plugins": [
+    {
+      "name": "sherlock",
+      "displayName": "Sherlock",
+      "source": "./plugins/sherlock",
+      "description": "Hunt down social media accounts by username across 400+ sites with the Sherlock CLI, and maintain the site target manifest.",
+      "category": "productivity",
+      "keywords": ["sherlock", "osint", "username", "reconnaissance", "social-media"]
+    }
+  ]
+}
