@@ -910,6 +910,13 @@
     "urlMain": "https://fosstodon.org/",
     "username_claimed": "blue"
   },
+  "frail.lol": {
+    "errorMsg": "This username is available.",
+    "errorType": "message",
+    "url": "https://frail.lol/{}",
+    "urlMain": "https://frail.lol/",
+    "username_claimed": "frail"
+  },
   "Framapiaf": {
     "errorType": "status_code",
     "regexCheck": "^[a-zA-Z0-9_]{1,30}$",
@@ -1087,6 +1094,13 @@
     "url": "https://www.gumroad.com/{}",
     "urlMain": "https://www.gumroad.com/",
     "username_claimed": "blue"
+  },
+  "guns.lol": {
+    "errorMsg": "Username not found",
+    "errorType": "message",
+    "url": "https://guns.lol/{}",
+    "urlMain": "https://guns.lol/",
+    "username_claimed": "example"
   },
   "Gutefrage": {
     "errorType": "status_code",
