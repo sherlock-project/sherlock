@@ -292,21 +292,6 @@ Usernames that exist are not detected.
   },
 ```
 
-## AngelList
-
-Usernames that exist are not detected. Forbidden Request 403 Error.
-
-```json
-  "AngelList": {
-    "errorType": "status_code",
-    "rank": 5767,
-    "url": "https://angel.co/u/{}",
-    "urlMain": "https://angel.co/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
 ## PowerShell Gallery
 
 Accidentally merged even though the original pull request showed that all
