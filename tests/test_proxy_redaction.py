@@ -14,11 +14,14 @@ from sherlock_project import sherlock
         ("http://token@proxy.example:8080/", "http://***@proxy.example:8080/"),
         ("user:secret@proxy.example:8080", "***@proxy.example:8080"),
         ("proxy.example:8080", "proxy.example:8080"),
+        ("socks5://user:p@ss@127.0.0.1:1080", "socks5://***@127.0.0.1:1080"),
+        ("http://user:secret@@proxy.example:8080", "http://***@proxy.example:8080"),
     ],
 )
 def test_redact_proxy_credentials(proxy, expected):
     assert sherlock.redact_proxy_credentials(proxy) == expected
     assert "secret" not in sherlock.redact_proxy_credentials(proxy)
+    assert "ss@" not in sherlock.redact_proxy_credentials(proxy)
 
 
 def test_main_does_not_print_proxy_credentials(monkeypatch, capsys, tmp_path):
