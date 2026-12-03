@@ -3309,6 +3309,15 @@
     "errorCode": 404,
     "username_claimed": "blue"
   },
+  "Zomato": {
+    "errorType": "status_code",
+    "url": "https://www.zomato.com/pl/{}/foodjourney",
+    "urlMain": "https://www.zomato.com/",
+    "headers": {
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    "username_claimed": "deepigoyal"
+  },
   "addons.wago.io": {
     "url": "https://addons.wago.io/user/{}",
     "urlMain": "https://addons.wago.io/",
