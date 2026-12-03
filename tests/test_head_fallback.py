@@ -70,3 +70,18 @@ def test_normal_head_response_is_not_retried(server):
 def test_explicit_head_method_is_respected(server):
     assert _check(server, "claimed", request_method="HEAD") is QueryStatus.AVAILABLE
     assert server.methods == ["HEAD"]
+
+
+@pytest.mark.parametrize("error_type", ["message", "response_url"])
+def test_non_status_code_sites_never_use_head(server, error_type):
+    # message and response_url sites default to GET, so the HEAD fallback
+    # never applies to them.
+    extra = {"errorType": error_type}
+    if error_type == "message":
+        extra["errorMsg"] = "not found"
+    else:
+        extra["errorUrl"] = "http://127.0.0.1/missing"
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    site = {"url": base + "/{}", "urlMain": base, **extra}
+    sherlock("claimed", {"Fake": site}, QueryNotify(), timeout=5)
+    assert server.methods == ["GET"]
