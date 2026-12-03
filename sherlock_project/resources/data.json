@@ -2699,6 +2699,12 @@
     "urlMain": "https://www.vlr.gg",
     "username_claimed": "optms"
   },
+  "Wellfound": {
+    "errorType": "status_code",
+    "url": "https://wellfound.com/u/{}",
+    "urlMain": "https://wellfound.com/",
+    "username_claimed": "blue"
+  },
   "WICG Forum": {
     "errorType": "status_code",
     "regexCheck": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
