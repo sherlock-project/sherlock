@@ -1,0 +1,40 @@
+{
+  "name": "sherlock",
+  "version": "0.1.0",
+  "description": "Agent skills for Sherlock: run username searches across social networks, add site targets to the manifest, and debug false positives or negatives.",
+  "author": {
+    "name": "Sherlock Project",
+    "url": "https://sherlockproject.xyz/"
+  },
+  "homepage": "https://sherlockproject.xyz/",
+  "repository": "https://github.com/sherlock-project/sherlock",
+  "license": "MIT",
+  "keywords": [
+    "sherlock",
+    "osint",
+    "username",
+    "reconnaissance",
+    "social-media"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Sherlock",
+    "shortDescription": "Username search across 400+ social networks.",
+    "longDescription": "Use Sherlock when you need to find where a username exists across social networks, export results, limit checks to specific sites, or contribute new detection targets to sherlock_project/resources/data.json. Skills cover CLI usage (pipx, Docker, output formats, proxies, NSFW filtering), adding sites with the correct errorType detection method, and debugging false positives/negatives with --dump-response, --local, exclusions, and PR-based --json testing.",
+    "developerName": "Sherlock Project",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://sherlockproject.xyz/",
+    "logo": "./assets/sherlock-logo.png",
+    "brandColor": "#303040",
+    "defaultPrompt": [
+      "Search for the username blue across social networks with Sherlock and save CSV output.",
+      "Add a new site target to data.json using status_code detection and verify it with sherlock --site.",
+      "A site is returning false positives — help me debug the probe with --dump-response and fix the manifest entry."
+    ]
+  }
+}

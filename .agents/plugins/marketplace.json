@@ -1,0 +1,20 @@
+{
+  "name": "sherlock",
+  "interface": {
+    "displayName": "Sherlock"
+  },
+  "plugins": [
+    {
+      "name": "sherlock",
+      "source": {
+        "source": "local",
+        "path": "./plugins/sherlock"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

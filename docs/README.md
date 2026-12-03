@@ -98,6 +98,10 @@ options:
   --ignore-exclusions   Ignore upstream exclusions (may return more false positives)
 ```
 
+## Agent skills
+
+This repository ships an agent-skills marketplace at [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json) with a local `sherlock` plugin (skills under `plugins/sherlock/skills/`). Any compatible coding agent can install it from that marketplace. Codex and Claude Code are supported via `plugins/sherlock/.codex-plugin/` and `plugins/sherlock/.claude-plugin/` (see `plugins/sherlock/README.md` for install commands).
+
 ## Credits
 
 Thank you to everyone who has contributed to Sherlock! ❤️
