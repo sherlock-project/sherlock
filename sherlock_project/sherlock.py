@@ -530,6 +530,23 @@ def xlsx_hyperlink(url):
     return f'=HYPERLINK("{safe_url}")'
 
 
+def spreadsheet_safe(value):
+    """Neutralize spreadsheet formula injection (OWASP recommendation).
+
+    Cells whose text begins with one of = + - @ or a tab/carriage return
+    are interpreted as formulas when the report is opened in a spreadsheet
+    program. Prefix such text with an apostrophe so it stays literal.
+    """
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
+def xlsx_cell(value):
+    """Make a plain-text XLSX cell value safe: legal XML, not a formula."""
+    return spreadsheet_safe(xlsx_safe(value))
+
+
 def timeout_check(value):
     """Check Timeout Argument.
 
@@ -902,10 +919,10 @@ def main():
                         response_time_s = ""
                     writer.writerow(
                         [
-                            username,
-                            site,
-                            results[site]["url_main"],
-                            results[site]["url_user"],
+                            spreadsheet_safe(username),
+                            spreadsheet_safe(site),
+                            spreadsheet_safe(results[site]["url_main"]),
+                            spreadsheet_safe(results[site]["url_user"]),
                             str(results[site]["status"].status),
                             results[site]["http_status"],
                             response_time_s,
@@ -941,8 +958,8 @@ def main():
 
             DataFrame = pd.DataFrame(
                 {
-                    "username": [xlsx_safe(u) for u in usernames],
-                    "name": [xlsx_safe(n) for n in names],
+                    "username": [xlsx_cell(u) for u in usernames],
+                    "name": [xlsx_cell(n) for n in names],
                     "url_main": [xlsx_hyperlink(u) for u in url_main],
                     "url_user": [xlsx_hyperlink(u) for u in url_user],
                     "exists": exists,
