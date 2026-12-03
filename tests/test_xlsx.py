@@ -37,6 +37,23 @@ def test_xlsx_hyperlink_strips_illegal_characters():
     assert formula == '=HYPERLINK("https://example.com/ab")'
 
 
+def test_spreadsheet_safe_prefixes_formula_triggers():
+    for trigger in ("=", "+", "-", "@", "\t", "\r"):
+        assert sherlock_module.spreadsheet_safe(trigger + "1+1") == "'" + trigger + "1+1"
+
+
+def test_spreadsheet_safe_leaves_normal_values():
+    assert sherlock_module.spreadsheet_safe("regular-user_1") == "regular-user_1"
+    assert sherlock_module.spreadsheet_safe("") == ""
+    assert sherlock_module.spreadsheet_safe("a=b") == "a=b"
+    assert sherlock_module.spreadsheet_safe(200) == 200
+
+
+def test_xlsx_cell_strips_and_escapes():
+    assert sherlock_module.xlsx_cell("=\x081+1") == "'=1+1"
+    assert sherlock_module.xlsx_cell("café") == "café"
+
+
 def _fake_results(username):
     return {
         "ExampleSite": {
@@ -55,9 +72,8 @@ def _fake_results(username):
     }
 
 
-def test_xlsx_report_with_control_characters_stays_openable(tmp_path, monkeypatch):
-    """A username with XML-illegal control characters must not corrupt the
-    XLSX report: the file has to remain readable by Excel/openpyxl."""
+def _run_main_with_username(tmp_path, monkeypatch, username, *extra_args):
+    """Drive main() offline: local manifest, stubbed query engine."""
     manifest = {
         "ExampleSite": {
             "url": "https://example.com/user/{}",
@@ -69,7 +85,6 @@ def test_xlsx_report_with_control_characters_stays_openable(tmp_path, monkeypatc
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-    username = "ab\x08cd"
     monkeypatch.setattr(
         sherlock_module, "sherlock", lambda *args, **kwargs: _fake_results(username)
     )
@@ -83,15 +98,50 @@ def test_xlsx_report_with_control_characters_stays_openable(tmp_path, monkeypatc
             str(manifest_path),
             "--ignore-exclusions",
             "--no-color",
-            "--xlsx",
+            *extra_args,
             username,
         ],
     )
-
     sherlock_module.main()
+
+
+def test_xlsx_report_with_control_characters_stays_openable(tmp_path, monkeypatch):
+    """A username with XML-illegal control characters must not corrupt the
+    XLSX report: the file has to remain readable by Excel/openpyxl."""
+    username = "ab\x08cd"
+    _run_main_with_username(tmp_path, monkeypatch, username, "--xlsx")
 
     report = tmp_path / f"{username}.xlsx"
     assert report.exists()
     workbook = load_workbook(report)
     cell_usernames = [row[0] for row in workbook.active.iter_rows(min_row=2, values_only=True)]
     assert cell_usernames == ["abcd"]
+
+
+def test_xlsx_report_does_not_execute_formula_usernames(tmp_path, monkeypatch):
+    """A username that looks like a formula must stay literal text in the
+    XLSX report, while the intended HYPERLINK formulas keep working."""
+    username = "=1+1"
+    _run_main_with_username(tmp_path, monkeypatch, username, "--xlsx")
+
+    workbook = load_workbook(tmp_path / f"{username}.xlsx")
+    sheet = workbook.active
+    username_cell = sheet.cell(row=2, column=1)
+    assert username_cell.data_type == "s"
+    assert username_cell.value == "'=1+1"
+    url_cell = sheet.cell(row=2, column=4)
+    assert url_cell.data_type == "f"
+    assert "HYPERLINK" in url_cell.value
+
+
+def test_csv_report_does_not_execute_formula_usernames(tmp_path, monkeypatch):
+    """The CSV export must prefix-escape formula-triggering values."""
+    import csv
+
+    username = "=1+1"
+    _run_main_with_username(tmp_path, monkeypatch, username, "--csv")
+
+    with open(tmp_path / f"{username}.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert rows[0][0] == "username"
+    assert rows[1][0] == "'=1+1"
