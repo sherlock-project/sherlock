@@ -25,9 +25,7 @@ def set_pattern_upper_bound(
         upper_bound = upper_bound if lower_bound < upper_bound else lower_bound  # type: ignore  # noqa: F823
         return f"{{{lower_bound},{upper_bound}}}"
 
-    pattern = re.sub(
-        r"(?<!\\)\{(\d+),\}", replace_upper_bound, pattern
-    )  # {n,} # type: ignore
+    pattern = re.sub(r"(?<!\\)\{(\d+),\}", replace_upper_bound, pattern)  # {n,} # type: ignore
     pattern = re.sub(r"(?<!\\)\+", f"{{1,{upper_bound}}}", pattern)  # +
     pattern = re.sub(r"(?<!\\)\*", f"{{0,{upper_bound}}}", pattern)  # *
 
