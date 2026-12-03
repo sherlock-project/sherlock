@@ -1228,20 +1228,6 @@ then of course causes false positives in Sherlock's results.
   },
 ```
 
-## Gab
-
-As of 2022-05-01, Gab returns false positives because they now use CloudFlare
-```json
-  "Gab": {
-    "errorMsg": "The page you are looking for isn't here.",
-    "errorType": "message",
-    "url": "https://gab.com/{}",
-    "urlMain": "https://gab.com",
-    "username_claimed": "a",
-    "username_unclaimed": "noonewouldeverusethis"
-  },
-```
-
 ## FanCentro
 
 As of 2022-05-1, FanCentro returns false positives. Will later in new version of Sherlock.
