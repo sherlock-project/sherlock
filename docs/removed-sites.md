@@ -1384,19 +1384,6 @@ As of 25-07-2022, OGUsers is now no longer functional
   }
 ```
 
-## Otzovik
-As of 25-07-2022, Otzovik is now no longer functional
-
-```json
-  "Otzovik": {
-    "errorType": "status_code",
-    "url": "https://otzovik.com/profile/{}",
-    "urlMain": "https://otzovik.com/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  }
-```
-
 ## radio_echo_msk
 As of 25-07-2022, radio_echo_msk is now no longer functional
 
