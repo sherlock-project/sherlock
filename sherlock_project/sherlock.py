@@ -18,9 +18,7 @@ except ImportError:
     print("This is an outdated method. Please see https://sherlockproject.xyz/installation for up to date instructions.")
     sys.exit(1)
 
-import csv
 import signal
-import pandas as pd
 import os
 import re
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
@@ -29,7 +27,9 @@ from time import monotonic
 from typing import Optional
 
 import requests
+from requests.adapters import HTTPAdapter
 from requests_futures.sessions import FuturesSession
+from urllib3.util.retry import Retry
 
 from sherlock_project.__init__ import (
     __longname__,
@@ -43,8 +43,31 @@ from sherlock_project.result import QueryResult
 from sherlock_project.notify import QueryNotify
 from sherlock_project.notify import QueryNotifyPrint
 from sherlock_project.sites import SitesInformation
+from sherlock_project import export
 from colorama import init
 from argparse import ArgumentTypeError
+
+
+DEFAULT_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:129.0) Gecko/20100101 Firefox/129.0"
+DEFAULT_MAX_WORKERS = 20
+DEFAULT_RETRIES = 1
+
+# Statuses that say nothing about whether the account exists: the server
+# refused or failed to answer. Retried, and never read as found/not found
+# unless the site manifest explicitly lists them in "errorCode".
+TRANSIENT_STATUS_CODES = (429, 502, 503, 504)
+
+# As WAFs advance and evolve, they will occasionally block Sherlock and
+# lead to false positives and negatives. Fingerprints should be added
+# here to filter results that fail to bypass WAFs. Fingerprints should
+# be highly targetted. Comment at the end of each fingerprint to
+# indicate target and date fingerprinted.
+WAF_BODY_FINGERPRINTS = (
+    r'.loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark', # 2024-05-13 Cloudflare
+    r'<span id="challenge-error-text">', # 2024-11-11 Cloudflare error page
+    r'AwsWafIntegration.forceRefreshToken', # 2024-11-11 Cloudfront (AWS)
+    r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:' # 2024-04-09 PerimeterX / Human Security
+)
 
 
 class SherlockFuturesSession(FuturesSession):
@@ -171,6 +194,116 @@ def multiple_usernames(username):
     return allUsernames
 
 
+def detect_waf(response) -> bool:
+    """Return True when the response is a bot-protection page, not the site.
+
+    Checks the documented Cloudflare ``cf-mitigated: challenge`` header first
+    (cheap, exact), then the body fingerprints above.
+    """
+    try:
+        if response.headers.get("cf-mitigated", "").lower() == "challenge":
+            return True
+        text = response.text
+    except Exception:
+        return False
+    return any(fingerprint in text for fingerprint in WAF_BODY_FINGERPRINTS)
+
+
+def classify_response(response, net_info: dict, error_type: list[str]) -> tuple[QueryStatus, Optional[str]]:
+    """Decide whether a response means the username is claimed.
+
+    Pure function of the HTTP response and the site's manifest entry, so it
+    can be tested offline.
+
+    Return Value:
+    Tuple of (QueryStatus, context string or None).
+    """
+    if detect_waf(response):
+        return QueryStatus.WAF, None
+
+    if any(errtype not in ("message", "status_code", "response_url") for errtype in error_type):
+        return QueryStatus.UNKNOWN, f"Unknown error type '{error_type}'"
+
+    error_codes = net_info.get("errorCode")
+    if isinstance(error_codes, int):
+        error_codes = [error_codes]
+    error_codes = error_codes or []
+
+    status_code = response.status_code
+    # Rate limiting and server failures say nothing about the account. Before
+    # this check, a 429/5xx page was read as "found" by message-based sites
+    # (the error text is missing from it) and as "not found" by status-based
+    # ones. Sites that really use such a code for "no account" list it in
+    # their errorCode and keep the old behaviour.
+    if status_code not in error_codes:
+        if status_code == 429:
+            return QueryStatus.UNKNOWN, "Rate limited (HTTP 429)"
+        if 500 <= status_code < 600:
+            return QueryStatus.UNKNOWN, f"Server error (HTTP {status_code})"
+        if status_code >= 600:
+            # Non-standard codes, e.g. LinkedIn's 999 for suspected bots.
+            return QueryStatus.UNKNOWN, f"Non-standard HTTP status {status_code}"
+
+    query_status = QueryStatus.UNKNOWN
+
+    if "message" in error_type:
+        errors = net_info.get("errorMsg")
+        if isinstance(errors, str):
+            errors = [errors]
+        text = response.text
+        if any(error in text for error in errors or []):
+            query_status = QueryStatus.AVAILABLE
+        else:
+            query_status = QueryStatus.CLAIMED
+
+    if "status_code" in error_type and query_status is not QueryStatus.AVAILABLE:
+        if status_code in error_codes or not 200 <= status_code < 300:
+            query_status = QueryStatus.AVAILABLE
+        else:
+            query_status = QueryStatus.CLAIMED
+
+    if "response_url" in error_type and query_status is not QueryStatus.AVAILABLE:
+        # For this detection method, we have turned off the redirect.
+        # So, there is no need to check the response URL: it will always
+        # match the request.  Instead, we will ensure that the response
+        # code indicates that the request was successful (i.e. no 404, or
+        # forward to some odd redirect).
+        if 200 <= status_code < 300:
+            query_status = QueryStatus.CLAIMED
+        else:
+            query_status = QueryStatus.AVAILABLE
+
+    return query_status, None
+
+
+def build_session(max_workers: int, retries: int = DEFAULT_RETRIES) -> SherlockFuturesSession:
+    """Create the threaded HTTP session used for one search.
+
+    Connection errors, timeouts and transient statuses (429/502/503/504) are
+    retried ``retries`` times with exponential backoff. The connection pool
+    is sized to the worker count so threads never wait on a full pool.
+    """
+    underlying_session = requests.session()
+    retry = Retry(
+        total=None,
+        connect=retries,
+        read=retries,
+        status=retries,
+        other=0,
+        redirect=None,
+        status_forcelist=TRANSIENT_STATUS_CODES,
+        allowed_methods=frozenset({"GET", "HEAD", "POST", "PUT"}),
+        backoff_factor=0.5,
+        # A hostile or misconfigured Retry-After could stall the whole run.
+        respect_retry_after_header=False,
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retry, pool_connections=max_workers, pool_maxsize=max_workers)
+    underlying_session.mount("http://", adapter)
+    underlying_session.mount("https://", adapter)
+    return SherlockFuturesSession(max_workers=max_workers, session=underlying_session)
+
+
 def sherlock(
     username: str,
     site_data: dict[str, dict[str, str]],
@@ -178,6 +311,8 @@ def sherlock(
     dump_response: bool = False,
     proxy: Optional[str] = None,
     timeout: int = 60,
+    max_workers: int = DEFAULT_MAX_WORKERS,
+    retries: int = DEFAULT_RETRIES,
 ) -> dict[str, dict[str, str | QueryResult]]:
     """Run Sherlock Analysis.
 
@@ -187,12 +322,16 @@ def sherlock(
     username               -- String indicating username that report
                               should be created against.
     site_data              -- Dictionary containing all of the site data.
+                              It is not modified.
     query_notify           -- Object with base type of QueryNotify().
                               This will be used to notify the caller about
                               query results.
     proxy                  -- String indicating the proxy URL
     timeout                -- Time in seconds to wait before timing out request.
                               Default is 60 seconds.
+    max_workers            -- Number of concurrent requests. Default 20.
+    retries                -- Retries for connection errors, timeouts and
+                              HTTP 429/502/503/504. Default 1.
 
     Return Value:
     Dictionary containing results from report. Key of dictionary is the name
@@ -211,74 +350,65 @@ def sherlock(
     # Notify caller that we are starting the query.
     query_notify.start(username)
 
-    # Normal requests
-    underlying_session = requests.session()
-
-    # Limit number of workers to 20.
-    # This is probably vastly overkill.
-    if len(site_data) >= 20:
-        max_workers = 20
-    else:
-        max_workers = len(site_data)
-
     # Create multi-threaded session for all requests.
-    session = SherlockFuturesSession(
-        max_workers=max_workers, session=underlying_session
-    )
+    session = build_session(max(1, min(max_workers, len(site_data) or 1)), retries)
+
+    # A user agent is needed because some sites don't return the correct
+    # information since they think that we are bots (Which we actually are...)
+    base_headers = {"User-Agent": DEFAULT_USER_AGENT}
+    proxies = {"http": proxy, "https": proxy} if proxy is not None else None
 
     # Results from analysis of all sites
     results_total = {}
+    # Pending requests, kept here rather than written into site_data.
+    futures = {}
 
-    # First create futures for all requests. This allows for the requests to run in parallel
-    for social_network, net_info in site_data.items():
-        # Results from analysis of this specific site
-        results_site = {"url_main": net_info.get("urlMain")}
+    try:
+        # First create futures for all requests. This allows for the requests to run in parallel
+        for social_network, net_info in site_data.items():
+            # Results from analysis of this specific site
+            results_site = {"url_main": net_info.get("urlMain")}
+            results_total[social_network] = results_site
 
-        # Record URL of main site
+            headers = dict(base_headers)
+            if "headers" in net_info:
+                # Override/append any extra headers required by a given site.
+                headers.update(net_info["headers"])
 
-        # A user agent is needed because some sites don't return the correct
-        # information since they think that we are bots (Which we actually are...)
-        headers = {
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:129.0) Gecko/20100101 Firefox/129.0",
-        }
-
-        if "headers" in net_info:
-            # Override/append any extra headers required by a given site.
-            headers.update(net_info["headers"])
-
-        # URL of user on site (if it exists)
-        url = interpolate_string(net_info["url"], username.replace(' ', '%20'))
-
-        # Don't make request if username is invalid for the site
-        regex_check = net_info.get("regexCheck")
-        if regex_check and re.search(regex_check, username) is None:
-            # No need to do the check at the site: this username is not allowed.
-            results_site["status"] = QueryResult(
-                username, social_network, url, QueryStatus.ILLEGAL
-            )
-            results_site["url_user"] = ""
-            results_site["http_status"] = ""
-            results_site["response_text"] = ""
-            query_notify.update(results_site["status"])
-        else:
             # URL of user on site (if it exists)
+            url = interpolate_string(net_info["url"], username.replace(' ', '%20'))
+
+            # Don't make request if username is invalid for the site
+            regex_check = net_info.get("regexCheck")
+            if regex_check and re.search(regex_check, username) is None:
+                # No need to do the check at the site: this username is not allowed.
+                results_site["status"] = QueryResult(
+                    username, social_network, url, QueryStatus.ILLEGAL
+                )
+                results_site["url_user"] = ""
+                results_site["http_status"] = ""
+                results_site["response_text"] = ""
+                query_notify.update(results_site["status"])
+                continue
+
             results_site["url_user"] = url
             url_probe = net_info.get("urlProbe")
             request_method = net_info.get("request_method")
             request_payload = net_info.get("request_payload")
-            request = None
 
             if request_method is not None:
-                if request_method == "GET":
-                    request = session.get
-                elif request_method == "HEAD":
-                    request = session.head
-                elif request_method == "POST":
-                    request = session.post
-                elif request_method == "PUT":
-                    request = session.put
-                else:
+                if request_method not in ("GET", "HEAD", "POST", "PUT"):
                     raise RuntimeError(f"Unsupported request_method for {url}")
+            elif net_info["errorType"] == "status_code":
+                # In most cases when we are detecting by status code,
+                # it is not necessary to get the entire body:  we can
+                # detect fine with just the HEAD response.
+                request_method = "HEAD"
+            else:
+                # Either this detect method needs the content associated
+                # with the GET response, or this specific website will
+                # not respond properly unless we request the whole page.
+                request_method = "GET"
 
             if request_payload is not None:
                 request_payload = interpolate_string(request_payload, username)
@@ -291,217 +421,102 @@ def sherlock(
                 # from where the user profile normally can be found.
                 url_probe = interpolate_string(url_probe, username)
 
-            if request is None:
-                if net_info["errorType"] == "status_code":
-                    # In most cases when we are detecting by status code,
-                    # it is not necessary to get the entire body:  we can
-                    # detect fine with just the HEAD response.
-                    request = session.head
-                else:
-                    # Either this detect method needs the content associated
-                    # with the GET response, or this specific website will
-                    # not respond properly unless we request the whole page.
-                    request = session.get
-
-            if net_info["errorType"] == "response_url":
-                # Site forwards request to a different URL if username not
-                # found.  Disallow the redirect so we can capture the
-                # http status from the original URL request.
-                allow_redirects = False
-            else:
-                # Allow whatever redirect that the site wants to do.
-                # The final result of the request will be what is available.
-                allow_redirects = True
+            # Site forwards request to a different URL if username not
+            # found.  Disallow the redirect so we can capture the
+            # http status from the original URL request.
+            allow_redirects = net_info["errorType"] != "response_url"
 
             # This future starts running the request in a new thread, doesn't block the main thread
-            if proxy is not None:
-                proxies = {"http": proxy, "https": proxy}
-                future = request(
-                    url=url_probe,
-                    headers=headers,
-                    proxies=proxies,
-                    allow_redirects=allow_redirects,
-                    timeout=timeout,
-                    json=request_payload,
-                )
-            else:
-                future = request(
-                    url=url_probe,
-                    headers=headers,
-                    allow_redirects=allow_redirects,
-                    timeout=timeout,
-                    json=request_payload,
-                )
+            futures[social_network] = session.request(
+                request_method,
+                url_probe,
+                headers=headers,
+                proxies=proxies,
+                allow_redirects=allow_redirects,
+                timeout=timeout,
+                json=request_payload,
+            )
 
-            # Store future in data for access later
-            net_info["request_future"] = future
+        # Collect results in manifest order.
+        for social_network, net_info in site_data.items():
+            results_site = results_total[social_network]
+            if social_network not in futures:
+                # We have already determined the user doesn't exist here
+                continue
+            url = results_site.get("url_user")
 
-        # Add this site's results into final dictionary with all the other results.
-        results_total[social_network] = results_site
+            # Get the expected error type
+            error_type = net_info["errorType"]
+            if isinstance(error_type, str):
+                error_type: list[str] = [error_type]
 
-    # Open the file containing account links
-    for social_network, net_info in site_data.items():
-        # Retrieve results again
-        results_site = results_total.get(social_network)
+            r, error_text, _exception_text = get_response(
+                request_future=futures[social_network], error_type=error_type, social_network=social_network
+            )
 
-        # Retrieve other site information again
-        url = results_site.get("url_user")
-        status = results_site.get("status")
-        if status is not None:
-            # We have already determined the user doesn't exist here
-            continue
+            # Get response time for response of our request.
+            response_time = getattr(r, "elapsed", None)
 
-        # Get the expected error type
-        error_type = net_info["errorType"]
-        if isinstance(error_type, str):
-            error_type: list[str] = [error_type]
-
-        # Retrieve future and ensure it has finished
-        future = net_info["request_future"]
-        r, error_text, exception_text = get_response(
-            request_future=future, error_type=error_type, social_network=social_network
-        )
-
-        # Get response time for response of our request.
-        try:
-            response_time = r.elapsed
-        except AttributeError:
-            response_time = None
-
-        # Attempt to get request information
-        try:
-            http_status = r.status_code
-        except Exception:
-            http_status = "?"
-        try:
-            response_text = r.text.encode(r.encoding or "UTF-8")
-        except Exception:
-            response_text = ""
-
-        query_status = QueryStatus.UNKNOWN
-        error_context = None
-
-        # As WAFs advance and evolve, they will occasionally block Sherlock and
-        # lead to false positives and negatives. Fingerprints should be added
-        # here to filter results that fail to bypass WAFs. Fingerprints should
-        # be highly targetted. Comment at the end of each fingerprint to
-        # indicate target and date fingerprinted.
-        WAFHitMsgs = [
-            r'.loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark', # 2024-05-13 Cloudflare
-            r'<span id="challenge-error-text">', # 2024-11-11 Cloudflare error page
-            r'AwsWafIntegration.forceRefreshToken', # 2024-11-11 Cloudfront (AWS)
-            r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:' # 2024-04-09 PerimeterX / Human Security
-        ]
-
-        if error_text is not None:
-            error_context = error_text
-
-        elif any(hitMsg in r.text for hitMsg in WAFHitMsgs):
-            query_status = QueryStatus.WAF
-
-        else:
-            if any(errtype not in ["message", "status_code", "response_url"] for errtype in error_type):
-                error_context = f"Unknown error type '{error_type}' for {social_network}"
-                query_status = QueryStatus.UNKNOWN
-            else:
-                if "message" in error_type:
-                    # error_flag True denotes no error found in the HTML
-                    # error_flag False denotes error found in the HTML
-                    error_flag = True
-                    errors = net_info.get("errorMsg")
-                    # errors will hold the error message
-                    # it can be string or list
-                    # by isinstance method we can detect that
-                    # and handle the case for strings as normal procedure
-                    # and if its list we can iterate the errors
-                    if isinstance(errors, str):
-                        # Checks if the error message is in the HTML
-                        # if error is present we will set flag to False
-                        if errors in r.text:
-                            error_flag = False
-                    else:
-                        # If it's list, it will iterate all the error message
-                        for error in errors:
-                            if error in r.text:
-                                error_flag = False
-                                break
-                    if error_flag:
-                        query_status = QueryStatus.CLAIMED
-                    else:
-                        query_status = QueryStatus.AVAILABLE
-
-                if "status_code" in error_type and query_status is not QueryStatus.AVAILABLE:
-                    error_codes = net_info.get("errorCode")
-                    query_status = QueryStatus.CLAIMED
-
-                    # Type consistency, allowing for both singlets and lists in manifest
-                    if isinstance(error_codes, int):
-                        error_codes = [error_codes]
-
-                    if error_codes is not None and r.status_code in error_codes:
-                        query_status = QueryStatus.AVAILABLE
-                    elif r.status_code >= 300 or r.status_code < 200:
-                        query_status = QueryStatus.AVAILABLE
-
-                if "response_url" in error_type and query_status is not QueryStatus.AVAILABLE:
-                    # For this detection method, we have turned off the redirect.
-                    # So, there is no need to check the response URL: it will always
-                    # match the request.  Instead, we will ensure that the response
-                    # code indicates that the request was successful (i.e. no 404, or
-                    # forward to some odd redirect).
-                    if 200 <= r.status_code < 300:
-                        query_status = QueryStatus.CLAIMED
-                    else:
-                        query_status = QueryStatus.AVAILABLE
-
-        if dump_response:
-            print("+++++++++++++++++++++")
-            print(f"TARGET NAME   : {social_network}")
-            print(f"USERNAME      : {username}")
-            print(f"TARGET URL    : {url}")
-            print(f"TEST METHOD   : {error_type}")
+            # Attempt to get request information
             try:
-                print(f"STATUS CODES  : {net_info['errorCode']}")
-            except KeyError:
-                pass
-            print("Results...")
-            try:
-                print(f"RESPONSE CODE : {r.status_code}")
+                http_status = r.status_code
             except Exception:
-                pass
+                http_status = "?"
             try:
-                print(f"ERROR TEXT    : {net_info['errorMsg']}")
-            except KeyError:
-                pass
-            print(">>>>> BEGIN RESPONSE TEXT")
-            try:
-                print(r.text)
+                response_text = r.text.encode(r.encoding or "UTF-8")
             except Exception:
-                pass
-            print("<<<<< END RESPONSE TEXT")
-            print("VERDICT       : " + str(query_status))
-            print("+++++++++++++++++++++")
+                response_text = ""
 
-        # Notify caller about results of query.
-        result: QueryResult = QueryResult(
-            username=username,
-            site_name=social_network,
-            site_url_user=url,
-            status=query_status,
-            query_time=response_time,
-            context=error_context,
-        )
-        query_notify.update(result)
+            if error_text is not None:
+                query_status, error_context = QueryStatus.UNKNOWN, error_text
+            else:
+                query_status, error_context = classify_response(r, net_info, error_type)
 
-        # Save status of request
-        results_site["status"] = result
+            if dump_response:
+                print("+++++++++++++++++++++")
+                print(f"TARGET NAME   : {social_network}")
+                print(f"USERNAME      : {username}")
+                print(f"TARGET URL    : {url}")
+                print(f"TEST METHOD   : {error_type}")
+                if "errorCode" in net_info:
+                    print(f"STATUS CODES  : {net_info['errorCode']}")
+                print("Results...")
+                if r is not None:
+                    print(f"RESPONSE CODE : {r.status_code}")
+                if "errorMsg" in net_info:
+                    print(f"ERROR TEXT    : {net_info['errorMsg']}")
+                print(">>>>> BEGIN RESPONSE TEXT")
+                try:
+                    print(r.text)
+                except Exception:
+                    pass
+                print("<<<<< END RESPONSE TEXT")
+                print("VERDICT       : " + str(query_status))
+                print("+++++++++++++++++++++")
 
-        # Save results from request
-        results_site["http_status"] = http_status
-        results_site["response_text"] = response_text
+            # Notify caller about results of query.
+            result: QueryResult = QueryResult(
+                username=username,
+                site_name=social_network,
+                site_url_user=url,
+                status=query_status,
+                query_time=response_time,
+                context=error_context,
+            )
+            query_notify.update(result)
 
-        # Add this site's results into final dictionary with all of the other results.
-        results_total[social_network] = results_site
+            # Save status of request
+            results_site["status"] = result
+
+            # Save results from request
+            results_site["http_status"] = http_status
+            results_site["response_text"] = response_text
+    finally:
+        # Cancel anything still queued (e.g. on Ctrl-C) and release threads
+        # and sockets instead of leaking one pool per username.
+        for future in futures.values():
+            future.cancel()
+        session.close()
 
     return results_total
 
@@ -531,12 +546,59 @@ def timeout_check(value):
     return float_value
 
 
+def positive_int(value):
+    """argparse type: integer >= 1."""
+    int_value = int(value)
+    if int_value < 1:
+        raise ArgumentTypeError(f"Invalid value: {value}. Must be at least 1.")
+    return int_value
+
+
+def non_negative_int(value):
+    """argparse type: integer >= 0."""
+    int_value = int(value)
+    if int_value < 0:
+        raise ArgumentTypeError(f"Invalid value: {value}. Must be 0 or more.")
+    return int_value
+
+
+def parse_version(version: str) -> tuple[int, ...]:
+    """'v0.16.2' -> (0, 16, 2). Non-numeric parts (e.g. 'rc1') are ignored."""
+    parts = []
+    for piece in version.lstrip("vV").split("."):
+        digits = re.match(r"\d+", piece)
+        if digits is None:
+            break
+        parts.append(int(digits.group()))
+    return tuple(parts)
+
+
+def check_for_update(verbose: bool = False) -> None:
+    """Tell the user when a newer release exists. Never fails the run."""
+    try:
+        latest_release_json = json_loads(requests.get(forge_api_latest_release, timeout=5).text)
+        latest_remote_tag = latest_release_json["tag_name"]
+        # Only announce a strictly newer release: a development build ahead
+        # of the last tag used to be told to "update" to an older version.
+        if parse_version(latest_remote_tag) > parse_version(__version__):
+            print(
+                f"Update available! {__version__} --> {latest_remote_tag.lstrip('vV')}"
+                f"\n{latest_release_json['html_url']}"
+            )
+    except Exception as error:
+        # Offline or rate-limited by the GitHub API: not worth a line of noise.
+        if verbose:
+            print(f"A problem occurred while checking for an update: {error}")
+
+
 def handler(signal_received, frame):
     """Exit gracefully without throwing errors
 
     Source: https://www.devdungeon.com/content/python-catch-sigint-ctrl-c
     """
-    sys.exit(0)
+    # 128 + SIGINT, the conventional status for "interrupted by the user",
+    # so scripts can tell a cancelled run from a completed one.
+    sys.exit(130)
 
 
 def main():
@@ -695,25 +757,58 @@ def main():
         help="Ignore upstream exclusions (may return more false positives)",
     )
 
+    parser.add_argument(
+        "--export-json",
+        action="store_true",
+        dest="export_json",
+        default=False,
+        help="Create a JSON report with every site's status, HTTP code, timing and error context.",
+    )
+
+    parser.add_argument(
+        "--html",
+        action="store_true",
+        dest="html",
+        default=False,
+        help="Create a self-contained HTML report (works offline, no external assets).",
+    )
+
+    parser.add_argument(
+        "--retries",
+        action="store",
+        metavar="N",
+        dest="retries",
+        type=non_negative_int,
+        default=DEFAULT_RETRIES,
+        help=f"Retries for connection errors, timeouts and HTTP 429/502/503/504 (Default: {DEFAULT_RETRIES})",
+    )
+
+    parser.add_argument(
+        "--max-workers",
+        action="store",
+        metavar="N",
+        dest="max_workers",
+        type=positive_int,
+        default=DEFAULT_MAX_WORKERS,
+        help=f"Number of sites queried at the same time (Default: {DEFAULT_MAX_WORKERS})",
+    )
+
+    parser.add_argument(
+        "--no-update-check",
+        action="store_true",
+        dest="no_update_check",
+        default=bool(os.environ.get("SHERLOCK_NO_UPDATE_CHECK")),
+        help="Skip the check for a newer release (also: SHERLOCK_NO_UPDATE_CHECK=1).",
+    )
+
     args = parser.parse_args()
 
     # If the user presses CTRL-C, exit gracefully without throwing errors
     signal.signal(signal.SIGINT, handler)
 
     # Check for newer version of Sherlock. If it exists, let the user know about it
-    try:
-        latest_release_raw = requests.get(forge_api_latest_release, timeout=10).text
-        latest_release_json = json_loads(latest_release_raw)
-        latest_remote_tag = latest_release_json["tag_name"]
-
-        if latest_remote_tag[1:] != __version__:
-            print(
-                f"Update available! {__version__} --> {latest_remote_tag[1:]}"
-                f"\n{latest_release_json['html_url']}"
-            )
-
-    except Exception as error:
-        print(f"A problem occurred while checking for an update: {error}")
+    if not args.no_update_check:
+        check_for_update(verbose=args.verbose)
 
     # Make prompts
     if args.proxy is not None:
@@ -814,6 +909,7 @@ def main():
                 all_usernames.append(name)
         else:
             all_usernames.append(username)
+    only_found = args.print_found and not args.print_all
     for username in all_usernames:
         results = sherlock(
             username,
@@ -822,111 +918,23 @@ def main():
             dump_response=args.dump_response,
             proxy=args.proxy,
             timeout=args.timeout,
+            max_workers=args.max_workers,
+            retries=args.retries,
         )
 
-        if args.output:
-            result_file = args.output
-        elif args.folderoutput:
-            # The usernames results should be stored in a targeted folder.
-            # If the folder doesn't exist, create it first
-            os.makedirs(args.folderoutput, exist_ok=True)
-            result_file = os.path.join(args.folderoutput, f"{username}.txt")
-        else:
-            result_file = f"{username}.txt"
-
+        folder = args.folderoutput
         if args.output_txt:
-            with open(result_file, "w", encoding="utf-8") as file:
-                exists_counter = 0
-                for website_name in results:
-                    dictionary = results[website_name]
-                    if dictionary.get("status").status == QueryStatus.CLAIMED:
-                        exists_counter += 1
-                        file.write(dictionary["url_user"] + "\n")
-                file.write(f"Total Websites Username Detected On : {exists_counter}\n")
-
+            export.write_txt(export.output_path(username, "txt", folder, args.output), results)
         if args.csv:
-            result_file = f"{username}.csv"
-            if args.folderoutput:
-                # The usernames results should be stored in a targeted folder.
-                # If the folder doesn't exist, create it first
-                os.makedirs(args.folderoutput, exist_ok=True)
-                result_file = os.path.join(args.folderoutput, result_file)
-
-            with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
-                writer = csv.writer(csv_report)
-                writer.writerow(
-                    [
-                        "username",
-                        "name",
-                        "url_main",
-                        "url_user",
-                        "exists",
-                        "http_status",
-                        "response_time_s",
-                    ]
-                )
-                for site in results:
-                    if (
-                        args.print_found
-                        and not args.print_all
-                        and results[site]["status"].status != QueryStatus.CLAIMED
-                    ):
-                        continue
-
-                    response_time_s = results[site]["status"].query_time
-                    if response_time_s is None:
-                        response_time_s = ""
-                    writer.writerow(
-                        [
-                            username,
-                            site,
-                            results[site]["url_main"],
-                            results[site]["url_user"],
-                            str(results[site]["status"].status),
-                            results[site]["http_status"],
-                            response_time_s,
-                        ]
-                    )
+            export.write_csv(export.output_path(username, "csv", folder), username, results, only_found)
         if args.xlsx:
-            usernames = []
-            names = []
-            url_main = []
-            url_user = []
-            exists = []
-            http_status = []
-            response_time_s = []
-
-            for site in results:
-                if (
-                    args.print_found
-                    and not args.print_all
-                    and results[site]["status"].status != QueryStatus.CLAIMED
-                ):
-                    continue
-
-                if response_time_s is None:
-                    response_time_s.append("")
-                else:
-                    response_time_s.append(results[site]["status"].query_time)
-                usernames.append(username)
-                names.append(site)
-                url_main.append(results[site]["url_main"])
-                url_user.append(results[site]["url_user"])
-                exists.append(str(results[site]["status"].status))
-                http_status.append(results[site]["http_status"])
-
-            DataFrame = pd.DataFrame(
-                {
-                    "username": usernames,
-                    "name": names,
-                    "url_main": [f'=HYPERLINK(\"{u}\")' for u in url_main],
-                    "url_user": [f'=HYPERLINK(\"{u}\")' for u in url_user],
-                    "exists": exists,
-                    "http_status": http_status,
-                    "response_time_s": response_time_s,
-                }
-            )
-            DataFrame.to_excel(f"{username}.xlsx", sheet_name="sheet1", index=False)
+            # Previously always written to the current directory, ignoring
+            # --folderoutput, and with a broken response-time column.
+            export.write_xlsx(export.output_path(username, "xlsx", folder), username, results, only_found)
+        if args.export_json:
+            export.write_json(export.output_path(username, "json", folder), username, results)
+        if args.html:
+            export.write_html(export.output_path(username, "html", folder), username, results)
 
         print()
     query_notify.finish()

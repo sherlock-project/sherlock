@@ -6,6 +6,8 @@ This is the raw data that will be used to search for usernames.
 from __future__ import annotations
 
 import json
+import os
+import sys
 import requests
 import secrets
 from typing import Optional
@@ -13,10 +15,11 @@ from typing import Optional
 
 MANIFEST_URL = "https://data.sherlockproject.xyz"
 EXCLUSIONS_URL = "https://raw.githubusercontent.com/sherlock-project/sherlock/refs/heads/exclusions/false_positive_exclusions.txt"
+BUNDLED_MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "resources", "data.json")
 
 class SiteInformation:
     def __init__(self, name, url_home, url_username_format, username_claimed,
-                information, is_nsfw, username_unclaimed=secrets.token_urlsafe(10)):
+                information, is_nsfw, username_unclaimed=None):
         """Create Site Information Object.
 
         Contains information about a specific website.
@@ -59,7 +62,9 @@ class SiteInformation:
         self.url_username_format = url_username_format
 
         self.username_claimed = username_claimed
-        self.username_unclaimed = secrets.token_urlsafe(32)
+        # A fresh random handle per site unless one is given. (The old default
+        # argument was evaluated once at import time, then ignored anyway.)
+        self.username_unclaimed = username_unclaimed or secrets.token_urlsafe(32)
         self.information = information
         self.is_nsfw  = is_nsfw
 
@@ -82,7 +87,7 @@ class SitesInformation:
             self,
             data_file_path: Optional[str] = None,
             honor_exclusions: bool = True,
-            do_not_exclude: list[str] = [],
+            do_not_exclude: list[str] | None = None,
         ):
         """Create Sites Information Object.
 
@@ -117,33 +122,28 @@ class SitesInformation:
         Nothing.
         """
 
+        do_not_exclude = do_not_exclude or []
+        site_data = None
+
         if not data_file_path:
             # The default data file is the live data.json which is in the GitHub repo. The reason why we are using
             # this instead of the local one is so that the user has the most up-to-date data. This prevents
             # users from creating issue about false positives which has already been fixed or having outdated data
             data_file_path = MANIFEST_URL
+            try:
+                site_data = self._load_url(data_file_path)
+            except (FileNotFoundError, ValueError) as error:
+                # Offline, DNS failure, outage...: the bundled manifest is
+                # older but far better than refusing to run at all.
+                print(f"Warning: {error}", file=sys.stderr)
+                print("Falling back to the site list bundled with this version.", file=sys.stderr)
+                data_file_path = BUNDLED_MANIFEST_PATH
 
-        if data_file_path.lower().startswith("http"):
+        if site_data is None and data_file_path.lower().startswith("http"):
             # Reference is to a URL.
-            try:
-                response = requests.get(url=data_file_path, timeout=30)
-            except Exception as error:
-                raise FileNotFoundError(
-                    f"Problem while attempting to access data file URL '{data_file_path}':  {error}"
-                )
+            site_data = self._load_url(data_file_path)
 
-            if response.status_code != 200:
-                raise FileNotFoundError(f"Bad response while accessing "
-                                        f"data file URL '{data_file_path}'."
-                                        )
-            try:
-                site_data = response.json()
-            except Exception as error:
-                raise ValueError(
-                    f"Problem parsing json contents at '{data_file_path}':  {error}."
-                )
-
-        else:
+        elif site_data is None:
             # Reference is to a file.
             try:
                 with open(data_file_path, "r", encoding="utf-8") as file:
@@ -206,7 +206,28 @@ class SitesInformation:
                 print(f"Encountered TypeError parsing json contents for target '{site_name}' at {data_file_path}\nSkipping target.\n")
 
 
-    def remove_nsfw_sites(self, do_not_remove: list = []):
+    @staticmethod
+    def _load_url(url: str) -> dict:
+        """Download and parse a JSON manifest. Raises FileNotFoundError/ValueError."""
+        try:
+            response = requests.get(url=url, timeout=30)
+        except Exception as error:
+            raise FileNotFoundError(
+                f"Problem while attempting to access data file URL '{url}':  {error}"
+            )
+
+        if response.status_code != 200:
+            raise FileNotFoundError(f"Bad response while accessing "
+                                    f"data file URL '{url}'."
+                                    )
+        try:
+            return response.json()
+        except Exception as error:
+            raise ValueError(
+                f"Problem parsing json contents at '{url}':  {error}."
+            )
+
+    def remove_nsfw_sites(self, do_not_remove: list | None = None):
         """
         Remove NSFW sites from the sites, if isNSFW flag is true for site
 
@@ -217,7 +238,7 @@ class SitesInformation:
         None
         """
         sites = {}
-        do_not_remove = [site.casefold() for site in do_not_remove]
+        do_not_remove = [site.casefold() for site in do_not_remove or []]
         for site in self.sites:
             if self.sites[site].is_nsfw and site.casefold() not in do_not_remove:
                 continue
