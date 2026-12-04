@@ -7,7 +7,7 @@ networks.
 
 from importlib.metadata import version as pkg_version, PackageNotFoundError
 import pathlib
-import tomli
+import sys
 
 
 def get_version() -> str:
@@ -15,9 +15,15 @@ def get_version() -> str:
     try:
         return pkg_version("sherlock_project")
     except PackageNotFoundError:
+        # tomllib is in the standard library from Python 3.11; tomli is only
+        # needed (and only imported) on older interpreters.
+        if sys.version_info >= (3, 11):
+            import tomllib as toml_reader
+        else:
+            import tomli as toml_reader
         pyproject_path: pathlib.Path = pathlib.Path(__file__).resolve().parent.parent / "pyproject.toml"
         with pyproject_path.open("rb") as f:
-            pyproject_data = tomli.load(f)
+            pyproject_data = toml_reader.load(f)
         return pyproject_data["tool"]["poetry"]["version"]
 
 # This variable is only used to check for ImportErrors induced by users running as script rather than as module or package
