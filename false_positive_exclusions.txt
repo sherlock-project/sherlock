@@ -4,14 +4,12 @@ AniWorld
 Apple Developer
 Apple Discussions
 Archive.org
-Blogger
 Chatujme.cz
 Codolio
 DeviantArt
 Discord.bio
 GaiaOnline
 GeeksforGeeks
-HackerNews
 Hashnode
 Hubski
 Instapaper
@@ -39,10 +37,7 @@ YandexMusic
 authorSTREAM
 dailykos
 fixya
-hunting
-igromania
 interpals
 mercadolivre
-opennet
+phpRU
 social.tchncs.de
-xHamster
