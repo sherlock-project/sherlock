@@ -16,6 +16,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from collections.abc import Iterable
 from typing import Any
+from urllib.parse import urlsplit
 
 from sherlock_project.result import QueryStatus
 
@@ -84,14 +85,51 @@ def write_csv(path: str, username: str, results: dict, only_found: bool) -> None
         writer.writerows(iter_rows(username, results, only_found))
 
 
+def is_web_url(url: Any) -> bool:
+    """True only for http(s) URLs: the only ones safe to make clickable."""
+    if not isinstance(url, str) or not url:
+        return False
+    try:
+        return urlsplit(url).scheme.lower() in ("http", "https")
+    except ValueError:
+        return False
+
+
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _excel_text(value: Any) -> Any:
+    """Keep spreadsheet text from being read as a formula.
+
+    Site names come from a manifest that may be remote, and usernames from
+    the command line: a value such as '=cmd|...' must stay plain text.
+    """
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
+def _excel_link(url: Any) -> Any:
+    """A HYPERLINK formula for http(s) URLs, plain (neutralised) text otherwise."""
+    if not url:
+        return ""
+    if not is_web_url(url):
+        return _excel_text(url)
+    # Inside an Excel string literal a double quote is written twice; without
+    # this a quote in the URL could close the string and inject a formula.
+    return '=HYPERLINK("{}")'.format(url.replace('"', '""'))
+
+
 def write_xlsx(path: str, username: str, results: dict, only_found: bool) -> None:
     # pandas is heavy to import: only pay for it when an xlsx is requested.
     import pandas as pd
 
-    rows = list(iter_rows(username, results, only_found))
+    rows = [
+        [_excel_link(cell) if CSV_HEADER[i] in ("url_main", "url_user") else _excel_text(cell)
+         for i, cell in enumerate(row)]
+        for row in iter_rows(username, results, only_found)
+    ]
     frame = pd.DataFrame(rows, columns=CSV_HEADER)
-    for column in ("url_main", "url_user"):
-        frame[column] = [f'=HYPERLINK("{u}")' if u else "" for u in frame[column]]
     frame.to_excel(path, sheet_name="sheet1", index=False)
 
 
@@ -166,7 +204,12 @@ def _table(entries: list[dict[str, Any]]) -> str:
     rows = []
     for e in entries:
         url = e["url_user"]
-        link = f'<a href="{html.escape(url)}" rel="noopener noreferrer">{html.escape(url)}</a>' if url else ""
+        if is_web_url(url):
+            link = f'<a href="{html.escape(url)}" rel="noopener noreferrer">{html.escape(url)}</a>'
+        else:
+            # A manifest can be loaded from a remote URL: never turn a
+            # javascript:, data: or other scheme into a clickable link.
+            link = html.escape(url or "")
         detail = e["context"] or (f"HTTP {e['http_status']}" if e["http_status"] else "")
         rows.append(
             f'<tr><td>{html.escape(e["site"])}</td><td class="url">{link}</td>'
