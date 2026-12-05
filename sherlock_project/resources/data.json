@@ -2345,12 +2345,6 @@
     "urlMain": "https://www.sportlerfrage.net/",
     "username_claimed": "sportlerfrage"
   },
-  "SportsRU": {
-    "errorType": "status_code",
-    "url": "https://www.sports.ru/profile/{}/",
-    "urlMain": "https://www.sports.ru/",
-    "username_claimed": "blue"
-  },
   "Spotify": {
     "errorType": "status_code",
     "url": "https://open.spotify.com/user/{}",
