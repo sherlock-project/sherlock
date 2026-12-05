@@ -2011,13 +2011,6 @@
     "urlMain": "https://pronouns.page/",
     "username_claimed": "andrea"
   },
-  "PyPi": {
-    "errorType": "status_code",
-    "url": "https://pypi.org/user/{}",
-    "urlProbe": "https://pypi.org/_includes/administer-user-include/{}",
-    "urlMain": "https://pypi.org",
-    "username_claimed": "Blue"
-  },
   "Python.org Discussions": {
     "errorMsg": "Oops! That page doesn’t exist or is private.",
     "errorType": "message",
