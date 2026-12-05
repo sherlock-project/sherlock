@@ -1078,7 +1078,7 @@
     "regexCheck": "^((?!\\.).)*$",
     "url": "http://en.gravatar.com/{}",
     "urlMain": "http://en.gravatar.com/",
-    "username_claimed": "blue"
+    "username_claimed": "matt"
   },
   "Gumroad": {
     "errorMsg": "Page not found (404) - Gumroad",
