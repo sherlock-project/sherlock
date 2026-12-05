@@ -292,21 +292,6 @@ Usernames that exist are not detected.
   },
 ```
 
-## AngelList
-
-Usernames that exist are not detected. Forbidden Request 403 Error.
-
-```json
-  "AngelList": {
-    "errorType": "status_code",
-    "rank": 5767,
-    "url": "https://angel.co/u/{}",
-    "urlMain": "https://angel.co/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
 ## PowerShell Gallery
 
 Accidentally merged even though the original pull request showed that all
@@ -627,22 +612,6 @@ As of 2020-07-06, TamTam returns false positives when given a username which con
     "url": "https://tamtam.chat/{}",
     "urlMain": "https://tamtam.chat/",
     "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
-## Zomato
-As of 2020-07-24, Zomato seems to be unstable. Majority of the time, Zomato takes a very long time to respond.
-```json
-  "Zomato": {
-    "errorType": "status_code",
-    "headers": {
-      "Accept-Language": "en-US,en;q=0.9"
-    },
-    "rank": 1920,
-    "url": "https://www.zomato.com/pl/{}/foodjourney",
-    "urlMain": "https://www.zomato.com/",
-    "username_claimed": "deepigoyal",
     "username_unclaimed": "noonewouldeverusethis7"
   },
 ```
@@ -1228,20 +1197,6 @@ then of course causes false positives in Sherlock's results.
   },
 ```
 
-## Gab
-
-As of 2022-05-01, Gab returns false positives because they now use CloudFlare
-```json
-  "Gab": {
-    "errorMsg": "The page you are looking for isn't here.",
-    "errorType": "message",
-    "url": "https://gab.com/{}",
-    "urlMain": "https://gab.com",
-    "username_claimed": "a",
-    "username_unclaimed": "noonewouldeverusethis"
-  },
-```
-
 ## FanCentro
 
 As of 2022-05-1, FanCentro returns false positives. Will later in new version of Sherlock.
@@ -1394,19 +1349,6 @@ As of 25-07-2022, OGUsers is now no longer functional
     "url": "https://ogusers.com/{}",
     "urlMain": "https://ogusers.com/",
     "username_claimed": "ogusers",
-    "username_unclaimed": "noonewouldeverusethis7"
-  }
-```
-
-## Otzovik
-As of 25-07-2022, Otzovik is now no longer functional
-
-```json
-  "Otzovik": {
-    "errorType": "status_code",
-    "url": "https://otzovik.com/profile/{}",
-    "urlMain": "https://otzovik.com/",
-    "username_claimed": "blue",
     "username_unclaimed": "noonewouldeverusethis7"
   }
 ```

@@ -939,6 +939,12 @@
     "urlMain": "https://gitlab.gnome.org/",
     "username_claimed": "adam"
   },
+  "Gab": {
+    "errorType": "status_code",
+    "url": "https://gab.com/{}",
+    "urlMain": "https://gab.com/",
+    "username_claimed": "a"
+  },
   "GaiaOnline": {
     "errorMsg": "No user ID specified or user does not exist",
     "errorType": "message",
@@ -1774,6 +1780,12 @@
     "url": "https://opensource.com/users/{}",
     "urlMain": "https://opensource.com/",
     "username_claimed": "red"
+  },
+  "Otzovik": {
+    "errorType": "status_code",
+    "url": "https://otzovik.com/profile/{}",
+    "urlMain": "https://otzovik.com/",
+    "username_claimed": "blue"
   },
   "OurDJTalk": {
     "errorMsg": "The specified member cannot be found",
@@ -2687,6 +2699,12 @@
     "urlMain": "https://www.vlr.gg",
     "username_claimed": "optms"
   },
+  "Wellfound": {
+    "errorType": "status_code",
+    "url": "https://wellfound.com/u/{}",
+    "urlMain": "https://wellfound.com/",
+    "username_claimed": "blue"
+  },
   "WICG Forum": {
     "errorType": "status_code",
     "regexCheck": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
@@ -3290,6 +3308,15 @@
     "errorType": "status_code",
     "errorCode": 404,
     "username_claimed": "blue"
+  },
+  "Zomato": {
+    "errorType": "status_code",
+    "url": "https://www.zomato.com/pl/{}/foodjourney",
+    "urlMain": "https://www.zomato.com/",
+    "headers": {
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    "username_claimed": "deepigoyal"
   },
   "addons.wago.io": {
     "url": "https://addons.wago.io/user/{}",
