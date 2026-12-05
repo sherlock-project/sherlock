@@ -1995,3 +1995,15 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+
+## ColourLovers
+__2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) for every request, so profiles cannot be probed; reported false positives in #3126.
+```json
+  "ColourLovers": {
+    "errorType": "status_code",
+    "url": "https://www.colourlovers.com/lover/{}",
+    "urlMain": "https://www.colourlovers.com/",
+    "username_claimed": "blue"
+  },
+```
