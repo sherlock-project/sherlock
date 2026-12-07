@@ -123,3 +123,6 @@ Creator - [Siddharth Dushantha](https://github.com/sdushantha)
 
 [ext_pypi]: https://pypi.org/project/sherlock-project/
 [ext_brew]: https://formulae.brew.sh/formula/sherlock
+## Related MCP resources
+
+- [RDAP Domain WHOIS Security MCP](https://mcpstamp.com/free-servers/rdap-domain-whois-security-mcp/) gives MCP clients zero-key access to RDAP domain registration records, registrar metadata, and nameserver ownership during OSINT investigations.
