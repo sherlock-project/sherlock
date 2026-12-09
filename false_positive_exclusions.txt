@@ -1,4 +1,3 @@
-APClips
 Airliners
 AniWorld
 Apple Developer
@@ -13,8 +12,8 @@ GeeksforGeeks
 Hashnode
 Hubski
 Instapaper
-Itch.io
 Linktree
+Minecraft
 ObservableHQ
 Odysee
 PCGamer
@@ -31,7 +30,6 @@ Trakt
 TryHackMe
 Velomania
 Vero
-Wikipedia
 YandexMusic
 authorSTREAM
 dailykos
@@ -41,6 +39,4 @@ igromania
 interpals
 mercadolivre
 opennet
-phpRU
 social.tchncs.de
-xHamster
