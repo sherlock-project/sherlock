@@ -221,6 +221,13 @@
     "urlMain": "https://booth.pm/",
     "username_claimed": "blue"
   },
+  "Bale": {
+    "errorType": "status_code",
+    "regexCheck": "^[a-zA-Z0-9_]+$",
+    "url": "https://ble.ir/{}",
+    "urlMain": "https://ble.ir/",
+    "username_claimed": "bale"
+  },
   "Bandcamp": {
     "errorType": "status_code",
     "url": "https://www.bandcamp.com/{}",
@@ -791,6 +798,14 @@
     "url": "https://community.eintracht.de/fans/{}",
     "urlMain": "https://community.eintracht.de/",
     "username_claimed": "mmammu"
+  },
+  "Eitaa": {
+    "errorMsg": "<title>\u0627\u06cc\u062a\u0627 - Contact @",
+    "errorType": ["message", "status_code"],
+    "regexCheck": "(?i)^(?!faq$)[a-z0-9_]+$",
+    "url": "https://eitaa.com/{}",
+    "urlMain": "https://eitaa.com/",
+    "username_claimed": "eitaa"
   },
   "Empretienda AR": {
     "__comment__": "Note that Error Connecting responses may be indicative of unclaimed handles",
@@ -2127,6 +2142,14 @@
     "urlMain": "https://royalcams.com",
     "username_claimed": "asuna-black"
   },
+  "Rubika": {
+    "errorMsg": "class=\"page-section page-error\"",
+    "errorType": ["message", "status_code"],
+    "regexCheck": "(?i)^(?!(?:about|blog|botapi|contact|contests|download|faq|home|jobs|logo|news|policy|rules)$)[a-z0-9_]+$",
+    "url": "https://rubika.ir/{}",
+    "urlMain": "https://rubika.ir/",
+    "username_claimed": "rubika"
+  },
   "Ruby Forums": {
     "errorMsg": "Oops! That page doesn’t exist or is private.",
     "errorType": "message",
@@ -2275,6 +2298,14 @@
     "urlMain": "https://www.sooplive.co.kr/",
     "urlProbe": "https://api-channel.sooplive.co.kr/v1.1/channel/{}/station",
     "username_claimed": "udkn"
+  },
+  "SoroushPlus": {
+    "errorMsg": ">\u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0645\u0631\u062a\u0628\u0637 \u0628\u0627 \u0644\u06cc\u0646\u06a9 \u06cc\u0627\u0641\u062a \u0646\u0634\u062f.</div>",
+    "errorType": ["message", "status_code"],
+    "regexCheck": "(?i)^(?!download$)[a-z0-9_]+$",
+    "url": "https://splus.ir/{}",
+    "urlMain": "https://splus.ir/",
+    "username_claimed": "soroushplus"
   },
   "SoundCloud": {
     "errorType": "status_code",
