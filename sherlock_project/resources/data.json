@@ -1162,10 +1162,11 @@
     "username_claimed": "ousmanekane"
   },
   "Hashnode": {
-    "errorType": "status_code",
+    "errorType": "message",
+    "errorMsg": "<title>User not found | Hashnode</title>",
     "url": "https://hashnode.com/@{}",
     "urlMain": "https://hashnode.com",
-    "username_claimed": "blue"
+    "username_claimed": "sandeep"
   },
   "Heavy-R": {
     "errorMsg": "Channel not found",
