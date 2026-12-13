@@ -211,9 +211,6 @@ def sherlock(
     # Notify caller that we are starting the query.
     query_notify.start(username)
 
-    # Normal requests
-    underlying_session = requests.session()
-
     # Limit number of workers to 20.
     # This is probably vastly overkill.
     if len(site_data) >= 20:
@@ -221,11 +218,23 @@ def sherlock(
     else:
         max_workers = len(site_data)
 
-    # Create multi-threaded session for all requests.
-    session = SherlockFuturesSession(
+    with requests.session() as underlying_session, SherlockFuturesSession(
         max_workers=max_workers, session=underlying_session
-    )
+    ) as session:
+        return _sherlock_queries(
+            username, site_data, query_notify, dump_response, proxy, timeout, session
+        )
 
+
+def _sherlock_queries(
+    username: str,
+    site_data: dict[str, dict[str, str]],
+    query_notify: QueryNotify,
+    dump_response: bool,
+    proxy: Optional[str],
+    timeout: int,
+    session: SherlockFuturesSession,
+) -> dict[str, dict[str, str | QueryResult]]:
     # Results from analysis of all sites
     results_total = {}
 
@@ -502,7 +511,6 @@ def sherlock(
 
         # Add this site's results into final dictionary with all of the other results.
         results_total[social_network] = results_site
-
     return results_total
 
 
