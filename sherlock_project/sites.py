@@ -3,9 +3,12 @@
 This module supports storing information about websites.
 This is the raw data that will be used to search for usernames.
 """
+from __future__ import annotations
+
 import json
 import requests
 import secrets
+from typing import Optional
 
 
 MANIFEST_URL = "https://data.sherlockproject.xyz"
@@ -60,7 +63,6 @@ class SiteInformation:
         self.information = information
         self.is_nsfw  = is_nsfw
 
-        return
 
     def __str__(self):
         """Convert Object To String.
@@ -78,7 +80,7 @@ class SiteInformation:
 class SitesInformation:
     def __init__(
             self,
-            data_file_path: str|None = None,
+            data_file_path: Optional[str] = None,
             honor_exclusions: bool = True,
             do_not_exclude: list[str] = [],
         ):
@@ -203,7 +205,6 @@ class SitesInformation:
             except TypeError:
                 print(f"Encountered TypeError parsing json contents for target '{site_name}' at {data_file_path}\nSkipping target.\n")
 
-        return
 
     def remove_nsfw_sites(self, do_not_remove: list = []):
         """
