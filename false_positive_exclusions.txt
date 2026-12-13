@@ -6,15 +6,17 @@ Archive.org
 Championat
 Chatujme.cz
 Codolio
+DeviantArt
 Discord.bio
+Eintracht Frankfurt Forum
 GaiaOnline
 GeeksforGeeks
 Hashnode
-Houzz
 Hubski
 Instapaper
 Linktree
 Memrise
+Minecraft
 ObservableHQ
 Odysee
 PCGamer
@@ -27,6 +29,7 @@ Scribd
 Shelf
 SlideShare
 Spotify
+TikTok
 TryHackMe
 Velomania
 Vero
