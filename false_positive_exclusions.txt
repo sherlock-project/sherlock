@@ -8,7 +8,6 @@ Chatujme.cz
 Codolio
 DeviantArt
 Discord.bio
-Eintracht Frankfurt Forum
 GaiaOnline
 GeeksforGeeks
 Hashnode
@@ -16,7 +15,6 @@ Hubski
 Instapaper
 Linktree
 Memrise
-Minecraft
 ObservableHQ
 Odysee
 PCGamer
@@ -29,11 +27,9 @@ Scribd
 Shelf
 SlideShare
 Spotify
-TikTok
 TryHackMe
 Velomania
 Vero
-Wikipedia
 YandexMusic
 authorSTREAM
 dailykos
