@@ -1,3 +1,5 @@
+from argparse import ArgumentTypeError
+
 import pytest
 from sherlock_project import sherlock
 from sherlock_interactives import Interactives
@@ -41,3 +43,9 @@ def test_wildcard_username_expansion():
 def test_no_usernames_provided(cliargs):
     with pytest.raises(InteractivesSubprocessError, match=r"error: the following arguments are required: USERNAMES"):
         Interactives.run_cli(cliargs)
+
+
+@pytest.mark.parametrize('value', ['nan', 'NaN', 'inf', 'Infinity'])
+def test_timeout_rejects_non_finite_values(value):
+    with pytest.raises(ArgumentTypeError, match=r"Timeout must be a positive finite number"):
+        sherlock.timeout_check(value)
