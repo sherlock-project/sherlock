@@ -266,7 +266,7 @@
     "username_claimed": "white"
   },
     "BitChute": {
-    "url": "https://api.bitchute.com/api/beta/channel",
+    "url":  "https://api.bitchute.com/api/beta/channel",
     "urlMain": "https://www.bitchute.com",
     "errorType": "message",
     "errorMsg": "Not Found - Unable to locate",
