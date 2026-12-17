@@ -2512,13 +2512,6 @@
     "urlMain": "https://www.tradingview.com/",
     "username_claimed": "blue"
   },
-  "Trakt": {
-    "errorType": "status_code",
-    "regexCheck": "^[^.]*$",
-    "url": "https://www.trakt.tv/users/{}",
-    "urlMain": "https://www.trakt.tv/",
-    "username_claimed": "blue"
-  },
   "TrashboxRU": {
     "errorType": "status_code",
     "regexCheck": "^[A-Za-z0-9_-]{3,16}$",

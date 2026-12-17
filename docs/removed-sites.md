@@ -1995,3 +1995,20 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+## Trakt
+__2026-12-17 :__ All usernames are reported as claimed. Profile URLs now redirect
+(`www.trakt.tv` -> `trakt.tv` -> `app.trakt.tv/profile/{}`) to a client-side web app
+that answers HTTP 200 with the same page shell whether or not the user exists.
+Plain GETs to `trakt.tv/users/{}` and `api.trakt.tv/users/{}` return a 403
+for existing and nonexistent users alike, so there is no reliable signal
+without an API key.
+```json
+  "Trakt": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*$",
+    "url": "https://www.trakt.tv/users/{}",
+    "urlMain": "https://www.trakt.tv/",
+    "username_claimed": "blue"
+  },
+```
