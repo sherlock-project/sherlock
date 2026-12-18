@@ -5,10 +5,9 @@ results of queries.
 """
 from sherlock_project.result import QueryStatus
 from colorama import Fore, Style
+from collections import Counter
+from time import monotonic
 import webbrowser
-
-# Global variable to count the number of results.
-globvar = 0
 
 
 class QueryNotify:
@@ -132,6 +131,11 @@ class QueryNotifyPrint(QueryNotify):
         self.verbose = verbose
         self.print_all = print_all
         self.browse = browse
+        # Per-instance tallies (a module-level global used to leak counts
+        # between instances, e.g. across library calls or tests).
+        self.found = 0
+        self.status_counts = Counter()
+        self.started_at = None
 
 
     def start(self, message):
@@ -149,6 +153,8 @@ class QueryNotifyPrint(QueryNotify):
         """
 
         title = "Checking username"
+        if self.started_at is None:
+            self.started_at = monotonic()
 
         print(Style.BRIGHT + Fore.GREEN + "[" +
               Fore.YELLOW + "*" +
@@ -169,9 +175,8 @@ class QueryNotifyPrint(QueryNotify):
         Return Value:
         The number of results by the time we call the function.
         """
-        global globvar
-        globvar += 1
-        return globvar
+        self.found += 1
+        return self.found
 
     def update(self, result):
         """Notify Update.
@@ -187,6 +192,7 @@ class QueryNotifyPrint(QueryNotify):
         Nothing.
         """
         self.result = result
+        self.status_counts[result.status] += 1
 
         response_time_text = ""
         if self.result.query_time is not None and self.verbose is True:
@@ -249,6 +255,24 @@ class QueryNotifyPrint(QueryNotify):
             )
 
 
+    def summary(self) -> str:
+        """One line with the outcome of every check, so silent failures show.
+
+        Without it, sites that errored, rate-limited or blocked the request
+        were invisible unless --print-all was used.
+        """
+        counts = self.status_counts
+        parts = [
+            f"{counts[QueryStatus.AVAILABLE]} not found",
+            f"{counts[QueryStatus.UNKNOWN]} errors",
+            f"{counts[QueryStatus.WAF]} blocked by bot protection",
+            f"{counts[QueryStatus.ILLEGAL]} invalid for site",
+        ]
+        line = "    " + ", ".join(parts)
+        if self.started_at is not None:
+            line += f" ({monotonic() - self.started_at:.1f}s)"
+        return line
+
     def finish(self, message="The processing has been finished."):
         """Notify Finish.
         Will print the last line to the standard output.
@@ -258,7 +282,7 @@ class QueryNotifyPrint(QueryNotify):
         Return Value:
         Nothing.
         """
-        NumberOfResults = self.countResults() - 1
+        NumberOfResults = self.found
 
         print(Style.BRIGHT + Fore.GREEN + "[" +
               Fore.YELLOW + "*" +
@@ -266,6 +290,7 @@ class QueryNotifyPrint(QueryNotify):
               Fore.WHITE + f" {NumberOfResults} " +
               Fore.GREEN + "results" + Style.RESET_ALL
               )
+        print(self.summary())
 
         print("\nGo deeper than a username. Explore public profiles and export your findings.")
         print("Try OSINTSearch: \033]8;;https://osintsearch.org/go/sherlock\033\\https://osintsearch.org\033]8;;\033\\")

@@ -1,16 +1,14 @@
 import os
-import platform
 import re
 import subprocess
+import sys
 
 class Interactives:
     def run_cli(args:str = "") -> str:
         """Pass arguments to Sherlock as a normal user on the command line"""
-        # Adapt for platform differences (Windows likes to be special)
-        if platform.system() == "Windows":
-            command:str = f"py -m sherlock_project {args}"
-        else:
-            command:str = f"sherlock {args}"
+        # Run with the interpreter executing the tests, so the active
+        # virtualenv (and its dependencies) is used on every platform.
+        command:str = f'"{sys.executable}" -m sherlock_project {args}'
 
         proc_out:str = ""
         try:
