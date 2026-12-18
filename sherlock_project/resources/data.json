@@ -1239,13 +1239,6 @@
     "urlMain": "https://ifunny.co/",
     "username_claimed": "agua"
   },
-  "IRC-Galleria": {
-    "errorType": "response_url",
-    "errorUrl": "https://irc-galleria.net/users/search?username={}",
-    "url": "https://irc-galleria.net/user/{}",
-    "urlMain": "https://irc-galleria.net/",
-    "username_claimed": "appas"
-  },
   "Icons8 Community": {
     "errorType": "status_code",
     "url": "https://community.icons8.com/u/{}/summary",
