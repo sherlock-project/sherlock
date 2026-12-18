@@ -25,6 +25,7 @@ import os
 import re
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from json import loads as json_loads
+from math import isfinite
 from time import monotonic
 from typing import Optional
 
@@ -523,9 +524,9 @@ def timeout_check(value):
 
     float_value = float(value)
 
-    if float_value <= 0:
+    if not isfinite(float_value) or float_value <= 0:
         raise ArgumentTypeError(
-            f"Invalid timeout value: {value}. Timeout must be a positive number."
+            f"Invalid timeout value: {value}. Timeout must be a positive finite number."
         )
 
     return float_value
