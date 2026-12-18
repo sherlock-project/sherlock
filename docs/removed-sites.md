@@ -1995,3 +1995,16 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+
+## babyblogRU
+__2026-12-01 :__ The entire site sits behind a Qrator anti-bot wall (HTTP 401 with a JS challenge on every page, including the home page), so profiles cannot be probed.
+```json
+  "babyblogRU": {
+    "errorType": "response_url",
+    "errorUrl": "https://www.babyblog.ru/",
+    "url": "https://www.babyblog.ru/user/{}",
+    "urlMain": "https://www.babyblog.ru/",
+    "username_claimed": "blue"
+  },
+```
