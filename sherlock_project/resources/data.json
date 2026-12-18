@@ -1479,7 +1479,7 @@
     "urlMain": "https://lichess.org",
     "username_claimed": "john"
   },
- "LinkedIn": {
+  "LinkedIn": {
     "errorType": "status_code",
     "headers": {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -2563,7 +2563,7 @@
     "username_claimed": "femme"
   },
   "Twitch": {
-    "errorMsg": "content='Twitch is the world&#39;s leading video platform and community for gamers.'",
+    "errorMsg": "Twitch is the world&#39;s leading video platform and community for gamers.",
     "errorType": "message",
     "url": "https://www.twitch.tv/{}",
     "urlMain": "https://www.twitch.tv",
