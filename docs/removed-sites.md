@@ -1995,3 +1995,16 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+
+## PyPi
+__2026-12-01 :__ PyPI now serves an anti-bot "Client Challenge" page (HTTP 200) for every /user/* URL, and the administer-user-include probe endpoint returns 404 for everything, so neither path can detect accounts.
+```json
+  "PyPi": {
+    "errorType": "status_code",
+    "url": "https://pypi.org/user/{}",
+    "urlProbe": "https://pypi.org/_includes/administer-user-include/{}",
+    "urlMain": "https://pypi.org",
+    "username_claimed": "Blue"
+  },
+```
