@@ -1900,12 +1900,6 @@
     "username_claimed": "blue",
     "request_method": "GET"
   },
-  "Periscope": {
-    "errorType": "status_code",
-    "url": "https://www.periscope.tv/{}/",
-    "urlMain": "https://www.periscope.tv/",
-    "username_claimed": "blue"
-  },
   "Pinkbike": {
     "errorType": "status_code",
     "regexCheck": "^[^.]*?$",
