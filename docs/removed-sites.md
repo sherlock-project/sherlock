@@ -1995,3 +1995,15 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+
+## moikrug
+__2026-12-01 :__ moikrug.ru is dead; every profile URL 301-redirects to career.habr.com (its successor), which Sherlock already covers as the "Career.habr" target.
+```json
+  "moikrug": {
+    "errorType": "status_code",
+    "url": "https://moikrug.ru/{}",
+    "urlMain": "https://moikrug.ru/",
+    "username_claimed": "blue"
+  },
+```
