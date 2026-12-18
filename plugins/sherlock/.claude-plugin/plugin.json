@@ -1,0 +1,19 @@
+{
+  "name": "sherlock",
+  "version": "0.1.0",
+  "description": "Agent skills for Sherlock: run username searches across social networks, add site targets to the manifest, and debug false positives or negatives.",
+  "author": {
+    "name": "Sherlock Project",
+    "url": "https://sherlockproject.xyz/"
+  },
+  "homepage": "https://sherlockproject.xyz/",
+  "repository": "https://github.com/sherlock-project/sherlock",
+  "license": "MIT",
+  "keywords": [
+    "sherlock",
+    "osint",
+    "username",
+    "reconnaissance",
+    "social-media"
+  ]
+}
