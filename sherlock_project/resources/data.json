@@ -959,7 +959,7 @@
     "username_claimed": "blue"
   },
   "GeeksforGeeks": {
-    "errorMsg": "false   | GeeksforGeeks Profile",
+    "errorMsg": "undefined   | GeeksforGeeks Profile",
     "errorType": "message",
     "url": "https://auth.geeksforgeeks.org/user/{}",
     "urlMain": "https://www.geeksforgeeks.org/",
@@ -1162,10 +1162,11 @@
     "username_claimed": "ousmanekane"
   },
   "Hashnode": {
-    "errorType": "status_code",
+    "errorMsg": "User not found | Hashnode",
+    "errorType": "message",
     "url": "https://hashnode.com/@{}",
     "urlMain": "https://hashnode.com",
-    "username_claimed": "blue"
+    "username_claimed": "adam"
   },
   "Heavy-R": {
     "errorMsg": "Channel not found",
