@@ -221,6 +221,12 @@
     "urlMain": "https://booth.pm/",
     "username_claimed": "blue"
   },
+  "Baekjoon": {
+    "errorType": "status_code",
+    "url": "https://www.acmicpc.net/user/{}",
+    "urlMain": "https://www.acmicpc.net/",
+    "username_claimed": "blue"
+  },
   "Bandcamp": {
     "errorType": "status_code",
     "url": "https://www.bandcamp.com/{}",
@@ -332,6 +338,12 @@
     "url": "https://breachsta.rs/profile/{}",
     "urlMain": "https://breachsta.rs/",
     "username_claimed": "Sleepybubble"
+  },
+  "Brunch": {
+    "errorType": "status_code",
+    "url": "https://brunch.co.kr/@{}",
+    "urlMain": "https://brunch.co.kr/",
+    "username_claimed": "brunch"
   },
   "BugCrowd": {
     "errorType": "status_code",
@@ -466,6 +478,15 @@
     "url": "https://choice.community/u/{}/summary",
     "urlMain": "https://choice.community/",
     "username_claimed": "gordon"
+  },
+  "Chzzk": {
+    "errorMsg": "\"(알 수 없음)\"",
+    "errorType": "message",
+    "regexCheck": "^[0-9a-f]{32}$",
+    "url": "https://chzzk.naver.com/{}",
+    "urlMain": "https://chzzk.naver.com/",
+    "urlProbe": "https://api.chzzk.naver.com/service/v1/channels/{}",
+    "username_claimed": "e12f8c8ed9925b297a496431929bcdb1"
   },
   "Clapper": {
     "errorType": "status_code",
@@ -1279,6 +1300,12 @@
     "urlMain": "https://www.imood.com/",
     "username_claimed": "blue"
   },
+  "Inflearn": {
+    "errorType": "status_code",
+    "url": "https://www.inflearn.com/users/@{}",
+    "urlMain": "https://www.inflearn.com/",
+    "username_claimed": "inflearn"
+  },
   "Instagram": {
     "errorType": "status_code",
     "url": "https://instagram.com/{}",
@@ -1375,6 +1402,12 @@
     "urlProbe": "https://www.kaskus.co.id/api/users?username={}",
     "request_method": "GET",
     "username_claimed": "l0mbart"
+  },
+  "KakaoStory": {
+    "errorType": "status_code",
+    "url": "https://story.kakao.com/{}",
+    "urlMain": "https://story.kakao.com/",
+    "username_claimed": "kakao"
   },
   "Keybase": {
     "errorType": "status_code",
@@ -1761,6 +1794,13 @@
     "url": "https://www.openstreetmap.org/user/{}",
     "urlMain": "https://www.openstreetmap.org/",
     "username_claimed": "blue"
+  },
+  "OP.GG": {
+    "errorType": "status_code",
+    "regexCheck": "^.+-[A-Za-z0-9]+$",
+    "url": "https://www.op.gg/summoners/kr/{}",
+    "urlMain": "https://www.op.gg/",
+    "username_claimed": "Faker-KR1"
   },
   "Odysee": {
     "errorMsg": "<link rel=\"canonical\" content=\"odysee.com\"/>",
