@@ -506,6 +506,12 @@ def sherlock(
     return results_total
 
 
+def redact_proxy_credentials(proxy: str) -> str:
+    # Greedy match: everything up to the last "@" is credentials, so a
+    # password that itself contains "@" is not partly printed.
+    return re.sub(r"^((?:[A-Za-z][A-Za-z0-9+.-]*://)?).*@", r"\1***@", proxy)
+
+
 def timeout_check(value):
     """Check Timeout Argument.
 
@@ -717,7 +723,7 @@ def main():
 
     # Make prompts
     if args.proxy is not None:
-        print("Using the proxy: " + args.proxy)
+        print("Using the proxy: " + redact_proxy_credentials(args.proxy))
 
     if args.no_color:
         # Disable color output.
