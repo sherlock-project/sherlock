@@ -163,6 +163,25 @@ def check_for_parameter(username):
 checksymbols = ["_", "-", "."]
 
 
+def read_input_file(path):
+    if path == "-":
+        text = sys.stdin.read()
+    else:
+        with open(path, encoding="utf-8") as input_file:
+            text = input_file.read()
+
+    usernames = []
+    for line in text.removeprefix("\ufeff").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            usernames.append(line)
+    return usernames
+
+
+def merge_usernames(*groups):
+    return list(dict.fromkeys(name for group in groups for name in group))
+
+
 def multiple_usernames(username):
     """replace the parameter with with symbols and return a list of usernames"""
     allUsernames = []
@@ -650,10 +669,17 @@ def main():
     )
     parser.add_argument(
         "username",
-        nargs="+",
+        nargs="*",
         metavar="USERNAMES",
         action="store",
         help="One or more usernames to check with social networks. Check similar usernames using {?} (replace to '_', '-', '.').",
+    )
+    parser.add_argument(
+        "--input-file",
+        "-f",
+        metavar="FILE",
+        dest="input_file",
+        help="Read usernames from FILE, one per line (use - for standard input). Blank lines and lines starting with # are skipped.",
     )
     parser.add_argument(
         "--browse",
@@ -695,7 +721,21 @@ def main():
         help="Ignore upstream exclusions (may return more false positives)",
     )
 
-    args = parser.parse_args()
+    args, unknown_args = parser.parse_known_args()
+
+    if args.input_file is not None:
+        try:
+            file_usernames = read_input_file(args.input_file)
+        except (OSError, UnicodeDecodeError) as error:
+            parser.error(f"could not read {args.input_file}: {error}")
+        args.username = merge_usernames(args.username, file_usernames)
+    else:
+        args.username = merge_usernames(args.username)
+
+    if not args.username:
+        parser.error("the following arguments are required: USERNAMES")
+    if unknown_args:
+        parser.error(f"unrecognized arguments: {' '.join(unknown_args)}")
 
     # If the user presses CTRL-C, exit gracefully without throwing errors
     signal.signal(signal.SIGINT, handler)

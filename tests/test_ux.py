@@ -41,3 +41,30 @@ def test_wildcard_username_expansion():
 def test_no_usernames_provided(cliargs):
     with pytest.raises(InteractivesSubprocessError, match=r"error: the following arguments are required: USERNAMES"):
         Interactives.run_cli(cliargs)
+
+
+def test_read_input_file_skips_blank_and_comment_lines(tmp_path):
+    names = tmp_path / "names.txt"
+    names.write_text("\ufeffalice\n\n# a comment\n  bob  \n", encoding="utf-8")
+    assert sherlock.read_input_file(str(names)) == ["alice", "bob"]
+
+
+def test_merge_usernames_keeps_order_and_drops_repeats():
+    assert sherlock.merge_usernames(["b", "a"], ["a", "c", "b"]) == ["b", "a", "c"]
+
+
+def test_input_file_with_no_usernames_is_an_error(tmp_path):
+    names = tmp_path / "names.txt"
+    names.write_text("# only a comment\n", encoding="utf-8")
+    with pytest.raises(InteractivesSubprocessError, match=r"error: the following arguments are required: USERNAMES"):
+        Interactives.run_cli(f"--input-file {names}")
+
+
+def test_missing_input_file_is_reported():
+    with pytest.raises(InteractivesSubprocessError, match=r"error: could not read"):
+        Interactives.run_cli("--input-file /nonexistent/names.txt")
+
+
+def test_unrecognized_arguments_are_still_rejected():
+    with pytest.raises(InteractivesSubprocessError, match=r"error: unrecognized arguments: --bogus"):
+        Interactives.run_cli("someuser --bogus")
