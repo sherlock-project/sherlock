@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import sys
 
+from urllib3.exceptions import LocationParseError
+
 try:
     from sherlock_project.__init__ import import_error_test_var # noqa: F401
 except ImportError:
@@ -139,6 +141,12 @@ def get_response(request_future, error_type, social_network):
         exception_text = str(err)
     except UnicodeError as err:
         error_context = "Encoding Error"
+        exception_text = str(err)
+    except LocationParseError as err:
+        # urllib3 raises this (a ValueError, not a RequestException) for
+        # hostnames it cannot parse, e.g. "alice..example.com" when a
+        # username ends in a period. It must not crash the whole run.
+        error_context = "Invalid URL"
         exception_text = str(err)
 
     return response, error_context, exception_text
