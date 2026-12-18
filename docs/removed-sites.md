@@ -1995,3 +1995,15 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "username_claimed": "GalaxyRG"
   },
 ```
+
+
+## 2Dimensions
+__2026-12-01 :__ 2Dimensions rebranded to Rive; every 2Dimensions.com URL 301-redirects to rive.app, where the old /a/{user} paths are 404.
+```json
+  "2Dimensions": {
+    "errorType": "status_code",
+    "url": "https://2Dimensions.com/a/{}",
+    "urlMain": "https://2Dimensions.com/",
+    "username_claimed": "blue"
+  },
+```
