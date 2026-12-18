@@ -2972,6 +2972,12 @@
     "urlMain": "https://habr.com/",
     "username_claimed": "blue"
   },
+  "Habr Q&A": {
+    "errorType": "status_code",
+    "url": "https://qna.habr.com/user/{}/answers",
+    "urlMain": "https://qna.habr.com/",
+    "username_claimed": "adam"
+  },
   "hackster": {
     "errorType": "status_code",
     "url": "https://www.hackster.io/{}",
@@ -3227,12 +3233,6 @@
     "url": "https://www.threads.net/@{}",
     "urlMain": "https://www.threads.net/",
     "username_claimed": "zuck"
-  },
-  "toster": {
-    "errorType": "status_code",
-    "url": "https://www.toster.ru/user/{}/answers",
-    "urlMain": "https://www.toster.ru/",
-    "username_claimed": "adam"
   },
   "tumblr": {
     "errorType": "status_code",
