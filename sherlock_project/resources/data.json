@@ -569,12 +569,6 @@
     "username_claimed": "testuser",
     "regexCheck": "^[a-zA-Z0-9_-]{3,30}$"
   },
-  "Coinvote": {
-    "errorType": "status_code",
-    "url": "https://coinvote.cc/profile/{}",
-    "urlMain": "https://coinvote.cc/",
-    "username_claimed": "blue"
-  },
   "ColourLovers": {
     "errorType": "status_code",
     "url": "https://www.colourlovers.com/lover/{}",
