@@ -741,6 +741,14 @@
     "urlMain": "https://discord.bio/",
     "username_claimed": "robert"
   },
+  "Discuit": {
+    "errorType": "status_code",
+    "request_method": "GET",
+    "url": "https://discuit.org/@{}",
+    "urlMain": "https://discuit.org/",
+    "urlProbe": "https://discuit.org/api/users/{}",
+    "username_claimed": "appleballcat"
+  },
   "Discuss.Elastic.co": {
     "errorType": "status_code",
     "url": "https://discuss.elastic.co/u/{}",
