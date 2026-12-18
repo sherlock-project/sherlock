@@ -208,6 +208,11 @@ def sherlock(
                        there was an HTTP error when checking for existence.
     """
 
+    # An empty manifest means there is nothing to check. Bail out before
+    # creating a thread pool, which rejects max_workers=0.
+    if not site_data:
+        return {}
+
     # Notify caller that we are starting the query.
     query_notify.start(username)
 
