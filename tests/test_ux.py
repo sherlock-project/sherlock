@@ -33,6 +33,16 @@ def test_wildcard_username_expansion():
     assert sherlock.multiple_usernames('test{?}test') == ["test_test" , "test-test" , "test.test"]
 
 
+@pytest.mark.parametrize("value", ["0", "-1", "nan", "inf", "not-a-number"])
+def test_timeout_check_rejects_invalid_values(value):
+    with pytest.raises(sherlock.ArgumentTypeError):
+        sherlock.timeout_check(value)
+
+
+def test_timeout_check_accepts_positive_finite_value():
+    assert sherlock.timeout_check("12.5") == 12.5
+
+
 @pytest.mark.parametrize('cliargs', [
     '',
     '--site urghrtuight --egiotr',

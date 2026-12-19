@@ -45,3 +45,15 @@ def test_get_response_handles_unicode_encode_error():
     assert response is None
     assert error_context == "Encoding Error"
     assert "ascii" in exception_text
+
+
+def test_get_response_handles_unexpected_future_exception():
+    future = _make_future_with_exception(RuntimeError("request failed"))
+    response, error_context, exception_text = get_response(
+        request_future=future,
+        error_type=["status_code"],
+        social_network="TestSite",
+    )
+    assert response is None
+    assert error_context == "Unknown Error"
+    assert exception_text == "request failed"

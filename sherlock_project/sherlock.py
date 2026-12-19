@@ -23,6 +23,7 @@ import signal
 import pandas as pd
 import os
 import re
+import math
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from json import loads as json_loads
 from time import monotonic
@@ -140,6 +141,9 @@ def get_response(request_future, error_type, social_network):
     except UnicodeError as err:
         error_context = "Encoding Error"
         exception_text = str(err)
+    except Exception as err:
+        error_context = "Unknown Error"
+        exception_text = str(err)
 
     return response, error_context, exception_text
 
@@ -210,6 +214,9 @@ def sherlock(
 
     # Notify caller that we are starting the query.
     query_notify.start(username)
+
+    if not site_data:
+        return {}
 
     # Normal requests
     underlying_session = requests.session()
@@ -521,9 +528,14 @@ def timeout_check(value):
     NOTE:  Will raise an exception if the timeout in invalid.
     """
 
-    float_value = float(value)
+    try:
+        float_value = float(value)
+    except (TypeError, ValueError):
+        raise ArgumentTypeError(
+            f"Invalid timeout value: {value}. Timeout must be a positive number."
+        )
 
-    if float_value <= 0:
+    if float_value <= 0 or not math.isfinite(float_value):
         raise ArgumentTypeError(
             f"Invalid timeout value: {value}. Timeout must be a positive number."
         )
@@ -845,12 +857,14 @@ def main():
                 file.write(f"Total Websites Username Detected On : {exists_counter}\n")
 
         if args.csv:
-            result_file = f"{username}.csv"
             if args.folderoutput:
-                # The usernames results should be stored in a targeted folder.
-                # If the folder doesn't exist, create it first
-                os.makedirs(args.folderoutput, exist_ok=True)
-                result_file = os.path.join(args.folderoutput, result_file)
+                result_file = os.path.join(args.folderoutput, f"{username}.csv")
+            elif args.output:
+                result_file = args.output
+                if not result_file.lower().endswith(".csv"):
+                    result_file = f"{result_file}.csv"
+            else:
+                result_file = f"{username}.csv"
 
             with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
                 writer = csv.writer(csv_report)
@@ -904,10 +918,8 @@ def main():
                 ):
                     continue
 
-                if response_time_s is None:
-                    response_time_s.append("")
-                else:
-                    response_time_s.append(results[site]["status"].query_time)
+                query_time = results[site]["status"].query_time
+                response_time_s.append("" if query_time is None else query_time)
                 usernames.append(username)
                 names.append(site)
                 url_main.append(results[site]["url_main"])
@@ -926,7 +938,15 @@ def main():
                     "response_time_s": response_time_s,
                 }
             )
-            DataFrame.to_excel(f"{username}.xlsx", sheet_name="sheet1", index=False)
+            if args.folderoutput:
+                xlsx_file = os.path.join(args.folderoutput, f"{username}.xlsx")
+            elif args.output:
+                xlsx_file = args.output
+                if not xlsx_file.lower().endswith(".xlsx"):
+                    xlsx_file = f"{xlsx_file}.xlsx"
+            else:
+                xlsx_file = f"{username}.xlsx"
+            DataFrame.to_excel(xlsx_file, sheet_name="sheet1", index=False)
 
         print()
     query_notify.finish()
