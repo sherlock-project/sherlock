@@ -137,7 +137,7 @@
     "username_claimed": "blue"
   },
   "AniWorld": {
-    "errorMsg": "Dieses Profil ist nicht verf\u00fcgbar",
+    "errorMsg": "Nicht gefunden",
     "errorType": "message",
     "url": "https://aniworld.to/user/profil/{}",
     "urlMain": "https://aniworld.to/",
@@ -607,11 +607,12 @@
     "username_claimed": "cute18cute"
   },
   "Chess": {
-    "errorType": "status_code",
+    "errorMsg": "Username is valid",
+    "errorType": "message",
     "regexCheck": "^[a-zA-Z0-9_]{3,25}$",
     "url": "https://www.chess.com/member/{}",
     "urlMain": "https://www.chess.com/",
-    "urlProbe": "https://api.chess.com/pub/player/{}",
+    "urlProbe": "https://www.chess.com/callback/user/valid?username={}",
     "username_claimed": "blue"
   },
   "Choice Community": {
