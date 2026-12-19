@@ -97,7 +97,7 @@ options:
   --nsfw                Include checking of NSFW sites from default list.
   --txt                 Enable creation of a txt file
   --ignore-exclusions   Ignore upstream exclusions (may return more false positives)
-  --input-file FILE, -f FILE
+  --input-file FILE
                         Read usernames from FILE, one per line (use - for standard input). Blank lines and lines starting with # are skipped.
 ```
 

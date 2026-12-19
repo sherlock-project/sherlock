@@ -695,11 +695,11 @@ def pull_request_manifest_url(status_code: int, payload) -> str:
     )
 
 
-def report_path(username, extension, output=None, folderoutput=None):
+def report_path(username, extension, output=None, folderoutput=None, prefix=""):
     """Return the path of the result file for a username and report format."""
     if output:
         return output
-    filename = f"{safe_result_filename(username)}.{extension}"
+    filename = safe_result_filename(f"{prefix}{safe_result_filename(username)}.{extension}")
     if folderoutput:
         return os.path.join(folderoutput, filename)
     return filename
@@ -880,7 +880,6 @@ def main():
     )
     parser.add_argument(
         "--input-file",
-        "-f",
         metavar="FILE",
         dest="input_file",
         help="Read usernames from FILE, one per line (use - for standard input). Blank lines and lines starting with # are skipped.",
@@ -915,6 +914,13 @@ def main():
         dest="output_txt",
         default=False,
         help="Enable creation of a txt file",
+    )
+
+    parser.add_argument(
+        "--filename-prefix",
+        dest="filename_prefix",
+        default="",
+        help="Add a prefix to the output file names.",
     )
 
     parser.add_argument(
@@ -1068,13 +1074,19 @@ def main():
         # Make sure that the sites are supported & build up pruned site database.
         site_data = {}
         site_missing = []
+        # Map lowercase names and aliases to site names. Real names take
+        # precedence over aliases.
+        site_map = {
+            alias.lower(): name
+            for name, info in site_data_all.items()
+            for alias in info.get("aliases", [])
+        }
+        site_map.update({name.lower(): name for name in site_data_all})
         for site in args.site_list:
-            counter = 0
-            for existing_site in site_data_all:
-                if site.lower() == existing_site.lower():
-                    site_data[existing_site] = site_data_all[existing_site]
-                    counter += 1
-            if counter == 0:
+            existing_site = site_map.get(site.lower())
+            if existing_site is not None:
+                site_data[existing_site] = site_data_all[existing_site]
+            else:
                 # Build up list of sites not supported for future error message.
                 site_missing.append(site)
 
@@ -1136,7 +1148,7 @@ def main():
         ):
             if not enabled:
                 continue
-            result_file = report_path(username, extension, args.output, args.folderoutput)
+            result_file = report_path(username, extension, args.output, args.folderoutput, args.filename_prefix)
             try:
                 if args.folderoutput:
                     os.makedirs(args.folderoutput, exist_ok=True)

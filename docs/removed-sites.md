@@ -1956,14 +1956,6 @@ __2026-09-16 :__ F3 has ceased operations; domain has expired and redirects to a
     "errorType": "status_code",
     "url": "https://f3.cool/{}/",
     "urlMain": "https://f3.cool/",
-## nnRU
-__2026-10-19 :__ Host dead / DNS failure
-```json
-  "nnRU": {
-    "errorType": "status_code",
-    "regexCheck": "^[\\w@-]+?$",
-    "url": "https://{}.www.nn.ru/",
-    "urlMain": "https://www.nn.ru/",
     "username_claimed": "blue"
   },
 ```
@@ -2028,6 +2020,9 @@ without an API key.
     "url": "https://www.trakt.tv/users/{}",
     "urlMain": "https://www.trakt.tv/",
     "username_claimed": "blue"
+  },
+```
+
 ## opennet
 __2026-10-19 :__ JavaScript client-side cookie challenge prevents static inspection
 ```json
@@ -2061,5 +2056,28 @@ __2026-10-19 :__ Authentication wall: requires login to view any member profile,
     "url": "https://forum.velomania.ru/member.php?username={}",
     "urlMain": "https://forum.velomania.ru/",
     "username_claimed": "red"
+  },
+```
+
+## npm
+__2026-12-19 :__ Cloudflare bot protection returns HTTP 403 for every profile, existing or not
+```json
+  "npm": {
+    "errorType": "status_code",
+    "url": "https://www.npmjs.com/~{}",
+    "urlMain": "https://www.npmjs.com/",
+    "username_claimed": "kennethsweezy"
+  },
+```
+
+## ArtStation
+__2026-12-19 :__ Bot protection returns HTTP 403 for every profile, existing or not
+```json
+  "ArtStation": {
+    "errorType": "status_code",
+    "url": "https://www.artstation.com/{}",
+    "urlMain": "https://www.artstation.com/",
+    "urlProbe": "https://www.artstation.com/users/{}.json",
+    "username_claimed": "Blue"
   },
 ```

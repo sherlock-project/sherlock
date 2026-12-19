@@ -205,13 +205,6 @@
     "urlMain": "https://forum.arduino.cc/",
     "username_claimed": "system"
   },
-  "ArtStation": {
-    "errorType": "status_code",
-    "url": "https://www.artstation.com/{}",
-    "urlMain": "https://www.artstation.com/",
-    "urlProbe": "https://www.artstation.com/users/{}.json",
-    "username_claimed": "Blue"
-  },
   "Asciinema": {
     "errorType": "status_code",
     "url": "https://asciinema.org/~{}",
@@ -2843,6 +2836,7 @@
     "username_claimed": "Aimilios"
   },
   "Twitter": {
+    "aliases": ["X"],
     "errorMsg": [
       "<div class=\"error-panel\"><span>User ",
       "<title>429 Too Many Requests</title>"
@@ -3393,17 +3387,18 @@
     "urlMain": "https://community.n8n.io/",
     "username_claimed": "n8n"
   },
+  "nnRU": {
+    "errorType": "status_code",
+    "regexCheck": "^[\\w@-]+?$",
+    "url": "https://{}.www.nn.ru/",
+    "urlMain": "https://www.nn.ru/",
+    "username_claimed": "blue"
+  },
   "note": {
     "errorType": "status_code",
     "url": "https://note.com/{}",
     "urlMain": "https://note.com/",
     "username_claimed": "blue"
-  },
-  "npm": {
-    "errorType": "status_code",
-    "url": "https://www.npmjs.com/~{}",
-    "urlMain": "https://www.npmjs.com/",
-    "username_claimed": "kennethsweezy"
   },
   "omg.lol": {
     "errorMsg": "\"available\": true",
