@@ -2837,7 +2837,6 @@
     "username_claimed": "Aimilios"
   },
   "Twitter": {
-    "aliases": ["X"],
     "errorMsg": [
       "<div class=\"error-panel\"><span>User ",
       "<title>429 Too Many Requests</title>"

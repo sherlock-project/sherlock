@@ -1074,19 +1074,13 @@ def main():
         # Make sure that the sites are supported & build up pruned site database.
         site_data = {}
         site_missing = []
-        # Map lowercase names and aliases to site names. Real names take
-        # precedence over aliases.
-        site_map = {
-            alias.lower(): name
-            for name, info in site_data_all.items()
-            for alias in info.get("aliases", [])
-        }
-        site_map.update({name.lower(): name for name in site_data_all})
         for site in args.site_list:
-            existing_site = site_map.get(site.lower())
-            if existing_site is not None:
-                site_data[existing_site] = site_data_all[existing_site]
-            else:
+            counter = 0
+            for existing_site in site_data_all:
+                if site.lower() == existing_site.lower():
+                    site_data[existing_site] = site_data_all[existing_site]
+                    counter += 1
+            if counter == 0:
                 # Build up list of sites not supported for future error message.
                 site_missing.append(site)
 

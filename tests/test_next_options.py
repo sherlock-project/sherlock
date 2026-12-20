@@ -1,8 +1,6 @@
 import json
 import os
 
-import pytest
-
 from sherlock_project import sherlock as sherlock_module
 from sherlock_project.sherlock import report_path
 
@@ -33,11 +31,6 @@ def run_main(monkeypatch, tmp_path, *argv):
     monkeypatch.setattr("sys.argv", ["sherlock", "--local", *argv])
     sherlock_module.main()
     return seen["sites"]
-
-
-@pytest.mark.parametrize("name", ["X", "x", "twitter"])
-def test_site_alias_is_resolved(monkeypatch, tmp_path, name):
-    assert run_main(monkeypatch, tmp_path, "--site", name, "blue") == ["Twitter"]
 
 
 def test_short_f_still_means_folderoutput(monkeypatch, tmp_path):
