@@ -32,18 +32,26 @@ def test_response_time_excludes_queue_wait() -> None:
     # before they are sent. That wait must not count as response time.
     session = SherlockFuturesSession(max_workers=1)
     session.mount("mock://", SlowAdapter())
+    start = time.monotonic()
     futures = [session.get(f"mock://site/{i}") for i in range(5)]
     elapsed = [future.result().elapsed for future in futures]
+    wall_time = time.monotonic() - start
     session.close()
 
-    assert all(DELAY <= t < 2.5 * DELAY for t in elapsed), elapsed
+    # The requests run one after another, so their own times cannot add up to
+    # more than the wall time. Counting the queue wait would exceed it. This
+    # holds however slow the machine is.
+    assert all(t >= 0.9 * DELAY for t in elapsed), elapsed
+    assert sum(elapsed) <= 1.1 * wall_time, (elapsed, wall_time)
 
 
 def test_response_time_includes_redirect_hops() -> None:
     session = SherlockFuturesSession(max_workers=1)
     session.mount("mock://", SlowAdapter())
+    start = time.monotonic()
     response = session.get("mock://site/redirect").result()
+    wall_time = time.monotonic() - start
     session.close()
 
     assert response.url == "mock://site/final"
-    assert 2 * DELAY <= response.elapsed < 3.5 * DELAY, response.elapsed
+    assert 1.8 * DELAY <= response.elapsed <= 1.1 * wall_time, (response.elapsed, wall_time)

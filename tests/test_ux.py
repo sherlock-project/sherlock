@@ -163,7 +163,7 @@ def test_input_file_with_no_usernames_is_an_error(tmp_path):
     names = tmp_path / "names.txt"
     names.write_text("# only a comment\n", encoding="utf-8")
     with pytest.raises(InteractivesSubprocessError, match=r"error: the following arguments are required: USERNAMES"):
-        Interactives.run_cli(f"--input-file {names}")
+        Interactives.run_cli(["--input-file", str(names)])
 
 
 def test_missing_input_file_is_reported():
