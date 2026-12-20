@@ -175,11 +175,12 @@ def safe_result_filename(username: str) -> str:
     Result files are named after the username, so a username containing path
     separators (for example "../poc" or an absolute path) would otherwise make
     the result file escape the output folder. Both "/" and "\\" are treated as
-    separators on every platform.
+    separators on every platform. ":" is replaced, because on Windows "D:name"
+    points to another drive and "name:x" to an alternate data stream.
 
     Raises ValueError if nothing usable remains (e.g. "..", "." or "a/").
     """
-    filename = username.replace("\\", "/").split("/")[-1]
+    filename = username.replace("\\", "/").split("/")[-1].replace(":", "_")
     if filename in ("", ".", "..") or "\x00" in filename:
         raise ValueError(f"username {username!r} cannot be used to name a result file")
     return filename
@@ -192,7 +193,11 @@ def url_host_is_valid(url: str) -> bool:
     at most 253 characters, otherwise urllib3 refuses to connect with
     LocationParseError ("label empty or too long").
     """
-    host = urlparse(url).hostname
+    try:
+        host = urlparse(url).hostname
+    except ValueError:
+        # For example "[" or "]" in a username that is part of the host name.
+        return False
     if not host:
         return False
     if len(host) > 253:
@@ -253,6 +258,17 @@ def check_message_query_status(response_text, errors, status_code) -> QueryStatu
     if status_code >= 500 or status_code == 429:
         return QueryStatus.UNKNOWN
     return QueryStatus.CLAIMED
+
+
+def server_did_not_answer(status_code, error_codes=None) -> bool:
+    """Return True for a rate limit (HTTP 429) or server error (HTTP 5xx).
+
+    Such a response says nothing about the username, unless the site lists the
+    code in errorCode as its answer for a missing user.
+    """
+    if error_codes is not None and status_code in error_codes:
+        return False
+    return status_code == 429 or 500 <= status_code < 600
 
 
 def sherlock(
@@ -522,21 +538,24 @@ def sherlock(
                 error_context = f"Unknown error type '{error_type}' for {social_network}"
                 query_status = QueryStatus.UNKNOWN
             else:
+                error_codes = net_info.get("errorCode")
+                # Type consistency, allowing for both singlets and lists in manifest
+                if isinstance(error_codes, int):
+                    error_codes = [error_codes]
+                no_answer = server_did_not_answer(r.status_code, error_codes)
+
                 if "message" in error_type:
                     query_status = check_message_query_status(
                         r.text, net_info.get("errorMsg"), r.status_code
                     )
 
                 if "status_code" in error_type and query_status is not QueryStatus.AVAILABLE:
-                    error_codes = net_info.get("errorCode")
                     query_status = QueryStatus.CLAIMED
-
-                    # Type consistency, allowing for both singlets and lists in manifest
-                    if isinstance(error_codes, int):
-                        error_codes = [error_codes]
 
                     if error_codes is not None and r.status_code in error_codes:
                         query_status = QueryStatus.AVAILABLE
+                    elif no_answer:
+                        query_status = QueryStatus.UNKNOWN
                     elif r.status_code >= 300 or r.status_code < 200:
                         query_status = QueryStatus.AVAILABLE
 
@@ -548,6 +567,8 @@ def sherlock(
                     # forward to some odd redirect).
                     if 200 <= r.status_code < 300:
                         query_status = QueryStatus.CLAIMED
+                    elif no_answer:
+                        query_status = QueryStatus.UNKNOWN
                     else:
                         query_status = QueryStatus.AVAILABLE
 
@@ -759,7 +780,10 @@ def write_xlsx_report(result_file, username, results, print_found=True, print_al
             "response_time_s": ["" if t is None else t for t in response_times],
         }
     )
-    DataFrame.to_excel(result_file, sheet_name="sheet1", index=False)
+    # Pass an open file, because pandas rejects file names without an Excel
+    # extension and --output can be any name.
+    with open(result_file, "wb") as xlsx_report:
+        DataFrame.to_excel(xlsx_report, sheet_name="sheet1", index=False, engine="openpyxl")
 
 
 def main():
@@ -991,6 +1015,7 @@ def main():
                 all_usernames.append(name)
         else:
             all_usernames.append(username)
+    all_usernames = merge_usernames(all_usernames)
 
     # Check validity for single username output. A single {?} argument
     # expands into several usernames, which would overwrite each other.
@@ -1011,11 +1036,20 @@ def main():
     # single filename component before searching, so "../x" or "/abs/path"
     # cannot write outside the working/output directory.
     if args.output is None and (args.output_txt or args.csv or args.xlsx):
+        filenames = {}
         for username in all_usernames:
             try:
-                safe_result_filename(username)
+                filename = safe_result_filename(username)
             except ValueError as error:
                 print(f"Error: {error}.")
+                sys.exit(1)
+            # Two usernames with the same file name would overwrite each other.
+            other = filenames.setdefault(os.path.normcase(filename), username)
+            if other != username:
+                print(
+                    f"Error: usernames {other!r} and {username!r} would both be "
+                    f"saved as '{filename}'. Search for them separately."
+                )
                 sys.exit(1)
 
     # Create object with all information about sites we are aware of.
@@ -1115,7 +1149,10 @@ def main():
             timeout=args.timeout,
         )
 
-        total_queries = len(results)
+        # Sites that do not allow the username were never queried.
+        total_queries = sum(
+            1 for site in results if results[site].get("status").status is not QueryStatus.ILLEGAL
+        )
         failed_queries = sum(
             1 for site in results if results[site].get("status").status in (QueryStatus.UNKNOWN, QueryStatus.WAF)
         )

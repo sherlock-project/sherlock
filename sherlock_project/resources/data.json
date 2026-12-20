@@ -2,6 +2,7 @@
   "$schema": "data.schema.json",
   "1000Kitap": {
     "errorType": "status_code",
+    "regexCheck": "^[\\w-][\\w.-]*$",
     "url": "https://1000kitap.com/{}",
     "urlMain": "https://1000kitap.com/",
     "headers": {
@@ -21,7 +22,8 @@
     "username_claimed": "FitGirl"
   },
   "BitChute": {
-    "url": "https://api.bitchute.com/api/beta/channel",
+    "url": "https://www.bitchute.com/channel/{}/",
+    "urlProbe": "https://api.bitchute.com/api/beta/channel",
     "urlMain": "https://www.bitchute.com",
     "errorType": "message",
     "errorMsg": "Not Found - Unable to locate",
@@ -39,14 +41,16 @@
     "request_method": "GET"
   },
   "Gettr": {
-    "url": "https://api.gettr.com/s/uinf/{}",
+    "url": "https://gettr.com/user/{}",
+    "urlProbe": "https://api.gettr.com/s/uinf/{}",
     "urlMain": "https://gettr.com",
     "errorType": "message",
     "errorMsg": "E_USER_NOTFOUND",
     "username_claimed": "purearizona"
   },
   "OpenAI Community": {
-    "url": "https://community.openai.com/u/{}.json",
+    "url": "https://community.openai.com/u/{}",
+    "urlProbe": "https://community.openai.com/u/{}.json",
     "urlMain": "https://community.openai.com",
     "errorType": "status_code",
     "errorCode": 404,
@@ -461,6 +465,7 @@
   },
   "Boosty": {
     "errorType": "status_code",
+    "regexCheck": "^[a-zA-Z0-9_-]+([.][a-zA-Z0-9_-]+)*$",
     "url": "https://boosty.to/{}",
     "urlMain": "https://boosty.to/",
     "username_claimed": "boosty"
@@ -683,6 +688,7 @@
   "Codementor": {
     "errorType": "status_code",
     "request_method": "GET",
+    "regexCheck": "^[a-zA-Z0-9_.-]+$",
     "url": "https://www.codementor.io/@{}",
     "urlMain": "https://www.codementor.io/",
     "username_claimed": "blue"
@@ -974,6 +980,7 @@
     "username_claimed": "lenta"
   },
   "Eintracht Frankfurt Forum": {
+    "errorCode": 500,
     "errorType": "status_code",
     "regexCheck": "^[^.]*?$",
     "url": "https://community.eintracht.de/fans/{}",
@@ -1316,6 +1323,7 @@
   "HackerNews": {
     "errorMsg": "null",
     "errorType": "message",
+    "regexCheck": "^[a-zA-Z0-9_-]+$",
     "url": "https://news.ycombinator.com/user?id={}",
     "urlMain": "https://news.ycombinator.com/",
     "urlProbe": "https://hacker-news.firebaseio.com/v0/user/{}/created.json",
@@ -1929,7 +1937,7 @@
   "Notefolio": {
     "errorMsg": "<title>\ub178\ud2b8\ud3f4\ub9ac\uc624</title>",
     "errorType": "message",
-    "regexCheck": "^[a-zA-Z0-9_.-]+$",
+    "regexCheck": "^[a-zA-Z0-9_.-]{1,20}$",
     "url": "https://notefolio.net/{}",
     "urlMain": "https://notefolio.net/",
     "username_claimed": "notefolio"
@@ -1976,7 +1984,8 @@
   "Odysee": {
     "errorMsg": [
       "NOT_FOUND",
-      "is not a valid url"
+      "is not a valid url",
+      "\"code\": -32"
     ],
     "errorType": "message",
     "request_method": "POST",
@@ -2436,6 +2445,7 @@
   "Shelf": {
     "errorMsg": "User Not Found",
     "errorType": "message",
+    "regexCheck": "^[a-zA-Z0-9]+$",
     "url": "https://www.shelf.im/{}",
     "urlMain": "https://www.shelf.im/",
     "username_claimed": "blue"
@@ -2809,6 +2819,7 @@
     "username_claimed": "ashu"
   },
   "Tuna": {
+    "errorCode": 500,
     "errorType": "status_code",
     "regexCheck": "^[a-z0-9]{3,40}$",
     "url": "https://tuna.voicemod.net/user/{}",
@@ -3194,6 +3205,7 @@
     "username_claimed": "blue"
   },
   "eintracht": {
+    "errorCode": 500,
     "errorType": "status_code",
     "regexCheck": "^[^.]*?$",
     "url": "https://community.eintracht.de/fans/{}",
