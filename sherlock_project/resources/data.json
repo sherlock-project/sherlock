@@ -2833,10 +2833,21 @@
     "username_claimed": "femme"
   },
   "Twitch": {
-    "errorMsg": "content='Twitch is the world&#39;s leading video platform and community for gamers.'",
+    "errorMsg": "\"user\":null",
     "errorType": "message",
+    "headers": {
+      "Client-Id": "kimne78kx3ncx6brgo4mv6wki5h1ko"
+    },
+    "request_method": "POST",
+    "request_payload": {
+      "query": "query($login: String!){user(login:$login){id login displayName}}",
+      "variables": {
+        "login": "{}"
+      }
+    },
     "url": "https://www.twitch.tv/{}",
     "urlMain": "https://www.twitch.tv",
+    "urlProbe": "https://gql.twitch.tv/gql",
     "username_claimed": "xqc"
   },
 
