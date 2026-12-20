@@ -809,11 +809,17 @@ def main():
     # Run report on all specified users.
     all_usernames = []
     for username in args.username:
+        if not username or not username.strip():
+            print("Error: username must not be empty.")
+            sys.exit(1)
         if check_for_parameter(username):
             for name in multiple_usernames(username):
                 all_usernames.append(name)
         else:
             all_usernames.append(username)
+    if args.output and len(all_usernames) > 1:
+        print("You can only use --output with a single username")
+        sys.exit(1)
     for username in all_usernames:
         results = sherlock(
             username,
