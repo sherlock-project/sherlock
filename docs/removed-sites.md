@@ -6,6 +6,21 @@ They are listed here in the hope that things may change in the future
 so they may be re-included.
 
 
+## Trakt
+
+All profile URLs redirect to the SPA at `app.trakt.tv/profile/{}` which returns HTTP 200 for any username, causing false positives for nonexistent users.
+
+```json
+  "Trakt": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*$",
+    "url": "https://www.trakt.tv/users/{}",
+    "urlMain": "https://www.trakt.tv/",
+    "username_claimed": "blue"
+  },
+```
+
+
 ## gpodder.net
 
 As of 2020-05-25, all usernames are reported as available.
