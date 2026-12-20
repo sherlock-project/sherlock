@@ -1642,6 +1642,7 @@
   },
   "LeetCode": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://leetcode.com/{}",
     "urlMain": "https://leetcode.com/",
     "username_claimed": "blue"
