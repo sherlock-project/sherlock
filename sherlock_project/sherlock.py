@@ -516,6 +516,10 @@ def sherlock(
             r'Client does not have access rights to the content so server is rejecting to give proper response.', # 2026-11-10 DDoS-Guard 403 page, AniWorld (#3202)
             r'SlardarWAF', # 2025-05-17 TikTok SlardarWAF / ByteDance (#2958)
             r'<title>Client Challenge</title>', # 2026-11-10 bot challenge page served with HTTP 200, Houzz (#3224)
+            r'window.POW_CHALLENGE_DATA=', # 2026-12-21 proof-of-work page served with HTTP 202, Airliners and fixya
+            r'<h1>Just a moment...</h1>', # 2026-12-21 bot check page served with HTTP 200, Realmeye
+            r'<title>Security Verification</title>', # 2026-12-21 bot check page served with HTTP 200, Apple Developer
+            r'onload="onCaptchaScriptLoaded()"', # 2026-12-21 Yandex SmartCaptcha page served with HTTP 200, igromania
         ]
 
         WAFHitHeaders = {

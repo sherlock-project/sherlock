@@ -129,6 +129,7 @@
   },
   "Airliners": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://www.airliners.net/user/{}/profile/photos",
     "urlMain": "https://www.airliners.net/",
     "username_claimed": "yushinlin"
@@ -176,6 +177,7 @@
   },
   "Apple Developer": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://developer.apple.com/forums/profile/{}",
     "urlMain": "https://developer.apple.com",
     "username_claimed": "lio24d"
@@ -1647,13 +1649,12 @@
     "username_claimed": "blue"
   },
   "Kongregate": {
-    "errorType": "status_code",
-    "headers": {
-      "Accept": "text/html"
-    },
+    "errorMsg": "User not found",
+    "errorType": "message",
     "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
     "url": "https://www.kongregate.com/accounts/{}",
     "urlMain": "https://www.kongregate.com/",
+    "urlProbe": "https://api.kongregate.com/api/user_info.json?username={}",
     "username_claimed": "blue"
   },
   "Kvinneguiden": {
@@ -1834,7 +1835,7 @@
   },
   "Memrise": {
     "errorType": "status_code",
-    "url": "https://www.memrise.com/user/{}/",
+    "url": "https://community-courses.memrise.com/user/{}/",
     "urlMain": "https://www.memrise.com/",
     "username_claimed": "blue"
   },
@@ -3273,6 +3274,7 @@
   },
   "fixya": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://www.fixya.com/users/{}",
     "urlMain": "https://www.fixya.com",
     "username_claimed": "adam"
@@ -3421,7 +3423,8 @@
     "username_claimed": "MagicLike"
   },
   "mercadolivre": {
-    "errorType": "status_code",
+    "errorMsg": "Parece que esta página não existe",
+    "errorType": "message",
     "url": "https://www.mercadolivre.com.br/perfil/{}",
     "urlMain": "https://www.mercadolivre.com.br",
     "username_claimed": "blue"
