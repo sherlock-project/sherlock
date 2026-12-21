@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import requests
 import secrets
 from typing import Optional
@@ -67,6 +68,87 @@ def _load_manifest_file(data_file_path):
                                 )
 
     return site_data
+
+
+SUPPORTED_ERROR_TYPES = {"message", "response_url", "status_code"}
+SUPPORTED_REQUEST_METHODS = {"GET", "HEAD", "POST", "PUT"}
+
+
+def _entry_problem(entry) -> Optional[str]:
+    """Return why this version cannot use a manifest entry, or None if it can.
+
+    Unknown extra fields are fine: they are ignored.
+    """
+    if not isinstance(entry, dict):
+        return "not a JSON object"
+
+    for field in ("url", "urlMain", "username_claimed"):
+        if not isinstance(entry.get(field), str):
+            return f"missing or invalid {field}"
+
+    error_types = entry.get("errorType")
+    if isinstance(error_types, str):
+        error_types = [error_types]
+    if not isinstance(error_types, list) or not error_types:
+        return "missing or invalid errorType"
+    for error_type in error_types:
+        if not isinstance(error_type, str) or error_type not in SUPPORTED_ERROR_TYPES:
+            return f"unknown errorType {error_type!r}"
+
+    error_msg = entry.get("errorMsg")
+    if "message" in error_types and not (
+        isinstance(error_msg, str)
+        or (isinstance(error_msg, list) and error_msg and all(isinstance(m, str) for m in error_msg))
+    ):
+        return "missing or invalid errorMsg"
+
+    error_code = entry.get("errorCode")
+    if error_code is not None and not (
+        isinstance(error_code, int)
+        or (isinstance(error_code, list) and all(isinstance(c, int) for c in error_code))
+    ):
+        return "invalid errorCode"
+
+    method = entry.get("request_method")
+    if method is not None and (not isinstance(method, str) or method not in SUPPORTED_REQUEST_METHODS):
+        return f"unknown request_method {method!r}"
+
+    if not isinstance(entry.get("urlProbe", ""), str):
+        return "invalid urlProbe"
+    if not isinstance(entry.get("headers", {}), dict):
+        return "invalid headers"
+
+    try:
+        re.compile(entry.get("regexCheck", ""))
+    except (re.error, TypeError):
+        return "invalid regexCheck"
+
+    return None
+
+
+def _drop_unusable_entries(site_data):
+    """Return site_data without the entries this version cannot use.
+
+    The live manifest can be newer than the installed version. An entry written
+    in a format this version does not know must not stop the whole run.
+    """
+    problems = {
+        name: problem
+        for name, entry in site_data.items()
+        if name != "$schema" and (problem := _entry_problem(entry)) is not None
+    }
+    if problems:
+        shown = ", ".join(f"{name} ({problem})" for name, problem in list(problems.items())[:5])
+        if len(problems) > 5:
+            shown += f" and {len(problems) - 5} more"
+        print(
+            f"Warning: Skipping {len(problems)} site(s) this version of Sherlock cannot check: "
+            f"{shown}. Updating Sherlock may help."
+        )
+    usable = {name: entry for name, entry in site_data.items() if name not in problems}
+    if problems and not usable.keys() - {"$schema"}:
+        raise ValueError("The site list has no entries this version of Sherlock can use.")
+    return usable
 
 
 class SiteInformation:
@@ -187,6 +269,8 @@ class SitesInformation:
         if data_file_path.lower().startswith(("http://", "https://")):
             try:
                 site_data = _load_manifest_url(data_file_path)
+                if isinstance(site_data, dict):
+                    site_data = _drop_unusable_entries(site_data)
             except (FileNotFoundError, ValueError) as error:
                 if not using_default_manifest:
                     raise
