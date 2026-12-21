@@ -245,9 +245,9 @@ def check_message_query_status(response_text, errors, status_code) -> QueryStatu
     """Determine the query status for a "message"-type site.
 
     The absence of the "not found" message is only meaningful when the server
-    actually answered the request. On a server error (HTTP 5xx) or a rate limit
-    (HTTP 429) the body cannot be trusted, so the status is UNKNOWN rather than
-    a false CLAIMED.
+    actually answered the request. On a server error (HTTP 5xx), a rate limit
+    (HTTP 429) or a refusal (HTTP 403) the body cannot be trusted, so the status
+    is UNKNOWN rather than a false CLAIMED.
     """
     if isinstance(errors, str):
         errors = [errors]
@@ -255,7 +255,8 @@ def check_message_query_status(response_text, errors, status_code) -> QueryStatu
         return QueryStatus.AVAILABLE
     # 429 Too Many Requests: the body is a rate-limit notice, not the
     # profile page, so a missing "not found" marker proves nothing.
-    if status_code >= 500 or status_code == 429:
+    # 403 Forbidden: a block page is not the profile page either.
+    if status_code >= 500 or status_code in (403, 429):
         return QueryStatus.UNKNOWN
     return QueryStatus.CLAIMED
 
@@ -548,6 +549,10 @@ def sherlock(
                     query_status = check_message_query_status(
                         r.text, net_info.get("errorMsg"), r.status_code
                     )
+                    # A site that also checks the status code must not turn
+                    # this refusal into "not found", unless it lists the code.
+                    if r.status_code == 403 and 403 not in (error_codes or []):
+                        no_answer = True
 
                 if "status_code" in error_type and query_status is not QueryStatus.AVAILABLE:
                     query_status = QueryStatus.CLAIMED

@@ -160,7 +160,7 @@
     "url": "https://anilist.co/user/{}/",
     "urlMain": "https://anilist.co/",
     "urlProbe": "https://graphql.anilist.co/",
-    "username_claimed": "Josh"
+    "username_claimed": "AniList"
   },
   "Apple Developer": {
     "errorType": "status_code",
@@ -191,17 +191,16 @@
     "username_claimed": "test"
   },
   "Archive.org": {
-    "__comment__": "'The resource could not be found' relates to archive downtime",
-    "errorMsg": [
-      "could not fetch an account with user item identifier",
-      "The resource could not be found",
-      "Internet Archive services are temporarily offline"
+    "errorCode": [
+      400,
+      404
     ],
-    "errorType": "message",
+    "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://archive.org/details/@{}",
     "urlMain": "https://archive.org",
-    "urlProbe": "https://archive.org/details/@{}?noscript=true",
-    "username_claimed": "blue"
+    "urlProbe": "https://archive.org/services/search/beta/page_production/?page_type=account_details&page_target=@{}&hits_per_page=1",
+    "username_claimed": "jason_scott"
   },
   "Arduino Forum": {
     "errorType": "status_code",
@@ -652,11 +651,16 @@
     "username_claimed": "waniathar"
   },
   "Code Snippet Wiki": {
-    "errorMsg": "This user has not filled out their profile page yet",
+    "errorMsg": [
+      "\"missing\":\"\"",
+      "\"invalid\":\"\""
+    ],
     "errorType": "message",
+    "regexCheck": "^(?![_\\s])(?!.*[_\\s]$)[^#<>\\[\\]|{}/@:%&?=+]{1,85}$",
     "url": "https://codesnippets.fandom.com/wiki/User:{}",
     "urlMain": "https://codesnippets.fandom.com",
-    "username_claimed": "bob"
+    "urlProbe": "https://codesnippets.fandom.com/api.php?action=query&list=users&format=json&ususers={}",
+    "username_claimed": "FastLizard4"
   },
   "Codeberg": {
     "errorType": "status_code",
@@ -959,11 +963,14 @@
   },
   "Dribbble": {
     "errorMsg": "Whoops, that page is gone.",
-    "errorType": "message",
+    "errorType": [
+      "message",
+      "status_code"
+    ],
     "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
     "url": "https://dribbble.com/{}",
     "urlMain": "https://dribbble.com/",
-    "username_claimed": "blue"
+    "username_claimed": "simplebits"
   },
   "Duolingo": {
     "errorMsg": "{\"users\":[]}",
@@ -1033,9 +1040,15 @@
     "username_claimed": "fameswap"
   },
   "Fandom": {
-    "errorType": "status_code",
-    "url": "https://www.fandom.com/u/{}",
+    "errorMsg": [
+      "\"missing\":\"\"",
+      "\"invalid\":\"\""
+    ],
+    "errorType": "message",
+    "regexCheck": "^(?![_\\s])(?!.*[_\\s]$)[^#<>\\[\\]|{}/@:%&?=+]{1,85}$",
+    "url": "https://community.fandom.com/wiki/User:{}",
     "urlMain": "https://www.fandom.com/",
+    "urlProbe": "https://community.fandom.com/api.php?action=query&list=users&format=json&ususers={}",
     "username_claimed": "Jungypoo"
   },
   "Fanpop": {
@@ -1127,8 +1140,8 @@
     "username_claimed": "blue"
   },
   "GNOME VCS": {
-    "errorType": "response_url",
-    "errorUrl": "https://gitlab.gnome.org/{}",
+    "errorMsg": "<title>Sign in",
+    "errorType": "message",
     "regexCheck": "^(?!-)[a-zA-Z0-9_.-]{2,255}(?<!\\.)$",
     "url": "https://gitlab.gnome.org/{}",
     "urlMain": "https://gitlab.gnome.org/",
@@ -1186,8 +1199,11 @@
     "username_claimed": "bob"
   },
   "Giphy": {
-    "errorType": "message",
     "errorMsg": "<title> GIFs - Find &amp; Share on GIPHY</title>",
+    "errorType": [
+      "message",
+      "status_code"
+    ],
     "url": "https://giphy.com/{}",
     "urlMain": "https://giphy.com/",
     "username_claimed": "red"
@@ -1348,7 +1364,7 @@
     "errorType": "status_code",
     "url": "https://forum.hackersploit.org/u/{}",
     "urlMain": "https://forum.hackersploit.org/",
-    "username_claimed": "hackersploit"
+    "username_claimed": "MoNsTeR"
   },
   "HackMD": {
     "errorType": "status_code",
@@ -1371,17 +1387,33 @@
   },
   "Heavy-R": {
     "errorMsg": "Channel not found",
-    "errorType": "message",
+    "errorType": [
+      "message",
+      "status_code"
+    ],
     "isNSFW": true,
     "url": "https://www.heavy-r.com/user/{}",
     "urlMain": "https://www.heavy-r.com/",
     "username_claimed": "kilroy222"
   },
   "Hive Blog": {
-    "errorMsg": "<title>User Not Found - Hive</title>",
+    "errorMsg": [
+      "\"error\":",
+      "\"result\":null"
+    ],
     "errorType": "message",
+    "request_method": "POST",
+    "request_payload": {
+      "jsonrpc": "2.0",
+      "method": "bridge.get_profile",
+      "params": {
+        "account": "{}"
+      },
+      "id": 1
+    },
     "url": "https://hive.blog/@{}",
     "urlMain": "https://hive.blog/",
+    "urlProbe": "https://api.hive.blog",
     "username_claimed": "mango-juice"
   },
   "Holopin": {
@@ -1641,9 +1673,24 @@
     "username_claimed": "blue"
   },
   "LeetCode": {
-    "errorType": "status_code",
-    "url": "https://leetcode.com/{}",
+    "errorMsg": [
+      "That user does not exist.",
+      "\"matchedUser\":null"
+    ],
+    "errorType": "message",
+    "headers": {
+      "Referer": "https://leetcode.com/"
+    },
+    "request_method": "POST",
+    "request_payload": {
+      "query": "query($username:String!){matchedUser(username:$username){username}}",
+      "variables": {
+        "username": "{}"
+      }
+    },
+    "url": "https://leetcode.com/u/{}/",
     "urlMain": "https://leetcode.com/",
+    "urlProbe": "https://leetcode.com/graphql",
     "username_claimed": "blue"
   },
   "LemmyWorld": {
@@ -1681,7 +1728,8 @@
     "errorType": "status_code",
     "url": "https://lichess.org/@/{}",
     "urlMain": "https://lichess.org",
-    "username_claimed": "john"
+    "urlProbe": "https://lichess.org/api/user/{}",
+    "username_claimed": "thibault"
   },
  "LinkedIn": {
     "errorType": "status_code",
@@ -1798,7 +1846,7 @@
     "url": "https://monkeytype.com/profile/{}",
     "urlMain": "https://monkeytype.com/",
     "urlProbe": "https://api.monkeytype.com/users/{}/profile",
-    "username_claimed": "Lost_Arrow"
+    "username_claimed": "Miodec"
   },
   "Motherless": {
     "errorMsg": "no longer a member",
@@ -2296,9 +2344,10 @@
   "RedTube": {
     "errorType": "status_code",
     "isNSFW": true,
-    "url": "https://www.redtube.com/users/{}",
+    "request_method": "GET",
+    "url": "https://www.redtube.com/user/{}",
     "urlMain": "https://www.redtube.com/",
-    "username_claimed": "hacker"
+    "username_claimed": "misslexa"
   },
   "Redbubble": {
     "errorType": "status_code",
@@ -2573,9 +2622,10 @@
   },
   "Speedrun.com": {
     "errorType": "status_code",
-    "url": "https://speedrun.com/users/{}",
-    "urlMain": "https://speedrun.com/",
-    "username_claimed": "example"
+    "url": "https://www.speedrun.com/users/{}",
+    "urlMain": "https://www.speedrun.com/",
+    "urlProbe": "https://www.speedrun.com/api/v1/users/{}",
+    "username_claimed": "Speedrun"
   },
   "Spells8": {
     "errorType": "status_code",
@@ -2616,9 +2666,13 @@
   },
   "Spotify": {
     "errorType": "status_code",
+    "headers": {
+      "User-Agent": "Mozilla/5.0"
+    },
+    "request_method": "GET",
     "url": "https://open.spotify.com/user/{}",
     "urlMain": "https://open.spotify.com/",
-    "username_claimed": "blue"
+    "username_claimed": "spotify"
   },
   "Star Citizen": {
     "errorMsg": "404",
@@ -2707,11 +2761,12 @@
   },
   "Topcoder": {
     "errorType": "status_code",
-    "url": "https://profiles.topcoder.com/{}/",
+    "regexCheck": "^[a-zA-Z0-9_.-]+$",
+    "request_method": "GET",
+    "url": "https://profiles.topcoder.com/{}",
     "urlMain": "https://topcoder.com/",
-    "username_claimed": "USER",
-    "urlProbe": "https://api.topcoder.com/v5/members/{}",
-    "regexCheck": "^[a-zA-Z0-9_.]+$"
+    "urlProbe": "https://api.topcoder.com/v6/members/{}",
+    "username_claimed": "tourist"
   },
   "Topmate": {
     "errorType": "status_code",
@@ -2738,9 +2793,10 @@
   },
   "Tellonym.me": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://tellonym.me/{}",
     "urlMain": "https://tellonym.me/",
-    "username_claimed": "blue"
+    "username_claimed": "tellonym"
   },
   "TenChat": {
     "errorType": "status_code",
@@ -2833,7 +2889,7 @@
     "username_claimed": "femme"
   },
   "Twitch": {
-    "errorMsg": "content='Twitch is the world&#39;s leading video platform and community for gamers.'",
+    "errorMsg": "Twitch is the world&#39;s leading video platform and community for gamers.",
     "errorType": "message",
     "url": "https://www.twitch.tv/{}",
     "urlMain": "https://www.twitch.tv",
@@ -2848,15 +2904,12 @@
     "username_claimed": "Aimilios"
   },
   "Twitter": {
-    "errorMsg": [
-      "<div class=\"error-panel\"><span>User ",
-      "<title>429 Too Many Requests</title>"
-    ],
-    "errorType": "message",
+    "errorType": "status_code",
     "regexCheck": "^[a-zA-Z0-9_]{1,15}$",
+    "request_method": "GET",
     "url": "https://x.com/{}",
     "urlMain": "https://x.com/",
-    "urlProbe": "https://nitter.privacydev.net/{}",
+    "urlProbe": "https://publish.x.com/oembed?url=https%3A%2F%2Fx.com%2F{}",
     "username_claimed": "blue"
   },
   "Typeracer": {
@@ -3151,6 +3204,7 @@
   "babyblogRU": {
     "errorType": "response_url",
     "errorUrl": "https://www.babyblog.ru/",
+    "request_method": "HEAD",
     "url": "https://www.babyblog.ru/user/{}",
     "urlMain": "https://www.babyblog.ru/",
     "username_claimed": "blue"
