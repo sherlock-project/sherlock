@@ -1072,6 +1072,12 @@
     "urlMain": "https://www.fanpop.com/",
     "username_claimed": "blue"
   },
+  "Filmow": {
+    "errorType": "status_code",
+    "url": "https://filmow.com/usuario/{}",
+    "urlMain": "https://filmow.com/",
+    "username_claimed": "flaviohsr"
+  },
   "Finanzfrage": {
     "errorType": "status_code",
     "url": "https://www.finanzfrage.net/nutzer/{}",
@@ -1853,6 +1859,14 @@
     "urlMain": "https://www.mixcloud.com/",
     "urlProbe": "https://api.mixcloud.com/{}/",
     "username_claimed": "jenny"
+  },
+  "Modrinth": {
+    "errorType": "status_code",
+    "request_method": "GET",
+    "url": "https://modrinth.com/user/{}",
+    "urlMain": "https://modrinth.com/",
+    "urlProbe": "https://api.modrinth.com/v2/user/{}",
+    "username_claimed": "jellysquid3"
   },
   "Monkeytype": {
     "errorType": "status_code",
