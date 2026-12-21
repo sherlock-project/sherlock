@@ -2081,3 +2081,15 @@ __2026-12-19 :__ Bot protection returns HTTP 403 for every profile, existing or 
     "username_claimed": "Blue"
   },
 ```
+
+## Patched
+__2026-12-21 :__ patched.sh no longer responds. The site is now at patched.to, which returns HTTP 403 (login required) for existing profiles over HTTP/1.1, the only version Sherlock supports. Over HTTP/2 the entry below works.
+```json
+  "Patched": {
+    "errorType": "status_code",
+    "regexCheck": "^(?!.*\\.).*$",
+    "url": "https://patched.to/User/{}",
+    "urlMain": "https://patched.to/",
+    "username_claimed": "blue"
+  },
+```
