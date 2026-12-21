@@ -3610,6 +3610,21 @@
     "errorCode": 404,
     "username_claimed": "blue"
   },
+  "Facebook": {
+    "errorMsg": "<title>Facebook</title>",
+    "errorType": "message",
+    "headers": {
+      "Accept": "text/html,application/xhtml+xml",
+      "Accept-Language": "en-US,en;q=0.5",
+      "Sec-Fetch-Dest": "document",
+      "Sec-Fetch-Mode": "navigate",
+      "Sec-Fetch-Site": "none"
+    },
+    "regexCheck": "^[a-zA-Z0-9.]{1,50}$",
+    "url": "https://www.facebook.com/{}",
+    "urlMain": "https://www.facebook.com/",
+    "username_claimed": "zuck"
+  },
   "Wallhaven": {
     "errorType": "status_code",
     "url": "https://wallhaven.cc/user/{}",
