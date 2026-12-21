@@ -2721,6 +2721,12 @@
     "urlMain": "https://forum.sublimetext.com/",
     "username_claimed": "blue"
   },
+  "TabNews": {
+    "errorType": "status_code",
+    "url": "https://www.tabnews.com.br/{}",
+    "urlMain": "https://www.tabnews.com.br/",
+    "username_claimed": "filipedeschamps"
+  },
   "TETR.IO": {
     "errorMsg": "No such user!",
     "errorType": "message",
