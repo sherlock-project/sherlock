@@ -2962,6 +2962,7 @@
     "errorType": "status_code",
     "url": "https://velog.io/@{}/posts",
     "urlMain": "https://velog.io/",
+    "urlProbe": "https://v2.velog.io/rss/@{}",
     "username_claimed": "qlgks1"
   },
   "Venmo": {
