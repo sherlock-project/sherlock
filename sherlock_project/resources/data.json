@@ -1849,6 +1849,7 @@
   },
   "Modrinth": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://modrinth.com/user/{}",
     "urlMain": "https://modrinth.com/",
     "urlProbe": "https://api.modrinth.com/v2/user/{}",
