@@ -21,6 +21,12 @@
     "urlMain": "https://www.1337x.to/",
     "username_claimed": "FitGirl"
   },
+  "23HQ": {
+    "errorType": "status_code",
+    "url": "https://www.23hq.com/{}",
+    "urlMain": "https://www.23hq.com/",
+    "username_claimed": "blue"
+  },
   "BitChute": {
     "url": "https://www.bitchute.com/channel/{}/",
     "urlProbe": "https://api.bitchute.com/api/beta/channel",
@@ -100,6 +106,12 @@
     "url": "https://independent.academia.edu/{}",
     "urlMain": "https://www.academia.edu/",
     "username_claimed": "blue"
+  },
+  "Acast": {
+    "errorType": "status_code",
+    "url": "https://shows.acast.com/{}",
+    "urlMain": "https://www.acast.com/",
+    "username_claimed": "john"
   },
   "AdmireMe.Vip": {
     "errorMsg": "Page Not Found",
@@ -3603,11 +3615,344 @@
     "errorCode": 404,
     "username_claimed": "blue"
   },
+  "AllPoetry": {
+    "errorType": "status_code",
+    "url": "https://allpoetry.com/{}",
+    "urlMain": "https://allpoetry.com/",
+    "username_claimed": "blue"
+  },
+  "Are.na": {
+    "errorType": "status_code",
+    "url": "https://www.are.na/{}",
+    "urlMain": "https://www.are.na/",
+    "username_claimed": "blue"
+  },
+  "aus.social": {
+    "errorType": "status_code",
+    "url": "https://aus.social/@{}",
+    "urlMain": "https://aus.social/",
+    "username_claimed": "alex"
+  },
+  "Awwwards": {
+    "errorType": "status_code",
+    "url": "https://www.awwwards.com/{}/",
+    "urlMain": "https://www.awwwards.com/",
+    "username_claimed": "blue"
+  },
+  "Buttondown": {
+    "errorType": "status_code",
+    "url": "https://buttondown.com/{}",
+    "urlMain": "https://buttondown.com/",
+    "username_claimed": "john"
+  },
+  "Cal.com": {
+    "errorType": "status_code",
+    "url": "https://cal.com/{}",
+    "urlMain": "https://cal.com/",
+    "username_claimed": "john"
+  },
+  "Calendly": {
+    "errorType": "status_code",
+    "url": "https://calendly.com/{}",
+    "urlMain": "https://calendly.com/",
+    "username_claimed": "blue"
+  },
+  "Campsite": {
+    "errorType": "status_code",
+    "url": "https://campsite.bio/{}",
+    "urlMain": "https://campsite.bio/",
+    "username_claimed": "blue"
+  },
+  "Changelog": {
+    "errorType": "status_code",
+    "url": "https://changelog.com/person/{}",
+    "urlMain": "https://changelog.com/",
+    "username_claimed": "blue"
+  },
+  "CLIST": {
+    "errorType": "status_code",
+    "url": "https://clist.by/coder/{}/",
+    "urlMain": "https://clist.by/",
+    "username_claimed": "alex"
+  },
+  "Coda": {
+    "errorType": "status_code",
+    "url": "https://coda.io/@{}",
+    "urlMain": "https://coda.io/",
+    "username_claimed": "john"
+  },
+  "Common Sense Media": {
+    "errorType": "status_code",
+    "url": "https://www.commonsensemedia.org/users/{}",
+    "urlMain": "https://www.commonsensemedia.org/",
+    "username_claimed": "blue"
+  },
+  "Contra": {
+    "errorType": "status_code",
+    "url": "https://contra.com/{}",
+    "urlMain": "https://contra.com/",
+    "username_claimed": "john"
+  },
+  "Coub": {
+    "errorType": "status_code",
+    "url": "https://coub.com/{}",
+    "urlMain": "https://coub.com/",
+    "username_claimed": "theabbie"
+  },
+  "Creativepool": {
+    "errorType": "status_code",
+    "url": "https://creativepool.com/{}",
+    "urlMain": "https://creativepool.com/",
+    "username_claimed": "blue"
+  },
   "CurseForge": {
     "url": "https://www.curseforge.com/members/{}/projects",
     "urlMain": "https://www.curseforge.com.",
     "errorType": "status_code",
     "errorCode": 404,
+    "username_claimed": "blue"
+  },
+  "DevDojo": {
+    "errorType": "status_code",
+    "url": "https://devdojo.com/user/{}",
+    "urlMain": "https://devdojo.com/",
+    "username_claimed": "john"
+  },
+  "Domestika": {
+    "errorType": "status_code",
+    "url": "https://www.domestika.org/en/{}",
+    "urlMain": "https://www.domestika.org/",
+    "username_claimed": "blue"
+  },
+  "Eolymp": {
+    "errorType": "status_code",
+    "url": "https://eolymp.com/users/{}",
+    "urlMain": "https://eolymp.com/",
+    "username_claimed": "blue"
+  },
+  "Equaldex": {
+    "errorType": "status_code",
+    "url": "https://www.equaldex.com/user/{}",
+    "urlMain": "https://www.equaldex.com/",
+    "username_claimed": "blue"
+  },
+  "Fstoppers": {
+    "errorType": "status_code",
+    "url": "https://fstoppers.com/u/{}",
+    "urlMain": "https://fstoppers.com/",
+    "username_claimed": "blue"
+  },
+  "gitconnected": {
+    "errorType": "status_code",
+    "url": "https://gitconnected.com/{}",
+    "urlMain": "https://gitconnected.com/",
+    "username_claimed": "theabbie"
+  },
+  "Gyroscope": {
+    "errorType": "status_code",
+    "url": "https://gyrosco.pe/{}/",
+    "urlMain": "https://gyrosco.pe/",
+    "username_claimed": "blue"
+  },
+  "Hasgeek": {
+    "errorType": "status_code",
+    "url": "https://hasgeek.com/{}",
+    "urlMain": "https://hasgeek.com/",
+    "username_claimed": "john"
+  },
+  "hearthis.at": {
+    "errorType": "status_code",
+    "regexCheck": "^(?!\\d+$).+$",
+    "url": "https://hearthis.at/{}/",
+    "urlMain": "https://hearthis.at/",
+    "username_claimed": "blue"
+  },
+  "Hello Poetry": {
+    "errorType": "status_code",
+    "url": "https://hellopoetry.com/@{}",
+    "urlMain": "https://hellopoetry.com/",
+    "username_claimed": "blue"
+  },
+  "Huffduffer": {
+    "errorType": "status_code",
+    "url": "https://huffduffer.com/{}",
+    "urlMain": "https://huffduffer.com/",
+    "username_claimed": "alex"
+  },
+  "Imgflip": {
+    "errorType": "status_code",
+    "url": "https://imgflip.com/user/{}",
+    "urlMain": "https://imgflip.com/",
+    "username_claimed": "blue"
+  },
+  "Indie Hackers": {
+    "errorType": "status_code",
+    "url": "https://www.indiehackers.com/{}",
+    "urlMain": "https://www.indiehackers.com/",
+    "username_claimed": "blue"
+  },
+  "Leanpub": {
+    "errorType": "status_code",
+    "url": "https://leanpub.com/u/{}",
+    "urlMain": "https://leanpub.com/",
+    "username_claimed": "theabbie"
+  },
+  "Mix": {
+    "errorType": "status_code",
+    "url": "https://mix.com/{}",
+    "urlMain": "https://mix.com/",
+    "username_claimed": "john"
+  },
+  "morph.io": {
+    "errorType": "status_code",
+    "url": "https://morph.io/{}",
+    "urlMain": "https://morph.io/",
+    "username_claimed": "theabbie"
+  },
+  "MusicboxManiacs": {
+    "errorType": "status_code",
+    "url": "https://musicboxmaniacs.com/people/{}/",
+    "urlMain": "https://musicboxmaniacs.com/",
+    "username_claimed": "john"
+  },
+  "MusicBrainz": {
+    "errorType": "status_code",
+    "url": "https://musicbrainz.org/user/{}",
+    "urlMain": "https://musicbrainz.org/",
+    "username_claimed": "blue"
+  },
+  "Notist": {
+    "errorType": "status_code",
+    "url": "https://noti.st/{}",
+    "urlMain": "https://noti.st/",
+    "username_claimed": "alex"
+  },
+  "oj.uz": {
+    "errorType": "status_code",
+    "url": "https://oj.uz/profile/{}",
+    "urlMain": "https://oj.uz/",
+    "username_claimed": "blue"
+  },
+  "Peerlist": {
+    "errorType": "status_code",
+    "url": "https://peerlist.io/{}",
+    "urlMain": "https://peerlist.io/",
+    "username_claimed": "theabbie"
+  },
+  "Picsart": {
+    "errorType": "status_code",
+    "url": "https://picsart.com/u/{}",
+    "urlMain": "https://picsart.com/",
+    "username_claimed": "blue"
+  },
+  "Podomatic": {
+    "errorType": "status_code",
+    "url": "https://www.podomatic.com/podcasts/{}",
+    "urlMain": "https://www.podomatic.com/",
+    "username_claimed": "blue"
+  },
+  "Portfolium": {
+    "errorType": "status_code",
+    "url": "https://portfolium.com/{}",
+    "urlMain": "https://portfolium.com/",
+    "username_claimed": "blue"
+  },
+  "Qiita": {
+    "errorType": "status_code",
+    "url": "https://qiita.com/{}",
+    "urlMain": "https://qiita.com/",
+    "username_claimed": "blue"
+  },
+  "Refind": {
+    "errorType": "status_code",
+    "url": "https://refind.com/{}",
+    "urlMain": "https://refind.com/",
+    "username_claimed": "blue"
+  },
+  "SlideServe": {
+    "errorType": "status_code",
+    "url": "https://www.slideserve.com/{}",
+    "urlMain": "https://www.slideserve.com/",
+    "username_claimed": "blue"
+  },
+  "solo.to": {
+    "errorType": "status_code",
+    "url": "https://solo.to/{}",
+    "urlMain": "https://solo.to/",
+    "username_claimed": "blue"
+  },
+  "sourcehut": {
+    "errorType": "status_code",
+    "url": "https://sr.ht/~{}/",
+    "urlMain": "https://sr.ht/",
+    "username_claimed": "blue"
+  },
+  "StackBlitz": {
+    "errorType": "status_code",
+    "url": "https://stackblitz.com/@{}",
+    "urlMain": "https://stackblitz.com/",
+    "username_claimed": "blue"
+  },
+  "Steller": {
+    "errorType": "status_code",
+    "url": "https://steller.co/{}",
+    "urlMain": "https://steller.co/",
+    "username_claimed": "blue"
+  },
+  "Symbaloo": {
+    "errorType": "status_code",
+    "url": "https://www.symbaloo.com/profile/{}",
+    "urlMain": "https://www.symbaloo.com/",
+    "username_claimed": "blue"
+  },
+  "Tapas": {
+    "errorType": "status_code",
+    "request_method": "GET",
+    "url": "https://tapas.io/{}",
+    "urlMain": "https://tapas.io/",
+    "username_claimed": "blue"
+  },
+  "TasteDive": {
+    "errorType": "status_code",
+    "url": "https://tastedive.com/{}",
+    "urlMain": "https://tastedive.com/",
+    "username_claimed": "blue"
+  },
+  "The Things Network": {
+    "errorType": "status_code",
+    "url": "https://www.thethingsnetwork.org/u/{}",
+    "urlMain": "https://www.thethingsnetwork.org/",
+    "username_claimed": "blue"
+  },
+  "Tipeee": {
+    "errorType": "status_code",
+    "url": "https://en.tipeee.com/{}",
+    "urlMain": "https://en.tipeee.com/",
+    "username_claimed": "blue"
+  },
+  "Tito": {
+    "errorType": "status_code",
+    "url": "https://ti.to/{}",
+    "urlMain": "https://ti.to/",
+    "username_claimed": "blue"
+  },
+  "toot.cafe": {
+    "errorType": "status_code",
+    "url": "https://toot.cafe/@{}",
+    "urlMain": "https://toot.cafe/",
+    "username_claimed": "blue"
+  },
+  "Toph": {
+    "errorType": "status_code",
+    "request_method": "GET",
+    "url": "https://toph.co/u/{}",
+    "urlMain": "https://toph.co/",
+    "username_claimed": "theabbie"
+  },
+  "VideoHive": {
+    "errorType": "status_code",
+    "url": "https://videohive.net/user/{}",
+    "urlMain": "https://videohive.net/",
     "username_claimed": "blue"
   },
   "Wallhaven": {
