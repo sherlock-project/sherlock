@@ -90,7 +90,7 @@ def test_validate_manifest_against_remote_schema(remote_schema):
 
     validate(instance=jsondat, schema=remote_schema)
 
-# Ensure that the expected values are beind returned by the site list
+# Ensure that the expected values are being returned by the site list
 @pytest.mark.parametrize("target_name,target_expected_err_type", [
     ('GitHub', 'status_code'),
     ('GitLab', 'message'),
