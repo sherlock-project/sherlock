@@ -10,6 +10,17 @@
     },
     "username_claimed": "1000Kitap"
   },
+  "E621": {
+    "errorMsg": [
+      "Not found.",
+      "is not a supported format for this page"
+    ],
+    "errorType": "message",
+    "isNSFW": true,
+    "url": "https://e621.net/users/{}",
+    "urlMain": "https://e621.net/",
+    "username_claimed": "Varka"
+  },
   "1337x": {
     "errorMsg": [
       "<title>Error something went wrong.</title>",
@@ -105,6 +116,13 @@
     "urlMain": "https://www.9gag.com/",
     "username_claimed": "blue"
   },
+  "EpicDuel": {
+    "errorMsg": "Search by Character Name",
+    "errorType": "message",
+    "url": "https://epicduel.artix.com/charpage.asp?id={}",
+    "urlMain": "https://epicduel.artix.com/",
+    "username_claimed": "nightwraith"
+  },
   "APClips": {
     "errorMsg": "Amateur Porn Content Creators",
     "errorType": "message",
@@ -113,11 +131,32 @@
     "urlMain": "https://apclips.com/",
     "username_claimed": "onlybbyraq"
   },
+  "F-List": {
+    "errorMsg": [
+      "No such character exists.",
+      "The specified character name has invalid characters."
+    ],
+    "errorType": "message",
+    "headers": {
+      "Cookie": "warning=1"
+    },
+    "isNSFW": true,
+    "url": "https://www.f-list.net/c/{}",
+    "urlMain": "https://www.f-list.net/",
+    "username_claimed": "Bitdash"
+  },
   "About.me": {
     "errorType": "status_code",
     "url": "https://about.me/{}",
     "urlMain": "https://about.me/",
     "username_claimed": "blue"
+  },
+  "Familjeliv": {
+    "errorMsg": "Användaren finns inte.",
+    "errorType": "message",
+    "url": "https://www.familjeliv.se/user/presentation/view/{}",
+    "urlMain": "https://www.familjeliv.se/",
+    "username_claimed": "gustav"
   },
   "Academia.edu": {
     "errorType": "status_code",
@@ -125,6 +164,17 @@
     "url": "https://independent.academia.edu/{}",
     "urlMain": "https://www.academia.edu/",
     "username_claimed": "blue"
+  },
+  "Inkbunny": {
+    "errorMsg": [
+      "User not found.",
+      "404 Not Found"
+    ],
+    "errorType": "message",
+    "isNSFW": true,
+    "url": "https://inkbunny.net/{}",
+    "urlMain": "https://inkbunny.net/",
+    "username_claimed": "GreenReaper"
   },
   "Acast": {
     "errorType": "status_code",
@@ -334,11 +384,25 @@
     "username_claimed": "powershellteam",
     "request_method": "GET"
   },
+  "SoFurry": {
+    "errorMsg": "User not found",
+    "errorType": "message",
+    "isNSFW": true,
+    "url": "https://sofurry.com/u/{}",
+    "urlMain": "https://sofurry.com/",
+    "username_claimed": "Toumal"
+  },
   "Travellerspoint": {
     "errorType": "status_code",
     "url": "https://www.travellerspoint.com/users/{}/",
     "urlMain": "https://www.travellerspoint.com/",
     "username_claimed": "blue"
+  },
+  "SweClockers": {
+    "errorType": "status_code",
+    "url": "https://www.sweclockers.com/medlem/{}",
+    "urlMain": "https://www.sweclockers.com/",
+    "username_claimed": "Edin"
   },
   "Vjudge": {
     "errorType": "status_code",
@@ -3069,6 +3133,14 @@
     "url": "https://discourse.wicg.io/u/{}/summary",
     "urlMain": "https://discourse.wicg.io/",
     "username_claimed": "stefano"
+  },
+  "Weasyl": {
+    "errorMsg": "This user doesn't seem to be in our database.",
+    "errorType": "message",
+    "isNSFW": true,
+    "url": "https://www.weasyl.com/~{}",
+    "urlMain": "https://www.weasyl.com/",
+    "username_claimed": "Ikani"
   },
   "Wakatime": {
     "errorType": "status_code",
