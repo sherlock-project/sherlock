@@ -108,9 +108,11 @@ def test_xlsx_report_with_control_characters_stays_openable(tmp_path, monkeypatc
     """A username with XML-illegal control characters must not corrupt the
     XLSX report: the file has to remain readable by Excel/openpyxl."""
     username = "ab\x08cd"
-    _run_main_with_username(tmp_path, monkeypatch, username, "--xlsx")
+    # The control character belongs in the cell, not in the file name: Windows
+    # rejects it in a path with OSError EINVAL before the workbook is written.
+    _run_main_with_username(tmp_path, monkeypatch, username, "--xlsx", "--output", "report.xlsx")
 
-    report = tmp_path / f"{username}.xlsx"
+    report = tmp_path / "report.xlsx"
     assert report.exists()
     workbook = load_workbook(report)
     cell_usernames = [row[0] for row in workbook.active.iter_rows(min_row=2, values_only=True)]
