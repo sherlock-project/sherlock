@@ -2,16 +2,16 @@
   <br>
   <a href="https://sherlockproject.xyz/" target="_blank"><img src="images/sherlock-logo.png" alt="sherlock"/></a>
   <br>
-  <span>Hunt down social media accounts by username across <a href="https://sherlockproject.xyz/sites">400+ social networks</a></span>
+  <span>Hunt down social media accounts by username across <a href="https://docs.sherlockproject.org/sites">400+ social networks</a></span>
   <br>
 </p>
 
 <p align="center">
-  <a href="https://sherlockproject.xyz/installation">Installation</a>
+  <a href="https://docs.sherlockproject.org/installation">Installation</a>
   &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;
-  <a href="https://sherlockproject.xyz/usage">Usage</a>
+  <a href="https://docs.sherlockproject.org/usage">Usage</a>
   &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;
-  <a href="https://sherlockproject.xyz/contribute">Contributing</a>
+  <a href="https://docs.sherlockproject.org/contribute">Contributing</a>
 </p>
 
 <p align="center">
@@ -21,13 +21,15 @@
 
 ## Installation
 
-<p align="center">
-  <a href="https://osintsearch.org/go/sherlock-readme"><img src="images/osintsearch.jpg" alt="OSINTSearch"></a>
-  <a href="https://usersearch.com/?utm_source=github&utm_medium=referral&utm_campaign=sherlock&utm_content=banner_install" target="_blank"><img src="images/usersearch.png" alt="User Search"/></a>
-  <a href="https://www.osint.industries/" target="_blank"><img src="images/osint-industries.jpg" alt="OSINT Industries"/></a>
-</p>
+<div align="center">
+  <a href="https://sponsors.sherlockproject.xyz/go/readme-1"><img src="https://sponsors.sherlockproject.xyz/banner/readme-1" width="100%"></a>
+</div>
 
+<div align="center">
+<a href="https://sponsors.sherlockproject.xyz/go/readme-2"><img src="https://sponsors.sherlockproject.xyz/banner/readme-2" width="49.8%"></a>&#8202;&#8202;<a href="https://sponsors.sherlockproject.xyz/go/readme-3"><img src="https://sponsors.sherlockproject.xyz/banner/readme-3" width="49.8%"></a>
+</div>
 
+<br>
 
 > [!WARNING]  
 > Packages for ParrotOS and Ubuntu 24.04, maintained by a third party, appear to be __broken__.  
@@ -36,12 +38,12 @@
 | Method | Notes |
 | - | - |
 | `pipx install sherlock-project` | `pip` or [`uv`](https://docs.astral.sh/uv/) may be used in place of `pipx` |
-| `docker run -it --rm sherlock/sherlock` |
+| `docker run -it --rm sherlock/sherlock` | |
 | `dnf install sherlock-project` | |
 
 Community-maintained packages are available for Debian (>= 13), Ubuntu (>= 22.10), Homebrew, Kali, and BlackArch. These packages are not directly supported or maintained by the Sherlock Project.
 
-See all alternative installation methods [here](https://sherlockproject.xyz/installation).
+See all alternative installation methods [here](https://docs.sherlockproject.org/installation).
 
 ## General usage
 
@@ -61,7 +63,8 @@ Accounts found will be stored in an individual text file with the corresponding 
 $ sherlock --help
 usage: sherlock [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT] [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--dump-response]
                 [--json JSON_FILE] [--timeout TIMEOUT] [--print-all] [--print-found] [--no-color] [--browse] [--local] [--nsfw] [--txt] [--ignore-exclusions]
-                USERNAMES [USERNAMES ...]
+                [--input-file FILE]
+                [USERNAMES ...]
 
 Sherlock: Find Usernames Across Social Networks (Version 0.16.0)
 
@@ -94,7 +97,15 @@ options:
   --nsfw                Include checking of NSFW sites from default list.
   --txt                 Enable creation of a txt file
   --ignore-exclusions   Ignore upstream exclusions (may return more false positives)
+  --input-file FILE
+                        Read usernames from FILE, one per line (use - for standard input). Blank lines and lines starting with # are skipped.
 ```
+
+## Contributing site definitions
+
+See the [contribution guide](https://sherlockproject.xyz/contribute) and the
+[status-code configuration notes](adding-sites.md) for request-method defaults,
+optional error codes, and checks for false positives and false negatives.
 
 ## Credits
 
