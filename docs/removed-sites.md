@@ -1815,7 +1815,7 @@ __2024-06-10 :__ Http request returns 403 forbidden, and tries to verify the con
 ```
 
 ## Alik.cz
-__2024-07-21 :__ Target is now BLACKLISTED from the default manifest due to the site recieving unnecessarily high traffic from Sherlock (by request of the site owners). This target is not permitted to be reactivited. Inclusion in unrelated manifests is not impacted, but it is discouraged.
+__2024-07-21 :__ Target is now BLACKLISTED from the default manifest due to the site receiving unnecessarily high traffic from Sherlock (by request of the site owners). This target is not permitted to be reactivited. Inclusion in unrelated manifests is not impacted, but it is discouraged.
 
 ## 8tracks
 __2025-02-02 :__ Might be dead again. Nobody knows for sure.
@@ -1841,19 +1841,6 @@ __2025-02-02 :__ Can likely be added back with a new endpoint (source username a
     "url": "https://www.shpock.com/shop/{}/items",
     "urlMain": "https://www.shpock.com/",
     "username_claimed": "user"
-  }
-```
-
-## Twitch
-__2025-02-02 :__
-```json
-"Twitch": {
-    "errorType": "message",
-    "errorMsg": "components.availability-tracking.warn-unavailable.component",
-    "url": "https://www.twitch.tv/{}",
-    "urlMain": "https://www.twitch.tv/",
-    "urlProbe": "https://m.twitch.tv/{}",
-    "username_claimed": "jenny"
   }
 ```
 
@@ -2036,6 +2023,17 @@ __2026-10-19 :__ JavaScript client-side cookie challenge prevents static inspect
   },
 ```
 
+## toster
+__2026-12-01 :__ toster.ru now redirects to qna.habr.com; the target is repointed there as "Habr Q&A" (user "adam" verified claimed, random usernames 404).
+```json
+  "toster": {
+    "errorType": "status_code",
+    "url": "https://www.toster.ru/user/{}/answers",
+    "urlMain": "https://www.toster.ru/",
+    "username_claimed": "adam"
+  },
+```
+
 ## svidbook
 __2026-10-19 :__ Unfilterable catch-all: redirects non-existent profiles to home page with HTTP 200 OK
 ```json
@@ -2093,13 +2091,13 @@ __2026-12-21 :__ patched.sh no longer responds. The site is now at patched.to, w
     "username_claimed": "blue"
   },
 ```
-## toster
-__2026-12-01 :__ toster.ru now redirects to qna.habr.com; the target is repointed there as "Habr Q&A" (user "adam" verified claimed, random usernames 404).
+## SportsRU
+__2026-12-01 :__ Profile URLs only work with numeric account IDs now (e.g. /profile/1040810327); arbitrary usernames, including the recorded claimed username, all return 404, so the site can no longer be queried by username.
 ```json
-  "toster": {
+  "SportsRU": {
     "errorType": "status_code",
-    "url": "https://www.toster.ru/user/{}/answers",
-    "urlMain": "https://www.toster.ru/",
-    "username_claimed": "adam"
+    "url": "https://www.sports.ru/profile/{}/",
+    "urlMain": "https://www.sports.ru/",
+    "username_claimed": "blue"
   },
 ```
