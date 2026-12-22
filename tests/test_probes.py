@@ -28,8 +28,8 @@ class TestLiveTargets:
         ('GitLab', 'ppfeister'),
         ('Codecademy', 'blue'),
     ])
-    def test_known_positives_via_message(self, sites_info, site, username):
-        assert simple_query(sites_info=sites_info, site=site, username=username) is QueryStatus.CLAIMED
+    def test_known_positives_via_message(self, live_sites_info, site, username):
+        assert simple_query(sites_info=live_sites_info, site=site, username=username) is QueryStatus.CLAIMED
 
 
     # Known positives should only use sites trusted to be reliable and unchanging
@@ -39,8 +39,8 @@ class TestLiveTargets:
         ('Docker Hub', 'ppfeister'),
         ('Docker Hub', 'sherlock'),
     ])
-    def test_known_positives_via_status_code(self, sites_info, site, username):
-        assert simple_query(sites_info=sites_info, site=site, username=username) is QueryStatus.CLAIMED
+    def test_known_positives_via_status_code(self, live_sites_info, site, username):
+        assert simple_query(sites_info=live_sites_info, site=site, username=username) is QueryStatus.CLAIMED
 
 
     # Known positives should only use sites trusted to be reliable and unchanging
@@ -48,8 +48,8 @@ class TestLiveTargets:
         ('Keybase', 'blue'),
         ('devRant', 'blue'),
     ])
-    def test_known_positives_via_response_url(self, sites_info, site, username):
-        assert simple_query(sites_info=sites_info, site=site, username=username) is QueryStatus.CLAIMED
+    def test_known_positives_via_response_url(self, live_sites_info, site, username):
+        assert simple_query(sites_info=live_sites_info, site=site, username=username) is QueryStatus.CLAIMED
 
 
     # Randomly generate usernames of high length and test for positive availability
@@ -60,7 +60,7 @@ class TestLiveTargets:
         ('GitLab', 255),
         ('Codecademy', 30)
     ])
-    def test_likely_negatives_via_message(self, sites_info, site, random_len):
+    def test_likely_negatives_via_message(self, live_sites_info, site, random_len):
         num_attempts: int = 3
         attempted_usernames: list[str] = []
         status: QueryStatus = QueryStatus.CLAIMED
@@ -68,7 +68,7 @@ class TestLiveTargets:
             acceptable_types = string.ascii_letters + string.digits
             random_handle = ''.join(random.choice(acceptable_types) for _ in range (random_len))
             attempted_usernames.append(random_handle)
-            status = simple_query(sites_info=sites_info, site=site, username=random_handle)
+            status = simple_query(sites_info=live_sites_info, site=site, username=random_handle)
             if status is QueryStatus.AVAILABLE:
                 break
         assert status is QueryStatus.AVAILABLE, f"Could not validate available username after {num_attempts} attempts with randomly generated usernames {attempted_usernames}."
@@ -82,7 +82,7 @@ class TestLiveTargets:
         ('GitHub', 39),
         ('Docker Hub', 30)
     ])
-    def test_likely_negatives_via_status_code(self, sites_info, site, random_len):
+    def test_likely_negatives_via_status_code(self, live_sites_info, site, random_len):
         num_attempts: int = 3
         attempted_usernames: list[str] = []
         status: QueryStatus = QueryStatus.CLAIMED
@@ -90,7 +90,7 @@ class TestLiveTargets:
             acceptable_types = string.ascii_letters + string.digits
             random_handle = ''.join(random.choice(acceptable_types) for _ in range (random_len))
             attempted_usernames.append(random_handle)
-            status = simple_query(sites_info=sites_info, site=site, username=random_handle)
+            status = simple_query(sites_info=live_sites_info, site=site, username=random_handle)
             if status is QueryStatus.AVAILABLE:
                 break
         assert status is QueryStatus.AVAILABLE, f"Could not validate available username after {num_attempts} attempts with randomly generated usernames {attempted_usernames}."
