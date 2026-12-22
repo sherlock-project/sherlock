@@ -3235,12 +3235,6 @@
     "urlMain": "https://www.babyblog.ru/",
     "username_claimed": "blue"
   },
-  "chaos.social": {
-    "errorType": "status_code",
-    "url": "https://chaos.social/@{}",
-    "urlMain": "https://chaos.social/",
-    "username_claimed": "rixx"
-  },
   "couchsurfing": {
     "errorType": "status_code",
     "url": "https://www.couchsurfing.com/people/{}",
@@ -3282,14 +3276,6 @@
     "errorType": "status_code",
     "url": "https://egpu.io/forums/profile/{}/",
     "urlMain": "https://egpu.io/",
-    "username_claimed": "blue"
-  },
-  "eintracht": {
-    "errorCode": 500,
-    "errorType": "status_code",
-    "regexCheck": "^[^.]*?$",
-    "url": "https://community.eintracht.de/fans/{}",
-    "urlMain": "https://eintracht.de",
     "username_claimed": "blue"
   },
   "fixya": {
