@@ -754,12 +754,6 @@
     "username_claimed": "testuser",
     "regexCheck": "^[a-zA-Z0-9_-]{3,30}$"
   },
-  "Coinvote": {
-    "errorType": "status_code",
-    "url": "https://coinvote.cc/profile/{}",
-    "urlMain": "https://coinvote.cc/",
-    "username_claimed": "blue"
-  },
   "Contently": {
     "errorType": "response_url",
     "errorUrl": "https://contently.com",
