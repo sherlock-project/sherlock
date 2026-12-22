@@ -2090,3 +2090,14 @@ __2026-12-01 :__ Profile URLs only work with numeric account IDs now (e.g. /prof
     "username_claimed": "blue"
   },
 ```
+
+## ColourLovers
+__2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) for every request, so profiles cannot be probed; reported false positives in #3126.
+```json
+  "ColourLovers": {
+    "errorType": "status_code",
+    "url": "https://www.colourlovers.com/lover/{}",
+    "urlMain": "https://www.colourlovers.com/",
+    "username_claimed": "blue"
+  },
+```

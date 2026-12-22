@@ -760,16 +760,6 @@
     "urlMain": "https://coinvote.cc/",
     "username_claimed": "blue"
   },
-  "ColourLovers": {
-    "errorMsg": [
-      "Lover not found",
-      "Nothing here by that name"
-    ],
-    "errorType": "message",
-    "url": "https://www.colourlovers.com/lover/{}",
-    "urlMain": "https://www.colourlovers.com/",
-    "username_claimed": "blue"
-  },
   "Contently": {
     "errorType": "response_url",
     "errorUrl": "https://contently.com",
