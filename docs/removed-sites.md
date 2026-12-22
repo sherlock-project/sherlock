@@ -2068,6 +2068,18 @@ __2026-12-19 :__ Cloudflare bot protection returns HTTP 403 for every profile, e
   },
 ```
 
+## IRC-Galleria
+__2026-12-01 :__ Profile pages return HTTP 429 with a JavaScript cookie check for every request, so profiles cannot be probed. The site itself is still online.
+```json
+  "IRC-Galleria": {
+    "errorType": "response_url",
+    "errorUrl": "https://irc-galleria.net/users/search?username={}",
+    "url": "https://irc-galleria.net/user/{}",
+    "urlMain": "https://irc-galleria.net/",
+    "username_claimed": "appas"
+  },
+```
+
 ## ArtStation
 __2026-12-19 :__ Bot protection returns HTTP 403 for every profile, existing or not
 ```json
