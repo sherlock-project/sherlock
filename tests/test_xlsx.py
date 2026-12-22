@@ -4,7 +4,6 @@ import json
 import sys
 from datetime import timedelta
 
-import pytest
 from openpyxl import load_workbook
 
 from sherlock_project.result import QueryResult, QueryStatus
