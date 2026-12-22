@@ -2080,3 +2080,13 @@ __2026-12-21 :__ patched.sh no longer responds. The site is now at patched.to, w
     "username_claimed": "blue"
   },
 ```
+## SportsRU
+__2026-12-01 :__ Profile URLs only work with numeric account IDs now (e.g. /profile/1040810327); arbitrary usernames, including the recorded claimed username, all return 404, so the site can no longer be queried by username.
+```json
+  "SportsRU": {
+    "errorType": "status_code",
+    "url": "https://www.sports.ru/profile/{}/",
+    "urlMain": "https://www.sports.ru/",
+    "username_claimed": "blue"
+  },
+```
