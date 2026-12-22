@@ -2023,6 +2023,17 @@ __2026-10-19 :__ JavaScript client-side cookie challenge prevents static inspect
   },
 ```
 
+## toster
+__2026-12-01 :__ toster.ru now redirects to qna.habr.com; the target is repointed there as "Habr Q&A" (user "adam" verified claimed, random usernames 404).
+```json
+  "toster": {
+    "errorType": "status_code",
+    "url": "https://www.toster.ru/user/{}/answers",
+    "urlMain": "https://www.toster.ru/",
+    "username_claimed": "adam"
+  },
+```
+
 ## svidbook
 __2026-10-19 :__ Unfilterable catch-all: redirects non-existent profiles to home page with HTTP 200 OK
 ```json

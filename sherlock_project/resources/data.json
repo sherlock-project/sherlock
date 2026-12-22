@@ -3574,12 +3574,6 @@
     "urlMain": "https://www.threads.net/",
     "username_claimed": "zuck"
   },
-  "toster": {
-    "errorType": "status_code",
-    "url": "https://www.toster.ru/user/{}/answers",
-    "urlMain": "https://www.toster.ru/",
-    "username_claimed": "adam"
-  },
   "tumblr": {
     "errorType": "status_code",
     "url": "https://{}.tumblr.com/",
@@ -3979,5 +3973,11 @@
     "url": "https://wallhaven.cc/user/{}",
     "urlMain": "https://wallhaven.cc/",
     "username_claimed": "AksumkA"
+  },
+    "Habr Q&A": {
+    "errorType": "status_code",
+    "url": "https://qna.habr.com/user/{}/answers",
+    "urlMain": "https://qna.habr.com/",
+    "username_claimed": "adam"
   }
 }
