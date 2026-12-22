@@ -27,7 +27,7 @@ on:
 jobs:
   tox-lint:
     runs-on: ubuntu-latest
-    # Linting is ran through tox to ensure that the same linter
+    # Linting is run through tox to ensure that the same linter
     # is used by local runners
     steps:
       - uses: actions/checkout@v6
@@ -44,7 +44,7 @@ jobs:
   tox-matrix:
     runs-on: ${{ matrix.os }}
     strategy:
-      # We want to know what specicic versions it fails on
+      # We want to know what specific versions it fails on
       fail-fast: false
       matrix:
         os: [
@@ -57,6 +57,8 @@ jobs:
           '3.11',
           '3.12',
           '3.13',
+          '3.14',
+          '3.14t',
         ]
     steps:
       - uses: actions/checkout@v6
