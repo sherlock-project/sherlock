@@ -46,6 +46,12 @@
     "username_claimed": "stellarix",
     "request_method": "GET"
   },
+  "Gab": {
+    "errorType": "status_code",
+    "url": "https://gab.com/{}",
+    "urlMain": "https://gab.com/",
+    "username_claimed": "a"
+  },
   "Gettr": {
     "url": "https://gettr.com/user/{}",
     "urlProbe": "https://api.gettr.com/s/uinf/{}",
@@ -61,6 +67,12 @@
     "errorType": "status_code",
     "errorCode": 404,
     "username_claimed": "samaltman"
+  },
+  "Otzovik": {
+    "errorType": "status_code",
+    "url": "https://otzovik.com/profile/{}",
+    "urlMain": "https://otzovik.com/",
+    "username_claimed": "blue"
   },
   "Poshmark": {
     "errorType": "status_code",
@@ -368,6 +380,13 @@
     "urlMain": "https://booth.pm/",
     "username_claimed": "blue"
   },
+  "Bale": {
+    "errorType": "status_code",
+    "regexCheck": "^[a-zA-Z0-9_]+$",
+    "url": "https://ble.ir/{}",
+    "urlMain": "https://ble.ir/",
+    "username_claimed": "bale"
+  },
   "Bandcamp": {
     "errorType": "status_code",
     "url": "https://www.bandcamp.com/{}",
@@ -427,7 +446,7 @@
     "regexCheck": "^[a-zA-Z0-9-_]{1,30}$",
     "url": "https://bitbucket.org/{}/",
     "urlMain": "https://bitbucket.org/",
-    "username_claimed": "white"
+    "username_claimed": "tortoisehg"
   },
   "Bitwarden Forum": {
     "errorType": "status_code",
@@ -589,7 +608,7 @@
     "errorType": "message",
     "url": "https://career.habr.com/{}",
     "urlMain": "https://career.habr.com/",
-    "username_claimed": "blue"
+    "username_claimed": "admin"
   },
   "CashApp": {
     "errorType": "status_code",
@@ -746,22 +765,6 @@
     "urlProbe": "https://api.codolio.com/profile?userKey={}",
     "username_claimed": "testuser",
     "regexCheck": "^[a-zA-Z0-9_-]{3,30}$"
-  },
-  "Coinvote": {
-    "errorType": "status_code",
-    "url": "https://coinvote.cc/profile/{}",
-    "urlMain": "https://coinvote.cc/",
-    "username_claimed": "blue"
-  },
-  "ColourLovers": {
-    "errorMsg": [
-      "Lover not found",
-      "Nothing here by that name"
-    ],
-    "errorType": "message",
-    "url": "https://www.colourlovers.com/lover/{}",
-    "urlMain": "https://www.colourlovers.com/",
-    "username_claimed": "blue"
   },
   "Contently": {
     "errorType": "response_url",
@@ -992,7 +995,7 @@
     "url": "https://www.duolingo.com/profile/{}",
     "urlMain": "https://duolingo.com/",
     "urlProbe": "https://www.duolingo.com/2017-06-30/users?username={}",
-    "username_claimed": "blue"
+    "username_claimed": "Duolingo"
   },
   "Dzen": {
     "errorType": "status_code",
@@ -1007,6 +1010,14 @@
     "url": "https://community.eintracht.de/fans/{}",
     "urlMain": "https://community.eintracht.de/",
     "username_claimed": "mmammu"
+  },
+  "Eitaa": {
+    "errorMsg": "<title>\u0627\u06cc\u062a\u0627 - Contact @",
+    "errorType": ["message", "status_code"],
+    "regexCheck": "(?i)^(?!faq$)[a-z0-9_]+$",
+    "url": "https://eitaa.com/{}",
+    "urlMain": "https://eitaa.com/",
+    "username_claimed": "eitaa"
   },
   "Empretienda AR": {
     "__comment__": "Note that Error Connecting responses may be indicative of unclaimed handles",
@@ -1314,7 +1325,7 @@
     "regexCheck": "^((?!\\.).)*$",
     "url": "https://en.gravatar.com/{}",
     "urlMain": "https://en.gravatar.com/",
-    "username_claimed": "blue"
+    "username_claimed": "matt"
   },
   "Gumroad": {
     "errorMsg": "Page not found (404) - Gumroad",
@@ -1487,13 +1498,6 @@
     "url": "https://ifunny.co/user/{}",
     "urlMain": "https://ifunny.co/",
     "username_claimed": "agua"
-  },
-  "IRC-Galleria": {
-    "errorType": "response_url",
-    "errorUrl": "https://irc-galleria.net/users/search?username={}",
-    "url": "https://irc-galleria.net/user/{}",
-    "urlMain": "https://irc-galleria.net/",
-    "username_claimed": "appas"
   },
   "Icons8 Community": {
     "errorType": "status_code",
@@ -1750,7 +1754,7 @@
     "urlProbe": "https://lichess.org/api/user/{}",
     "username_claimed": "thibault"
   },
- "LinkedIn": {
+  "LinkedIn": {
     "errorType": "status_code",
     "headers": {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -2143,7 +2147,7 @@
     "errorType": "status_code",
     "url": "https://www.hotukdeals.com/profile/{}",
     "urlMain": "https://www.hotukdeals.com/",
-    "username_claimed": "Blue",
+    "username_claimed": "andywedge",
     "request_method": "GET"
   },
   "Mydealz": {
@@ -2444,6 +2448,14 @@
     "urlMain": "https://royalcams.com",
     "username_claimed": "asuna-black"
   },
+  "Rubika": {
+    "errorMsg": "class=\"page-section page-error\"",
+    "errorType": ["message", "status_code"],
+    "regexCheck": "(?i)^(?!(?:about|blog|botapi|contact|contests|download|faq|home|jobs|logo|news|policy|rules)$)[a-z0-9_]+$",
+    "url": "https://rubika.ir/{}",
+    "urlMain": "https://rubika.ir/",
+    "username_claimed": "rubika"
+  },
   "Ruby Forums": {
     "errorMsg": "Oops! That page doesn’t exist or is private.",
     "errorType": "message",
@@ -2566,7 +2578,7 @@
   },
   "SlideShare": {
     "errorType": "message",
-    "errorMsg": "<title>Page no longer exists</title>",
+    "errorMsg": "<title data-next-head=\"\">Page no longer exists</title>",
     "url": "https://slideshare.net/{}",
     "urlMain": "https://slideshare.net/",
     "username_claimed": "blue"
@@ -2606,6 +2618,14 @@
     "urlMain": "https://www.sooplive.co.kr/",
     "urlProbe": "https://api-channel.sooplive.co.kr/v1.1/channel/{}/station",
     "username_claimed": "udkn"
+  },
+  "SoroushPlus": {
+    "errorMsg": ">\u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0645\u0631\u062a\u0628\u0637 \u0628\u0627 \u0644\u06cc\u0646\u06a9 \u06cc\u0627\u0641\u062a \u0646\u0634\u062f.</div>",
+    "errorType": ["message", "status_code"],
+    "regexCheck": "(?i)^(?!download$)[a-z0-9_]+$",
+    "url": "https://splus.ir/{}",
+    "urlMain": "https://splus.ir/",
+    "username_claimed": "soroushplus"
   },
   "SoundCloud": {
     "errorType": "status_code",
@@ -2676,12 +2696,6 @@
     "url": "https://www.sportlerfrage.net/nutzer/{}",
     "urlMain": "https://www.sportlerfrage.net/",
     "username_claimed": "sportlerfrage"
-  },
-  "SportsRU": {
-    "errorType": "status_code",
-    "url": "https://www.sports.ru/profile/{}/",
-    "urlMain": "https://www.sports.ru/",
-    "username_claimed": "blue"
   },
   "Spotify": {
     "errorType": "status_code",
@@ -3033,6 +3047,12 @@
     "url": "https://www.vlr.gg/user/{}",
     "urlMain": "https://www.vlr.gg",
     "username_claimed": "optms"
+  },
+  "Wellfound": {
+    "errorType": "status_code",
+    "url": "https://wellfound.com/u/{}",
+    "urlMain": "https://wellfound.com/",
+    "username_claimed": "blue"
   },
   "WICG Forum": {
     "errorType": "status_code",
@@ -3457,17 +3477,11 @@
     "urlProbe": "https://www.minds.com/api/v3/register/validate?username={}",
     "username_claimed": "john"
   },
-  "moikrug": {
-    "errorType": "status_code",
-    "url": "https://moikrug.ru/{}",
-    "urlMain": "https://moikrug.ru/",
-    "username_claimed": "blue"
-  },
   "mstdn.io": {
     "errorType": "status_code",
     "url": "https://mstdn.io/@{}",
     "urlMain": "https://mstdn.io/",
-    "username_claimed": "blue"
+    "username_claimed": "admin"
   },
   "nairaland.com": {
     "errorType": "status_code",
@@ -3578,12 +3592,6 @@
     "urlMain": "https://www.threads.net/",
     "username_claimed": "zuck"
   },
-  "toster": {
-    "errorType": "status_code",
-    "url": "https://www.toster.ru/user/{}/answers",
-    "urlMain": "https://www.toster.ru/",
-    "username_claimed": "adam"
-  },
   "tumblr": {
     "errorType": "status_code",
     "url": "https://{}.tumblr.com/",
@@ -3615,6 +3623,15 @@
     "url": "https://www.znanylekarz.pl/{}",
     "urlMain": "https://znanylekarz.pl",
     "username_claimed": "janusz-nowak"
+  },
+  "Zomato": {
+    "errorType": "status_code",
+    "url": "https://www.zomato.com/pl/{}/foodjourney",
+    "urlMain": "https://www.zomato.com/",
+    "headers": {
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    "username_claimed": "deepigoyal"
   },
   "Platzi": {
     "errorType": "status_code",
@@ -3984,31 +4001,10 @@
     "urlMain": "https://wallhaven.cc/",
     "username_claimed": "AksumkA"
   },
-   "Gab": {
+    "Habr Q&A": {
     "errorType": "status_code",
-    "url": "https://gab.com/{}",
-    "urlMain": "https://gab.com/",
-    "username_claimed": "a"
-  },
-   "Otzovik": {
-    "errorType": "status_code",
-    "url": "https://otzovik.com/profile/{}",
-    "urlMain": "https://otzovik.com/",
-    "username_claimed": "blue"
-  },
-   "Wellfound": {
-    "errorType": "status_code",
-    "url": "https://wellfound.com/u/{}",
-    "urlMain": "https://wellfound.com/",
-    "username_claimed": "blue"
-  },
-   "Zomato": {
-    "errorType": "status_code",
-    "url": "https://www.zomato.com/pl/{}/foodjourney",
-    "urlMain": "https://www.zomato.com/",
-    "headers": {
-      "Accept-Language": "en-US,en;q=0.9"
-    },
-    "username_claimed": "deepigoyal"
+    "url": "https://qna.habr.com/user/{}/answers",
+    "urlMain": "https://qna.habr.com/",
+    "username_claimed": "adam"
   }
 }
