@@ -2,7 +2,8 @@ import pytest
 import random
 import string
 import re
-from sherlock_project.sherlock import sherlock
+import urllib3
+from sherlock_project.sherlock import get_response, sherlock
 from sherlock_project.notify import QueryNotify
 from sherlock_project.result import QueryStatus
 #from sherlock_interactives import Interactives
@@ -25,10 +26,10 @@ class TestLiveTargets:
     # Known positives should only use sites trusted to be reliable and unchanging
     @pytest.mark.parametrize('site,username',[
         ('GitLab', 'ppfeister'),
-        ('AllMyLinks', 'blue'),
+        ('Codecademy', 'blue'),
     ])
-    def test_known_positives_via_message(self, sites_info, site, username):
-        assert simple_query(sites_info=sites_info, site=site, username=username) is QueryStatus.CLAIMED
+    def test_known_positives_via_message(self, live_sites_info, site, username):
+        assert simple_query(sites_info=live_sites_info, site=site, username=username) is QueryStatus.CLAIMED
 
 
     # Known positives should only use sites trusted to be reliable and unchanging
@@ -38,8 +39,8 @@ class TestLiveTargets:
         ('Docker Hub', 'ppfeister'),
         ('Docker Hub', 'sherlock'),
     ])
-    def test_known_positives_via_status_code(self, sites_info, site, username):
-        assert simple_query(sites_info=sites_info, site=site, username=username) is QueryStatus.CLAIMED
+    def test_known_positives_via_status_code(self, live_sites_info, site, username):
+        assert simple_query(sites_info=live_sites_info, site=site, username=username) is QueryStatus.CLAIMED
 
 
     # Known positives should only use sites trusted to be reliable and unchanging
@@ -47,8 +48,8 @@ class TestLiveTargets:
         ('Keybase', 'blue'),
         ('devRant', 'blue'),
     ])
-    def test_known_positives_via_response_url(self, sites_info, site, username):
-        assert simple_query(sites_info=sites_info, site=site, username=username) is QueryStatus.CLAIMED
+    def test_known_positives_via_response_url(self, live_sites_info, site, username):
+        assert simple_query(sites_info=live_sites_info, site=site, username=username) is QueryStatus.CLAIMED
 
 
     # Randomly generate usernames of high length and test for positive availability
@@ -59,7 +60,7 @@ class TestLiveTargets:
         ('GitLab', 255),
         ('Codecademy', 30)
     ])
-    def test_likely_negatives_via_message(self, sites_info, site, random_len):
+    def test_likely_negatives_via_message(self, live_sites_info, site, random_len):
         num_attempts: int = 3
         attempted_usernames: list[str] = []
         status: QueryStatus = QueryStatus.CLAIMED
@@ -67,7 +68,7 @@ class TestLiveTargets:
             acceptable_types = string.ascii_letters + string.digits
             random_handle = ''.join(random.choice(acceptable_types) for _ in range (random_len))
             attempted_usernames.append(random_handle)
-            status = simple_query(sites_info=sites_info, site=site, username=random_handle)
+            status = simple_query(sites_info=live_sites_info, site=site, username=random_handle)
             if status is QueryStatus.AVAILABLE:
                 break
         assert status is QueryStatus.AVAILABLE, f"Could not validate available username after {num_attempts} attempts with randomly generated usernames {attempted_usernames}."
@@ -81,7 +82,7 @@ class TestLiveTargets:
         ('GitHub', 39),
         ('Docker Hub', 30)
     ])
-    def test_likely_negatives_via_status_code(self, sites_info, site, random_len):
+    def test_likely_negatives_via_status_code(self, live_sites_info, site, random_len):
         num_attempts: int = 3
         attempted_usernames: list[str] = []
         status: QueryStatus = QueryStatus.CLAIMED
@@ -89,7 +90,7 @@ class TestLiveTargets:
             acceptable_types = string.ascii_letters + string.digits
             random_handle = ''.join(random.choice(acceptable_types) for _ in range (random_len))
             attempted_usernames.append(random_handle)
-            status = simple_query(sites_info=sites_info, site=site, username=random_handle)
+            status = simple_query(sites_info=live_sites_info, site=site, username=random_handle)
             if status is QueryStatus.AVAILABLE:
                 break
         assert status is QueryStatus.AVAILABLE, f"Could not validate available username after {num_attempts} attempts with randomly generated usernames {attempted_usernames}."
@@ -102,4 +103,46 @@ def test_username_illegal_regex(sites_info):
     # Ensure that the username actually fails regex before testing sherlock
     assert pattern.match(invalid_handle) is None
     assert simple_query(sites_info=sites_info, site=site, username=invalid_handle) is QueryStatus.ILLEGAL
+
+
+def test_username_empty_is_illegal_with_matching_regex(sites_info):
+    site: str = 'Gravatar'
+    pattern = re.compile(sites_info[site]['regexCheck'])
+    # Ensure that the site's regexCheck actually matches "" before testing sherlock
+    assert pattern.search('') is not None
+    assert simple_query(sites_info=sites_info, site=site, username='') is QueryStatus.ILLEGAL
+
+
+def test_username_empty_is_illegal_without_regex(sites_info):
+    site: str = '9GAG'
+    # Ensure that the site has no regexCheck gate before testing sherlock
+    assert 'regexCheck' not in sites_info[site]
+    assert simple_query(sites_info=sites_info, site=site, username='') is QueryStatus.ILLEGAL
+def test_location_parse_error_does_not_crash():
+    """A period-terminated username (e.g. ``alice.``) can build an invalid host
+    such as ``alice..empretienda.com.ar``. urllib3 raises LocationParseError,
+    which requests does not wrap; get_response must convert it into a
+    per-site error instead of letting it crash the whole run."""
+    class FakeFuture:
+        def __init__(self, exception):
+            self._exception = exception
+
+        def result(self):
+            raise self._exception
+
+    future = FakeFuture(
+        urllib3.exceptions.LocationParseError(
+            "Failed to parse: 'alice..empretienda.com.ar', label empty or too long"
+        )
+    )
+
+    response, error_context, exception_text = get_response(
+        request_future=future,
+        error_type=["status_code"],
+        social_network="Empretienda AR",
+    )
+
+    assert response is None
+    assert error_context == "Invalid URL"
+    assert "alice..empretienda.com.ar" in exception_text
 
