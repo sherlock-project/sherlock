@@ -22,11 +22,11 @@
 ## Installation
 
 <div align="center">
-  <a href="https://sponsors.sherlockproject.xyz/go/readme-1"><picture><source media="(max-width: 800px)" srcset="https://sponsors.sherlockproject.xyz/banner/readme-1-mobile"><img src="https://sponsors.sherlockproject.xyz/banner/readme-1" width="100%"></picture></a>
+  <a href="https://sponsors.sherlockproject.xyz/go/readme-1"><picture><source media="(max-width: 1011px)" srcset="https://sponsors.sherlockproject.xyz/banner/readme-1-mobile"><img src="https://sponsors.sherlockproject.xyz/banner/readme-1" width="100%"></picture></a>
 </div>
 
 <div align="center">
-<a href="https://sponsors.sherlockproject.xyz/go/readme-2"><img src="https://sponsors.sherlockproject.xyz/banner/readme-2" width="415"></a> <a href="https://sponsors.sherlockproject.xyz/go/readme-3"><img src="https://sponsors.sherlockproject.xyz/banner/readme-3" width="415"></a>
+<a href="https://sponsors.sherlockproject.xyz/go/readme-2"><picture><source media="(min-width: 1012px)" srcset="https://sponsors.sherlockproject.xyz/banner/readme-2" width="49.5%"><img src="https://sponsors.sherlockproject.xyz/banner/readme-2" width="100%"></picture></a> <a href="https://sponsors.sherlockproject.xyz/go/readme-3"><picture><source media="(min-width: 1012px)" srcset="https://sponsors.sherlockproject.xyz/banner/readme-3" width="49.5%"><img src="https://sponsors.sherlockproject.xyz/banner/readme-3" width="100%"></picture></a>
 </div>
 
 <br>
