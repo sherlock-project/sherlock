@@ -2,9 +2,8 @@
 INPUT=`apify actor:get-input | jq -r .usernames[] | xargs echo`
 echo "INPUT: $INPUT"
 
-sherlock $INPUT
-
 for username in $INPUT; do
+  sherlock --output "$username.txt" "$username"
   # escape the special meaning leading characters 
   # https://github.com/jpmens/jo/blob/master/jo.md#description
   safe_username=$(echo $username | sed 's/^@/\\@/' | sed 's/^:/\\:/' | sed 's/%/\\%/')
