@@ -6,25 +6,6 @@ They are listed here in the hope that things may change in the future
 so they may be re-included.
 
 
-## gpodder.net
-
-As of 2020-05-25, all usernames are reported as available.
-
-The server is returning a HTTP Status 500 (Internal server error)
-for all queries.
-
-```json
-  "gpodder.net": {
-    "errorType": "status_code",
-    "rank": 2013984,
-    "url": "https://gpodder.net/user/{}",
-    "urlMain": "https://gpodder.net/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
-
 ## Investing.com
 
 As of 2020-05-25, all usernames are reported as claimed.
@@ -176,21 +157,6 @@ As of 2019-12-31, all usernames are reported as existing.
   },
 ```
 
-## Codementor
-
-As of 2019-12-31, usernames that exist are not detected.
-
-```json
-  "Codementor": {
-    "errorType": "status_code",
-    "rank": 10252,
-    "url": "https://www.codementor.io/@{}",
-    "urlMain": "https://www.codementor.io/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
 ## KiwiFarms
 
 As of 2019-12-31, the site gives a 403 for all usernames.  You have to
@@ -303,22 +269,6 @@ Usernames that exist are not detected. Forbidden Request 403 Error.
     "url": "https://angel.co/u/{}",
     "urlMain": "https://angel.co/",
     "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
-## PowerShell Gallery
-
-Accidentally merged even though the original pull request showed that all
-user names were available.
-
-```json
-  "PowerShell Gallery": {
-    "errorType": "status_code",
-    "rank": 163562,
-    "url": "https://www.powershellgallery.com/profiles/{}",
-    "urlMain": "https://www.powershellgallery.com",
-    "username_claimed": "powershellteam",
     "username_unclaimed": "noonewouldeverusethis7"
   },
 ```
@@ -690,8 +640,8 @@ As of 2020-08-11, YandexCollection presents us with a recaptcha which prevents u
 
 ## PayPal
 
-As of 2020-08-24, PayPal now returns false positives, which was found when running the tests, but will most likley be added again in the near
-future once we find a better error detecting method.
+As of 2020-08-24, PayPal now returns false positives, which was found when running the tests, but will most likely be added again in the near
+future once we find a better error-detection method.
 ```json
   "PayPal": {
     "errorMsg": "<meta name=\"twitter:title\" content=\"Get your very own PayPal.Me link\" />",
@@ -708,7 +658,7 @@ future once we find a better error detecting method.
 
 ## ImageShack
 
-As of 2020-08-24, ImageShack now returns false positives, which was found when running the tests, but will most likley be added again in the near future once we find a better error detecting method.
+As of 2020-08-24, ImageShack now returns false positives, which was found when running the tests, but will most likely be added again in the near future once we find a better error-detection method.
 ```json
   "ImageShack": {
     "errorType": "response_url",
@@ -722,8 +672,8 @@ As of 2020-08-24, ImageShack now returns false positives, which was found when r
 
 ## Aptoide
 
-As of 2020-08-24, Aptoide now returns false positives, which was found when running the tests, but will most likley be added again in the near
-future once we find a better error detecting method.
+As of 2020-08-24, Aptoide now returns false positives, which was found when running the tests, but will most likely be added again in the near
+future once we find a better error-detection method.
 ```json
   "Aptoide": {
     "errorType": "status_code",
@@ -736,7 +686,7 @@ future once we find a better error detecting method.
 
 ## Crunchyroll
 
-As of 2020-08-24, Crunchyroll now returns false positives, which was found when running the tests, but will most likley be added again in the near future once we find a better error detecting method.
+As of 2020-08-24, Crunchyroll now returns false positives, which was found when running the tests, but will most likely be added again in the near future once we find a better error-detection method.
 
 ```json
   "Crunchyroll": {
@@ -749,7 +699,7 @@ As of 2020-08-24, Crunchyroll now returns false positives, which was found when 
 ```
 
 ## T-MobileSupport
-As of 2020-08-24, T-MobileSupport now returns false positives, which was found when running the tests, but will most likley be added again in the near future once we find a better error detecting method.
+As of 2020-08-24, T-MobileSupport now returns false positives, which was found when running the tests, but will most likely be added again in the near future once we find a better error-detection method.
 
 ```json
   "T-MobileSupport": {
@@ -763,7 +713,7 @@ As of 2020-08-24, T-MobileSupport now returns false positives, which was found w
 
 ## OpenCollective
 
-As of 2020-08-24, OpenCollective now returns false positives, which was found when running the tests, but will most likley be added again in the near future once we find a better error detecting method.
+As of 2020-08-24, OpenCollective now returns false positives, which was found when running the tests, but will most likely be added again in the near future once we find a better error-detection method.
 
 ```json
   "OpenCollective": {
@@ -777,7 +727,7 @@ As of 2020-08-24, OpenCollective now returns false positives, which was found wh
 
 ## SegmentFault
 
-As of 2020-08-24, SegmentFault now returns false positives, which was found when running the tests, but will most likley be added again in the near future once we find a better error detecting method.
+As of 2020-08-24, SegmentFault now returns false positives, which was found when running the tests, but will most likely be added again in the near future once we find a better error-detection method.
 
 ```json
   "SegmentFault": {
@@ -791,7 +741,7 @@ As of 2020-08-24, SegmentFault now returns false positives, which was found when
 
 ## Viadeo
 
-As of 2020-08-24, Viadeo now returns false positives, which was found when running the tests, but will most likley be added again in the near future once we find a fix for this
+As of 2020-08-24, Viadeo now returns false positives, which was found when running the tests, but will most likely be added again in the near future once we find a fix for this
 
 ```json
   "Viadeo": {
@@ -968,19 +918,6 @@ As of 2021-01-13, Realmeye returns false positives.
     "errorType": "message",
     "url": "https://www.realmeye.com/player/{}",
     "urlMain": "https://www.realmeye.com/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
-## Travellerspoint
-As of 2021-01-13, Travellerspoint returns false positives
-```json
-  "Travellerspoint": {
-    "errorMsg": "Wooops. Sorry!",
-    "errorType": "message",
-    "url": "https://www.travellerspoint.com/users/{}",
-    "urlMain": "https://www.travellerspoint.com",
     "username_claimed": "blue",
     "username_unclaimed": "noonewouldeverusethis7"
   },
@@ -1196,20 +1133,6 @@ As of 2022-02-6, Facenama seems to be down their rebuilding their site
   },
 ```
 
-
-## Designspiration
-
-As of 2022-04-17, Designspiration seems to be down or very laggy. Therefore, we're removing the site for now.
-
-```json
-  "Designspiration": {
-    "errorType": "status_code",
-    "url": "https://www.designspiration.net/{}/",
-    "urlMain": "https://www.designspiration.net/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
 
 ## CapFriendly
 
@@ -1490,7 +1413,7 @@ As of 18.12.2022, mastodon.technology has no A/AAAA records and the [website was
 ```
 
 
-## Aruino
+## Arduino
 As of 04.02.2023, Arduino returns false positives. Finding a fix is doable but takes some time. Will be fixed later
 
 ```json
@@ -1507,7 +1430,7 @@ As of 04.02.2023, Arduino returns false positives. Finding a fix is doable but t
 ```
 
 ## Zoomit
-As of 04.02.2023, Zoomit return false positves. An attempt at finding a fix was made but a lot of time was used without luck. Therefore, it wont be prioritized at the moment.
+As of 04.02.2023, Zoomit returns false positives. An attempt at finding a fix was made but a lot of time was used without luck. Therefore, it won't be prioritized at the moment.
 ```json
   "zoomit": {
     "errorMsg": "\u0645\u062a\u0627\u0633\u0641\u0627\u0646\u0647 \u0635\u0641\u062d\u0647 \u06cc\u0627\u0641\u062a \u0646\u0634\u062f",
@@ -1816,7 +1739,7 @@ __2024-04-07 :__ Non-existent users seemingly displayed as real users with no ac
 ```
 
 ## G2G
-__2024-04-10 :__ Seems to be loading profiles with some wierd javascript setup that sherlock doesn't like, leading to difficult to control false positives
+__2024-04-10 :__ Seems to be loading profiles with some weird JavaScript setup that sherlock doesn't like, leading to difficult-to-control false positives
 ```json
   "G2G": {
     "errorType": "response_url",
@@ -1892,7 +1815,7 @@ __2024-06-10 :__ Http request returns 403 forbidden, and tries to verify the con
 ```
 
 ## Alik.cz
-__2024-07-21 :__ Target is now BLACKLISTED from the default manifest due to the site recieving unnecessarily high traffic from Sherlock (by request of the site owners). This target is not permitted to be reactivited. Inclusion in unrelated manifests is not impacted, but it is discouraged.
+__2024-07-21 :__ Target is now BLACKLISTED from the default manifest due to the site receiving unnecessarily high traffic from Sherlock (by request of the site owners). This target is not permitted to be reactivited. Inclusion in unrelated manifests is not impacted, but it is discouraged.
 
 ## 8tracks
 __2025-02-02 :__ Might be dead again. Nobody knows for sure.
@@ -1918,19 +1841,6 @@ __2025-02-02 :__ Can likely be added back with a new endpoint (source username a
     "url": "https://www.shpock.com/shop/{}/items",
     "urlMain": "https://www.shpock.com/",
     "username_claimed": "user"
-  }
-```
-
-## Twitch
-__2025-02-02 :__
-```json
-"Twitch": {
-    "errorType": "message",
-    "errorMsg": "components.availability-tracking.warn-unavailable.component",
-    "url": "https://www.twitch.tv/{}",
-    "urlMain": "https://www.twitch.tv/",
-    "urlProbe": "https://m.twitch.tv/{}",
-    "username_claimed": "jenny"
   }
 ```
 
@@ -1993,5 +1903,246 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
     "url": "https://torrentgalaxy.to/profile/{}",
     "urlMain": "https://torrentgalaxy.to/",
     "username_claimed": "GalaxyRG"
+  },
+```
+
+## BabyRu
+__2026-11-29 :__ Profile pages are no longer reachable by username. Every
+`https://www.baby.ru/u/<name>/` path (including the previous claimed username
+and common names) returns HTTP 404 with the site's home-page title, so
+claimed and unclaimed usernames cannot be told apart (#3097).
+```json
+  "BabyRu": {
+    "url": "https://www.baby.ru/u/{}",
+    "urlMain": "https://www.baby.ru/",
+    "errorType": "message",
+    "errorMsg": [
+      "Страница, которую вы искали, не найдена",
+      "Доступ с вашего IP-адреса временно ограничен"
+    ],
+    "username_claimed": "example"
+  }
+```
+
+## Periscope
+__2026-11-29 :__ Periscope was shut down by Twitter in March 2021; every
+profile URL now returns 404, so the entry can only produce false negatives
+(reported in #3028).
+```json
+  "Periscope": {
+    "errorType": "status_code",
+    "url": "https://www.periscope.tv/{}/",
+    "urlMain": "https://www.periscope.tv/",
+    "username_claimed": "blue"
+  }
+```
+## F3.cool
+__2026-09-16 :__ F3 has ceased operations; domain has expired and redirects to a parked GoDaddy page
+```json
+  "F3.cool": {
+    "errorType": "status_code",
+    "url": "https://f3.cool/{}/",
+    "urlMain": "https://f3.cool/",
+    "username_claimed": "blue"
+  },
+```
+
+## Hubski
+__2026-11-28 :__ Site is now invite-only and serves its login form in place of every page, including profiles, to logged-out visitors
+```json
+  "Hubski": {
+    "errorMsg": "No such user",
+    "errorType": "message",
+    "url": "https://hubski.com/user/{}",
+    "urlMain": "https://hubski.com/",
+    "username_claimed": "blue"
+  },
+```
+## CodersRank
+__2025-10-25 :__ Site fails to load all user profiles and only returns negatives
+```json
+  "CodersRank": {
+    "errorMsg": "not a registered member",
+    "errorType": "message",
+    "regexCheck": "^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$",
+    "url": "https://profile.codersrank.io/user/{}/",
+    "urlMain": "https://codersrank.io/",
+    "username_claimed": "rootkit7628"
+  },
+```
+## GaiaOnline
+__2026-11-11 :__ Every profile request returns an AWS WAF challenge (HTTP 202, empty body) regardless of whether the username exists, so the errorMsg never appears and all usernames are reported as claimed
+```json
+  "GaiaOnline": {
+    "errorMsg": "No user ID specified or user does not exist",
+    "errorType": "message",
+    "url": "https://www.gaiaonline.com/profiles/{}",
+    "urlMain": "https://www.gaiaonline.com/",
+    "username_claimed": "adam"
+  },
+```
+
+## PCGamer
+__2026-11-10 :__ Every profile request is redirected to a bot-challenge page (/.stile/challenge, HTTP 200) regardless of whether the username exists, so the errorMsg never appears and all usernames are reported as claimed
+```json
+  "PCGamer": {
+    "errorMsg": "The specified member cannot be found. Please enter a member's entire name.",
+    "errorType": "message",
+    "url": "https://forums.pcgamer.com/members/?username={}",
+    "urlMain": "https://pcgamer.com",
+    "username_claimed": "admin"
+  },
+```
+## Trakt
+__2026-12-17 :__ All usernames are reported as claimed. Profile URLs now redirect
+(`www.trakt.tv` -> `trakt.tv` -> `app.trakt.tv/profile/{}`) to a client-side web app
+that answers HTTP 200 with the same page shell whether or not the user exists.
+Plain GETs to `trakt.tv/users/{}` and `api.trakt.tv/users/{}` return a 403
+for existing and nonexistent users alike, so there is no reliable signal
+without an API key.
+```json
+  "Trakt": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*$",
+    "url": "https://www.trakt.tv/users/{}",
+    "urlMain": "https://www.trakt.tv/",
+    "username_claimed": "blue"
+  },
+```
+
+## opennet
+__2026-10-19 :__ JavaScript client-side cookie challenge prevents static inspection
+```json
+  "opennet": {
+    "errorMsg": "Имя участника не найдено",
+    "errorType": "message",
+    "regexCheck": "^[^-]*$",
+    "url": "https://www.opennet.ru/~{}",
+    "urlMain": "https://www.opennet.ru/",
+    "username_claimed": "anonismus"
+  },
+```
+
+## toster
+__2026-12-01 :__ toster.ru now redirects to qna.habr.com; the target is repointed there as "Habr Q&A" (user "adam" verified claimed, random usernames 404).
+```json
+  "toster": {
+    "errorType": "status_code",
+    "url": "https://www.toster.ru/user/{}/answers",
+    "urlMain": "https://www.toster.ru/",
+    "username_claimed": "adam"
+  },
+```
+
+## svidbook
+__2026-10-19 :__ Unfilterable catch-all: redirects non-existent profiles to home page with HTTP 200 OK
+```json
+  "svidbook": {
+    "errorType": "status_code",
+    "url": "https://www.svidbook.ru/user/{}",
+    "urlMain": "https://www.svidbook.ru/",
+    "username_claimed": "green"
+  },
+```
+
+## moikrug
+__2026-12-01 :__ moikrug.ru is dead; every profile URL 301-redirects to career.habr.com (its successor), which Sherlock already covers as the "Career.habr" target.
+```json
+  "moikrug": {
+    "errorType": "status_code",
+    "url": "https://moikrug.ru/{}",
+    "urlMain": "https://moikrug.ru/",
+    "username_claimed": "blue"
+  },
+```
+
+## Velomania
+__2026-10-19 :__ Authentication wall: requires login to view any member profile, preventing unauthenticated enumeration
+```json
+  "Velomania": {
+    "errorMsg": "Пользователь не зарегистрирован и не имеет профиля для просмотра.",
+    "errorType": "message",
+    "url": "https://forum.velomania.ru/member.php?username={}",
+    "urlMain": "https://forum.velomania.ru/",
+    "username_claimed": "red"
+  },
+```
+
+## Coinvote
+__2026-12-01 :__ All profile URLs return HTTP 410 Gone while the home page stays up; user profiles no longer exist.
+```json
+  "Coinvote": {
+    "errorType": "status_code",
+    "url": "https://coinvote.cc/profile/{}",
+    "urlMain": "https://coinvote.cc/",
+    "username_claimed": "blue"
+  },
+```
+
+## npm
+__2026-12-19 :__ Cloudflare bot protection returns HTTP 403 for every profile, existing or not
+```json
+  "npm": {
+    "errorType": "status_code",
+    "url": "https://www.npmjs.com/~{}",
+    "urlMain": "https://www.npmjs.com/",
+    "username_claimed": "kennethsweezy"
+  },
+```
+
+## IRC-Galleria
+__2026-12-01 :__ Profile pages return HTTP 429 with a JavaScript cookie check for every request, so profiles cannot be probed. The site itself is still online.
+```json
+  "IRC-Galleria": {
+    "errorType": "response_url",
+    "errorUrl": "https://irc-galleria.net/users/search?username={}",
+    "url": "https://irc-galleria.net/user/{}",
+    "urlMain": "https://irc-galleria.net/",
+    "username_claimed": "appas"
+  },
+```
+
+## ArtStation
+__2026-12-19 :__ Bot protection returns HTTP 403 for every profile, existing or not
+```json
+  "ArtStation": {
+    "errorType": "status_code",
+    "url": "https://www.artstation.com/{}",
+    "urlMain": "https://www.artstation.com/",
+    "urlProbe": "https://www.artstation.com/users/{}.json",
+    "username_claimed": "Blue"
+  },
+```
+
+## Patched
+__2026-12-21 :__ patched.sh no longer responds. The site is now at patched.to, which returns HTTP 403 (login required) for existing profiles over HTTP/1.1, the only version Sherlock supports. Over HTTP/2 the entry below works.
+```json
+  "Patched": {
+    "errorType": "status_code",
+    "regexCheck": "^(?!.*\\.).*$",
+    "url": "https://patched.to/User/{}",
+    "urlMain": "https://patched.to/",
+    "username_claimed": "blue"
+  },
+```
+## SportsRU
+__2026-12-01 :__ Profile URLs only work with numeric account IDs now (e.g. /profile/1040810327); arbitrary usernames, including the recorded claimed username, all return 404, so the site can no longer be queried by username.
+```json
+  "SportsRU": {
+    "errorType": "status_code",
+    "url": "https://www.sports.ru/profile/{}/",
+    "urlMain": "https://www.sports.ru/",
+    "username_claimed": "blue"
+  },
+```
+
+## ColourLovers
+__2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) for every request, so profiles cannot be probed; reported false positives in #3126.
+```json
+  "ColourLovers": {
+    "errorType": "status_code",
+    "url": "https://www.colourlovers.com/lover/{}",
+    "urlMain": "https://www.colourlovers.com/",
+    "username_claimed": "blue"
   },
 ```
