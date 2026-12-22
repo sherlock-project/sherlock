@@ -6,25 +6,6 @@ They are listed here in the hope that things may change in the future
 so they may be re-included.
 
 
-## gpodder.net
-
-As of 2020-05-25, all usernames are reported as available.
-
-The server is returning a HTTP Status 500 (Internal server error)
-for all queries.
-
-```json
-  "gpodder.net": {
-    "errorType": "status_code",
-    "rank": 2013984,
-    "url": "https://gpodder.net/user/{}",
-    "urlMain": "https://gpodder.net/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
-
 ## Investing.com
 
 As of 2020-05-25, all usernames are reported as claimed.
@@ -176,21 +157,6 @@ As of 2019-12-31, all usernames are reported as existing.
   },
 ```
 
-## Codementor
-
-As of 2019-12-31, usernames that exist are not detected.
-
-```json
-  "Codementor": {
-    "errorType": "status_code",
-    "rank": 10252,
-    "url": "https://www.codementor.io/@{}",
-    "urlMain": "https://www.codementor.io/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
 ## KiwiFarms
 
 As of 2019-12-31, the site gives a 403 for all usernames.  You have to
@@ -303,22 +269,6 @@ Usernames that exist are not detected. Forbidden Request 403 Error.
     "url": "https://angel.co/u/{}",
     "urlMain": "https://angel.co/",
     "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
-## PowerShell Gallery
-
-Accidentally merged even though the original pull request showed that all
-user names were available.
-
-```json
-  "PowerShell Gallery": {
-    "errorType": "status_code",
-    "rank": 163562,
-    "url": "https://www.powershellgallery.com/profiles/{}",
-    "urlMain": "https://www.powershellgallery.com",
-    "username_claimed": "powershellteam",
     "username_unclaimed": "noonewouldeverusethis7"
   },
 ```
@@ -973,19 +923,6 @@ As of 2021-01-13, Realmeye returns false positives.
   },
 ```
 
-## Travellerspoint
-As of 2021-01-13, Travellerspoint returns false positives
-```json
-  "Travellerspoint": {
-    "errorMsg": "Wooops. Sorry!",
-    "errorType": "message",
-    "url": "https://www.travellerspoint.com/users/{}",
-    "urlMain": "https://www.travellerspoint.com",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
-
 ## GDProfiles
 
 As of 2021-06-27, GDProfiles takes way too long to respond. Must be an issue on their side.
@@ -1196,20 +1133,6 @@ As of 2022-02-6, Facenama seems to be down their rebuilding their site
   },
 ```
 
-
-## Designspiration
-
-As of 2022-04-17, Designspiration seems to be down or very laggy. Therefore, we're removing the site for now.
-
-```json
-  "Designspiration": {
-    "errorType": "status_code",
-    "url": "https://www.designspiration.net/{}/",
-    "urlMain": "https://www.designspiration.net/",
-    "username_claimed": "blue",
-    "username_unclaimed": "noonewouldeverusethis7"
-  },
-```
 
 ## CapFriendly
 
@@ -1996,7 +1919,180 @@ __2025-07-06 :__ Site appears to have gone offline in March and hasn't come back
   },
 ```
 
+## BabyRu
+__2026-11-29 :__ Profile pages are no longer reachable by username. Every
+`https://www.baby.ru/u/<name>/` path (including the previous claimed username
+and common names) returns HTTP 404 with the site's home-page title, so
+claimed and unclaimed usernames cannot be told apart (#3097).
+```json
+  "BabyRu": {
+    "url": "https://www.baby.ru/u/{}",
+    "urlMain": "https://www.baby.ru/",
+    "errorType": "message",
+    "errorMsg": [
+      "Страница, которую вы искали, не найдена",
+      "Доступ с вашего IP-адреса временно ограничен"
+    ],
+    "username_claimed": "example"
+  }
+```
 
+## Periscope
+__2026-11-29 :__ Periscope was shut down by Twitter in March 2021; every
+profile URL now returns 404, so the entry can only produce false negatives
+(reported in #3028).
+```json
+  "Periscope": {
+    "errorType": "status_code",
+    "url": "https://www.periscope.tv/{}/",
+    "urlMain": "https://www.periscope.tv/",
+    "username_claimed": "blue"
+  }
+```
+## F3.cool
+__2026-09-16 :__ F3 has ceased operations; domain has expired and redirects to a parked GoDaddy page
+```json
+  "F3.cool": {
+    "errorType": "status_code",
+    "url": "https://f3.cool/{}/",
+    "urlMain": "https://f3.cool/",
+    "username_claimed": "blue"
+  },
+```
+
+## Hubski
+__2026-11-28 :__ Site is now invite-only and serves its login form in place of every page, including profiles, to logged-out visitors
+```json
+  "Hubski": {
+    "errorMsg": "No such user",
+    "errorType": "message",
+    "url": "https://hubski.com/user/{}",
+    "urlMain": "https://hubski.com/",
+    "username_claimed": "blue"
+  },
+```
+## CodersRank
+__2025-10-25 :__ Site fails to load all user profiles and only returns negatives
+```json
+  "CodersRank": {
+    "errorMsg": "not a registered member",
+    "errorType": "message",
+    "regexCheck": "^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$",
+    "url": "https://profile.codersrank.io/user/{}/",
+    "urlMain": "https://codersrank.io/",
+    "username_claimed": "rootkit7628"
+  },
+```
+## GaiaOnline
+__2026-11-11 :__ Every profile request returns an AWS WAF challenge (HTTP 202, empty body) regardless of whether the username exists, so the errorMsg never appears and all usernames are reported as claimed
+```json
+  "GaiaOnline": {
+    "errorMsg": "No user ID specified or user does not exist",
+    "errorType": "message",
+    "url": "https://www.gaiaonline.com/profiles/{}",
+    "urlMain": "https://www.gaiaonline.com/",
+    "username_claimed": "adam"
+  },
+```
+
+## PCGamer
+__2026-11-10 :__ Every profile request is redirected to a bot-challenge page (/.stile/challenge, HTTP 200) regardless of whether the username exists, so the errorMsg never appears and all usernames are reported as claimed
+```json
+  "PCGamer": {
+    "errorMsg": "The specified member cannot be found. Please enter a member's entire name.",
+    "errorType": "message",
+    "url": "https://forums.pcgamer.com/members/?username={}",
+    "urlMain": "https://pcgamer.com",
+    "username_claimed": "admin"
+  },
+```
+## Trakt
+__2026-12-17 :__ All usernames are reported as claimed. Profile URLs now redirect
+(`www.trakt.tv` -> `trakt.tv` -> `app.trakt.tv/profile/{}`) to a client-side web app
+that answers HTTP 200 with the same page shell whether or not the user exists.
+Plain GETs to `trakt.tv/users/{}` and `api.trakt.tv/users/{}` return a 403
+for existing and nonexistent users alike, so there is no reliable signal
+without an API key.
+```json
+  "Trakt": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*$",
+    "url": "https://www.trakt.tv/users/{}",
+    "urlMain": "https://www.trakt.tv/",
+    "username_claimed": "blue"
+  },
+```
+
+## opennet
+__2026-10-19 :__ JavaScript client-side cookie challenge prevents static inspection
+```json
+  "opennet": {
+    "errorMsg": "Имя участника не найдено",
+    "errorType": "message",
+    "regexCheck": "^[^-]*$",
+    "url": "https://www.opennet.ru/~{}",
+    "urlMain": "https://www.opennet.ru/",
+    "username_claimed": "anonismus"
+  },
+```
+
+## svidbook
+__2026-10-19 :__ Unfilterable catch-all: redirects non-existent profiles to home page with HTTP 200 OK
+```json
+  "svidbook": {
+    "errorType": "status_code",
+    "url": "https://www.svidbook.ru/user/{}",
+    "urlMain": "https://www.svidbook.ru/",
+    "username_claimed": "green"
+  },
+```
+
+## Velomania
+__2026-10-19 :__ Authentication wall: requires login to view any member profile, preventing unauthenticated enumeration
+```json
+  "Velomania": {
+    "errorMsg": "Пользователь не зарегистрирован и не имеет профиля для просмотра.",
+    "errorType": "message",
+    "url": "https://forum.velomania.ru/member.php?username={}",
+    "urlMain": "https://forum.velomania.ru/",
+    "username_claimed": "red"
+  },
+```
+
+## npm
+__2026-12-19 :__ Cloudflare bot protection returns HTTP 403 for every profile, existing or not
+```json
+  "npm": {
+    "errorType": "status_code",
+    "url": "https://www.npmjs.com/~{}",
+    "urlMain": "https://www.npmjs.com/",
+    "username_claimed": "kennethsweezy"
+  },
+```
+
+## ArtStation
+__2026-12-19 :__ Bot protection returns HTTP 403 for every profile, existing or not
+```json
+  "ArtStation": {
+    "errorType": "status_code",
+    "url": "https://www.artstation.com/{}",
+    "urlMain": "https://www.artstation.com/",
+    "urlProbe": "https://www.artstation.com/users/{}.json",
+    "username_claimed": "Blue"
+  },
+```
+
+## Patched
+__2026-12-21 :__ patched.sh no longer responds. The site is now at patched.to, which returns HTTP 403 (login required) for existing profiles over HTTP/1.1, the only version Sherlock supports. Over HTTP/2 the entry below works.
+```json
+  "Patched": {
+    "errorType": "status_code",
+    "regexCheck": "^(?!.*\\.).*$",
+    "url": "https://patched.to/User/{}",
+    "urlMain": "https://patched.to/",
+    "username_claimed": "blue"
+  },
+```
 ## toster
 __2026-12-01 :__ toster.ru now redirects to qna.habr.com; the target is repointed there as "Habr Q&A" (user "adam" verified claimed, random usernames 404).
 ```json
