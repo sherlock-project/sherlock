@@ -1329,7 +1329,7 @@
     "regexCheck": "^((?!\\.).)*$",
     "url": "https://en.gravatar.com/{}",
     "urlMain": "https://en.gravatar.com/",
-    "username_claimed": "blue"
+    "username_claimed": "matt"
   },
   "Gumroad": {
     "errorMsg": "Page not found (404) - Gumroad",
