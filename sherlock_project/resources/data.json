@@ -27,6 +27,12 @@
     "urlMain": "https://www.23hq.com/",
     "username_claimed": "blue"
   },
+  "Baekjoon": {
+    "errorType": "status_code",
+    "url": "https://www.acmicpc.net/user/{}",
+    "urlMain": "https://www.acmicpc.net/",
+    "username_claimed": "blue"
+  },
   "BitChute": {
     "url": "https://www.bitchute.com/channel/{}/",
     "urlProbe": "https://api.bitchute.com/api/beta/channel",
@@ -38,6 +44,13 @@
       "channel_id": "{}"
     },
     "username_claimed": "nextnewsnetwork"
+  },
+  "OP.GG": {
+    "errorType": "status_code",
+    "regexCheck": "^.+-[A-Za-z0-9]+$",
+    "url": "https://www.op.gg/summoners/kr/{}",
+    "urlMain": "https://www.op.gg/",
+    "username_claimed": "Faker-KR1"
   },
   "Crackmes.one": {
     "errorType": "status_code",
@@ -67,6 +80,12 @@
     "url": "https://poshmark.com/closet/{}",
     "urlMain": "https://poshmark.com/",
     "username_claimed": "poshmark"
+  },
+  "Inflearn": {
+    "errorType": "status_code",
+    "url": "https://www.inflearn.com/users/@{}",
+    "urlMain": "https://www.inflearn.com/",
+    "username_claimed": "inflearn"
   },
   "Rive": {
   "errorType": "status_code",
