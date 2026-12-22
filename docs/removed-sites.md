@@ -2034,6 +2034,17 @@ __2026-10-19 :__ Unfilterable catch-all: redirects non-existent profiles to home
   },
 ```
 
+## moikrug
+__2026-12-01 :__ moikrug.ru is dead; every profile URL 301-redirects to career.habr.com (its successor), which Sherlock already covers as the "Career.habr" target.
+```json
+  "moikrug": {
+    "errorType": "status_code",
+    "url": "https://moikrug.ru/{}",
+    "urlMain": "https://moikrug.ru/",
+    "username_claimed": "blue"
+  },
+```
+
 ## Velomania
 __2026-10-19 :__ Authentication wall: requires login to view any member profile, preventing unauthenticated enumeration
 ```json
