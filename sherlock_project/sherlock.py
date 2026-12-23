@@ -1048,21 +1048,6 @@ def main():
     # If the user presses CTRL-C, exit gracefully without throwing errors
     signal.signal(signal.SIGINT, handler)
 
-    # Check for newer version of Sherlock. If it exists, let the user know about it
-    try:
-        latest_release_raw = requests.get(forge_api_latest_release, timeout=10).text
-        latest_release_json = json_loads(latest_release_raw)
-        latest_remote_tag = latest_release_json["tag_name"]
-
-        if latest_remote_tag[1:] != __version__:
-            print(
-                f"Update available! {__version__} --> {latest_remote_tag[1:]}"
-                f"\n{latest_release_json['html_url']}"
-            )
-
-    except Exception as error:
-        print(f"A problem occurred while checking for an update: {error}")
-
     # Make prompts
     if args.proxy is not None:
         print("Using the proxy: " + redact_proxy_credentials(args.proxy))
@@ -1125,6 +1110,21 @@ def main():
                     f"saved as '{filename}'. Search for them separately."
                 )
                 sys.exit(1)
+
+    # Check for newer version of Sherlock. If it exists, let the user know about it
+    try:
+        latest_release_raw = requests.get(forge_api_latest_release, timeout=10).text
+        latest_release_json = json_loads(latest_release_raw)
+        latest_remote_tag = latest_release_json["tag_name"]
+
+        if latest_remote_tag[1:] != __version__:
+            print(
+                f"Update available! {__version__} --> {latest_remote_tag[1:]}"
+                f"\n{latest_release_json['html_url']}"
+            )
+
+    except Exception as error:
+        print(f"A problem occurred while checking for an update: {error}")
 
     # Create object with all information about sites we are aware of.
     try:
