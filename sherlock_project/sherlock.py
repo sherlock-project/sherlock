@@ -1079,6 +1079,21 @@ def main():
         print("You can only use one of the output methods.")
         sys.exit(1)
 
+    # The prefix only names result files, so on its own it changes nothing:
+    # the run used to accept it and write no report at all.
+    if args.filename_prefix and not (
+        args.output_txt
+        or args.csv
+        or args.xlsx
+        or args.output is not None
+        or args.folderoutput is not None
+    ):
+        print(
+            "Error: --filename-prefix needs an output option "
+            "(--csv, --xlsx, --txt, --output or --folderoutput)."
+        )
+        sys.exit(1)
+
     # Expand any {?} wildcards up front, so that every username-based check
     # below (and the --output guard in particular) sees the real list of
     # usernames before any network request is made.
