@@ -30,7 +30,7 @@ from urllib.parse import quote, urlparse
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from difflib import get_close_matches
 from json import loads as json_loads
-from typing import Optional
+from typing import Optional, Sequence, Union
 
 import requests
 import urllib3
@@ -48,6 +48,16 @@ from sherlock_project.result import QueryResult
 from sherlock_project.notify import QueryNotify
 from sherlock_project.notify import QueryNotifyPrint
 from sherlock_project.sites import SitesInformation
+from sherlock_project.proxies import (  # noqa: F401  (redaction is imported for callers of this module)
+    ProxyPool,
+    ProxySpec,
+    ProxySpecError,
+    load_proxy_pool,
+    load_proxy_specs,
+    parse_proxy,
+    redact_proxy_credentials,
+    unique_specs,
+)
 from colorama import init, Fore, Style
 from argparse import ArgumentTypeError
 
@@ -274,13 +284,50 @@ def server_did_not_answer(status_code, error_codes=None) -> bool:
     return status_code == 429 or 500 <= status_code < 600
 
 
+def proxy_check(value):
+    """Validate a --proxy argument at parse time."""
+    try:
+        return parse_proxy(value)
+    except ProxySpecError as error:
+        # ArgumentTypeError keeps the message, which a bare ValueError loses
+        # inside argparse.
+        raise ArgumentTypeError(str(error)) from error
+
+
+def proxy_file_check(value):
+    """Read and validate a --proxy-file argument at parse time."""
+    try:
+        return load_proxy_specs(file_path=value)
+    except ProxySpecError as error:
+        raise ArgumentTypeError(str(error)) from error
+
+
+def _as_proxy_pool(proxy, proxies) -> Optional[ProxyPool]:
+    """Return the proxies of a run as one pool, or None when none were given.
+
+    Raises ProxySpecError if any definition is unusable, so a typo is reported
+    once before the run instead of failing every site with a proxy error.
+    """
+    if isinstance(proxy, ProxyPool):
+        return proxy
+    values = []
+    if proxy is not None:
+        values.extend([proxy] if isinstance(proxy, str) else list(proxy))
+    if proxies:
+        values.extend(proxies)
+    if not values:
+        return None
+    return load_proxy_pool(values)
+
+
 def sherlock(
     username: str,
     site_data: dict[str, dict[str, str]],
     query_notify: QueryNotify,
     dump_response: bool = False,
-    proxy: Optional[str] = None,
+    proxy: Optional[Union[str, Sequence[str], ProxyPool]] = None,
     timeout: int = 60,
+    proxies: Optional[Sequence[str]] = None,
 ) -> dict[str, dict[str, str | QueryResult]]:
     """Run Sherlock Analysis.
 
@@ -293,9 +340,13 @@ def sherlock(
     query_notify           -- Object with base type of QueryNotify().
                               This will be used to notify the caller about
                               query results.
-    proxy                  -- String indicating the proxy URL
+    proxy                  -- A proxy URL, a sequence of proxy URLs, or a
+                              ProxyPool.  With more than one proxy the
+                              requests of the run are rotated over them.
     timeout                -- Time in seconds to wait before timing out request.
                               Default is 60 seconds.
+    proxies                -- Further proxy URLs to rotate over, in addition
+                              to proxy.
 
     Return Value:
     Dictionary containing results from report. Key of dictionary is the name
@@ -311,6 +362,10 @@ def sherlock(
                        there was an HTTP error when checking for existence.
     """
 
+    # Build the pool before any request is made: a bad proxy definition is
+    # then one clear error instead of a Proxy Error on every site.
+    proxy_pool = _as_proxy_pool(proxy, proxies)
+
     # Notify caller that we are starting the query.
     query_notify.start(username)
 
@@ -322,7 +377,7 @@ def sherlock(
         max_workers=max_workers, session=underlying_session
     ) as session:
         return _sherlock_queries(
-            username, site_data, query_notify, dump_response, proxy, timeout, session
+            username, site_data, query_notify, dump_response, proxy_pool, timeout, session
         )
 
 
@@ -331,13 +386,17 @@ def _sherlock_queries(
     site_data: dict[str, dict[str, str]],
     query_notify: QueryNotify,
     dump_response: bool,
-    proxy: Optional[str],
+    proxy_pool: Optional[ProxyPool],
     timeout: int,
     session: SherlockFuturesSession,
 ) -> dict[str, dict[str, str | QueryResult]]:
     # Results from analysis of all sites
     results_total = {}
     request_futures = {}
+
+    # Which proxy each site's request went through, so a failure can be
+    # attributed to the proxy that caused it.
+    proxy_used: dict[str, ProxySpec] = {}
 
     head_fallbacks = {}
 
@@ -454,8 +513,11 @@ def _sherlock_queries(
                 "timeout": timeout,
                 "json": request_payload,
             }
-            if proxy is not None:
-                request_kwargs["proxies"] = {"http": proxy, "https": proxy}
+            if proxy_pool is not None:
+                # One proxy per request.  The pool rotates, so a run over a
+                # long site list is spread over every proxy it was given.
+                proxy_used[social_network] = proxy_pool.next()
+                request_kwargs["proxies"] = proxy_used[social_network].proxies
             future = request(url=url_probe, **request_kwargs)
 
             if request == session.head and request_method is None:
@@ -500,6 +562,17 @@ def _sherlock_queries(
                 request_future=session.get(url=url_probe, **request_kwargs),
                 error_type=error_type,
                 social_network=social_network,
+            )
+
+        # Tell the pool how the proxy it handed out did.  A proxy that keeps
+        # failing to connect is taken out of rotation, so one dead entry does
+        # not fail the remaining sites.  A site that merely times out is not
+        # counted against the proxy.
+        proxy_spec = proxy_used.get(social_network)
+        if proxy_spec is not None:
+            proxy_pool.report(
+                proxy_spec,
+                ok=error_text not in ("Proxy Error", "Error Connecting"),
             )
 
         # Get response time for response of our request.
@@ -548,6 +621,11 @@ def _sherlock_queries(
 
         if error_text is not None:
             error_context = error_text
+            # With several proxies in play, "Proxy Error" alone does not say
+            # which one is at fault.  The redacted form keeps the credentials
+            # out of the result file.
+            if proxy_spec is not None and error_text in ("Proxy Error", "Error Connecting"):
+                error_context = f"{error_text} via {proxy_spec.redacted}"
 
         elif any(hitMsg in r.text for hitMsg in WAFHitMsgs):
             query_status = QueryStatus.WAF
@@ -650,12 +728,6 @@ def _sherlock_queries(
         # Add this site's results into final dictionary with all of the other results.
         results_total[social_network] = results_site
     return results_total
-
-
-def redact_proxy_credentials(proxy: str) -> str:
-    # Greedy match: everything up to the last "@" is credentials, so a
-    # password that itself contains "@" is not partly printed.
-    return re.sub(r"^((?:[A-Za-z][A-Za-z0-9+.-]*://)?).*@", r"\1***@", proxy)
 
 
 def timeout_check(value):
@@ -919,10 +991,26 @@ def main():
         "--proxy",
         "-p",
         metavar="PROXY_URL",
-        action="store",
+        action="append",
         dest="proxy",
-        default=None,
-        help="Make requests over a proxy. e.g. socks5://127.0.0.1:1080",
+        type=proxy_check,
+        default=[],
+        help=(
+            "Make requests over a proxy. e.g. socks5://127.0.0.1:1080. "
+            "Repeat the option to rotate the requests over several proxies."
+        ),
+    )
+    parser.add_argument(
+        "--proxy-file",
+        metavar="PROXY_FILE",
+        action="append",
+        dest="proxy_file",
+        type=proxy_file_check,
+        default=[],
+        help=(
+            "Read proxies from a file, one per line, and rotate over them. "
+            "Blank lines and lines starting with # are ignored."
+        ),
     )
     parser.add_argument(
         "--dump-response",
@@ -1064,8 +1152,18 @@ def main():
         print(f"A problem occurred while checking for an update: {error}")
 
     # Make prompts
-    if args.proxy is not None:
-        print("Using the proxy: " + redact_proxy_credentials(args.proxy))
+    proxy_specs = unique_specs(
+        list(args.proxy) + [spec for group in args.proxy_file for spec in group]
+    )
+    proxy_pool = ProxyPool(proxy_specs) if proxy_specs else None
+    if proxy_pool is not None:
+        if len(proxy_pool) == 1:
+            print("Using the proxy: " + str(proxy_pool.specs[0]))
+        else:
+            print("Using proxies:")
+            for spec in proxy_pool:
+                print("  " + spec.redacted)
+            print(f"({proxy_pool.summary()})")
 
     if args.no_color:
         # Disable color output.
@@ -1219,7 +1317,7 @@ def main():
             site_data,
             query_notify,
             dump_response=args.dump_response,
-            proxy=args.proxy,
+            proxy=proxy_pool,
             timeout=args.timeout,
         )
 

@@ -57,11 +57,20 @@ To search for more than one user:
 sherlock user1 user2 user3
 ```
 
+To spread the requests over several proxies, repeat `--proxy` or list them in a file:
+
+```console
+$ sherlock user123 --proxy socks5://127.0.0.1:1080 --proxy http://proxy.example:8080
+$ sherlock user123 --proxy-file proxies.txt
+```
+
+Proxies are rotated one per request, a proxy that keeps failing to connect is taken out of rotation, and the run never falls back to a direct connection.
+
 Accounts found will be stored in an individual text file with the corresponding username (e.g ```user123.txt```).
 
 ```console
 $ sherlock --help
-usage: sherlock [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT] [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--dump-response]
+usage: sherlock [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT] [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--proxy-file PROXY_FILE] [--dump-response]
                 [--json JSON_FILE] [--timeout TIMEOUT] [--print-all] [--print-found] [--no-color] [--browse] [--local] [--nsfw] [--txt] [--ignore-exclusions]
                 [--input-file FILE]
                 [USERNAMES ...]
@@ -84,7 +93,9 @@ options:
   --xlsx                Create the standard file for the modern Microsoft Excel spreadsheet (xlsx).
   --site SITE_NAME      Limit analysis to just the listed sites. Add multiple options to specify more than one site.
   --proxy PROXY_URL, -p PROXY_URL
-                        Make requests over a proxy. e.g. socks5://127.0.0.1:1080
+                        Make requests over a proxy. e.g. socks5://127.0.0.1:1080. Repeat the option to rotate the requests over several proxies.
+  --proxy-file PROXY_FILE
+                        Read proxies from a file, one per line, and rotate over them. Blank lines and lines starting with # are ignored.
   --dump-response       Dump the HTTP response to stdout for targeted debugging.
   --json JSON_FILE, -j JSON_FILE
                         Load data from a JSON file or an online, valid, JSON file. Upstream PR numbers also accepted.
