@@ -1737,6 +1737,13 @@
     "urlProbe": "https://ws2.kik.com/user/{}",
     "username_claimed": "blue"
   },
+  "Kompasiana": {
+    "errorType": "status_code",
+    "request_method": "GET",
+    "url": "https://www.kompasiana.com/{}",
+    "urlMain": "https://www.kompasiana.com/",
+    "username_claimed": "kompasiananews"
+  },
   "Kongregate": {
     "errorMsg": "User not found",
     "errorType": "message",
