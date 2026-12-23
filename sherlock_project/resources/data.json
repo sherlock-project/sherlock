@@ -300,6 +300,12 @@
     "urlProbe": "https://graphql.anilist.co/",
     "username_claimed": "AniList"
   },
+  "Justpaste": {
+    "errorType": "status_code",
+    "url": "https://justpaste.it/u/{}",
+    "urlMain": "https://justpaste.it",
+    "username_claimed": "test"
+  },
   "Apple Developer": {
     "errorType": "status_code",
     "request_method": "GET",
