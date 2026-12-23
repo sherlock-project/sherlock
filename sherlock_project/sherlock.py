@@ -1040,6 +1040,10 @@ def main():
     else:
         args.username = merge_usernames(args.username)
 
+    # A blank argument ("" or "   ") is not a username: it used to run a full
+    # scan that no site can answer, then finish with "0 results".
+    if any(not name.strip() for name in args.username):
+        parser.error("usernames must not be empty")
     if not args.username:
         parser.error("the following arguments are required: USERNAMES")
     if unknown_args:
