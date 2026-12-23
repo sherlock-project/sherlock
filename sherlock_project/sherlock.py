@@ -1126,6 +1126,12 @@ def main():
                 )
                 sys.exit(1)
 
+    # --local and --json both choose the site list; --local used to win
+    # silently, so a mistyped or unwanted --json manifest was never read.
+    if args.local and args.json_file:
+        print("You can only use one of --local and --json.")
+        sys.exit(1)
+
     # Create object with all information about sites we are aware of.
     try:
         if args.local:
