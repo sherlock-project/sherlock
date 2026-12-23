@@ -118,6 +118,22 @@ def _entry_problem(entry) -> Optional[str]:
     if not isinstance(entry.get("headers", {}), dict):
         return "invalid headers"
 
+    overrides = entry.get("wafFingerprints")
+    if overrides is not None:
+        if not isinstance(overrides, dict):
+            return "invalid wafFingerprints"
+        unknown_keys = set(overrides) - {"disable", "enable"}
+        if unknown_keys:
+            return f"unknown wafFingerprints key(s) {', '.join(sorted(map(str, unknown_keys)))}"
+        for key in ("disable", "enable"):
+            value = overrides.get(key)
+            if value is None:
+                continue
+            if not isinstance(value, list) or not all(
+                isinstance(rule_id, str) and rule_id != "" for rule_id in value
+            ):
+                return f"invalid wafFingerprints.{key}"
+
     try:
         re.compile(entry.get("regexCheck", ""))
     except (re.error, TypeError):
