@@ -25,7 +25,7 @@ import signal
 import pandas as pd
 import os
 import re
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from difflib import get_close_matches
 from json import loads as json_loads
@@ -198,7 +198,8 @@ def url_host_is_valid(url: str) -> bool:
     except ValueError:
         # For example "[" or "]" in a username that is part of the host name.
         return False
-    if not host:
+    # "%" means the username put an encoded character in the host name.
+    if not host or "%" in host:
         return False
     if len(host) > 253:
         return False
@@ -314,10 +315,7 @@ def sherlock(
 
     # Limit number of workers to 20.
     # This is probably vastly overkill.
-    if len(site_data) >= 20:
-        max_workers = 20
-    else:
-        max_workers = len(site_data)
+    max_workers = min(20, max(1, len(site_data)))
 
     with requests.session() as underlying_session, SherlockFuturesSession(
         max_workers=max_workers, session=underlying_session
@@ -358,7 +356,10 @@ def _sherlock_queries(
             headers.update(net_info["headers"])
 
         # URL of user on site (if it exists)
-        url = interpolate_string(net_info["url"], username.replace(' ', '%20'))
+        # Encode it, so that "?", "#" or "/" in a username cannot turn the URL
+        # into that of another user and give a false positive.
+        encoded_username = quote(username, safe="")
+        url = interpolate_string(net_info["url"], encoded_username)
 
         # Don't make request if username is invalid for the site
         # An empty username is invalid for every site, even if the site's
@@ -372,7 +373,7 @@ def _sherlock_queries(
             regex_check and re.search(regex_check, username) is None
         ) or not url_host_is_valid(url) or (
             net_info.get("urlProbe") is not None
-            and not url_host_is_valid(interpolate_string(net_info["urlProbe"], username))
+            and not url_host_is_valid(interpolate_string(net_info["urlProbe"], encoded_username))
         ):
             # No need to do the check at the site: this username is not allowed.
             results_site["status"] = QueryResult(
@@ -419,7 +420,7 @@ def _sherlock_queries(
             else:
                 # There is a special URL for probing existence separate
                 # from where the user profile normally can be found.
-                url_probe = interpolate_string(url_probe, username)
+                url_probe = interpolate_string(url_probe, encoded_username)
 
             if request is None:
                 if error_types == ["status_code"]:
