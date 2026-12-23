@@ -5,6 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+import requests
 
 from sherlock_project.notify import QueryNotify
 from sherlock_project.result import QueryStatus
@@ -274,6 +275,41 @@ class TestFailures:
         result = check(fake_site, errorType="telepathy")
         assert result["status"].status is QueryStatus.UNKNOWN
         assert "telepathy" in result["status"].context
+
+
+class TestConnectTimeout:
+    @pytest.fixture()
+    def sent_timeouts(self, monkeypatch):
+        """Record the timeout of every request instead of sending it."""
+        timeouts = []
+
+        def send(self, request, **kwargs):
+            timeouts.append(kwargs["timeout"])
+            raise requests.exceptions.ConnectTimeout()
+
+        monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+        monkeypatch.setattr("sherlock_project.sherlock.getproxies", dict)
+        return timeouts
+
+    @pytest.mark.parametrize("timeout, expected", [(60, (10, 60)), (5, (5, 5)), (None, None)])
+    def test_connecting_gets_at_most_ten_seconds(self, fake_site, sent_timeouts, timeout, expected):
+        result = check(fake_site, timeout=timeout)
+        assert sent_timeouts == [expected]
+        assert result["status"].context == "Timeout Error"
+
+    def test_proxy_keeps_the_full_timeout(self, fake_site, sent_timeouts):
+        check(fake_site, timeout=60, proxy="socks5://127.0.0.1:9050")
+        assert sent_timeouts == [60]
+
+    def test_proxy_from_the_environment_keeps_the_full_timeout(self, fake_site, sent_timeouts, monkeypatch):
+        monkeypatch.setattr("sherlock_project.sherlock.getproxies", lambda: {"https": "http://127.0.0.1:8118"})
+        check(fake_site, timeout=60)
+        assert sent_timeouts == [60]
+
+    def test_slow_answer_is_still_awaited(self, fake_site, monkeypatch):
+        monkeypatch.setattr("sherlock_project.sherlock.CONNECT_TIMEOUT", 0.5)
+        fake_site.route("/alice", 200, delay=1.5)
+        assert status_of(fake_site) is QueryStatus.CLAIMED
 
 
 class TestResultFields:

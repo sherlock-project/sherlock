@@ -26,6 +26,7 @@ import pandas as pd
 import os
 import re
 from urllib.parse import quote, urlparse
+from urllib.request import getproxies
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from difflib import get_close_matches
 from json import loads as json_loads
@@ -273,6 +274,23 @@ def server_did_not_answer(status_code, error_codes=None) -> bool:
     return status_code == 429 or 500 <= status_code < 600
 
 
+# Seconds to wait for each IP address of a site to accept the connection.
+CONNECT_TIMEOUT = 10
+
+
+def request_timeout(timeout, proxy=None):
+    """Return the timeout to pass to requests for one site.
+
+    requests applies a plain number to every connection attempt, so a site that
+    accepts no connections would hold up the whole run for that long, once per
+    IP address. Wait less for the connection than for the response.
+    A proxy (e.g. Tor) can need longer to reach a site, so then nothing changes.
+    """
+    if timeout is None or proxy is not None or getproxies():
+        return timeout
+    return min(timeout, CONNECT_TIMEOUT), timeout
+
+
 def sherlock(
     username: str,
     site_data: dict[str, dict[str, str]],
@@ -294,7 +312,9 @@ def sherlock(
                               query results.
     proxy                  -- String indicating the proxy URL
     timeout                -- Time in seconds to wait before timing out request.
-                              Default is 60 seconds.
+                              Default is 60 seconds. Without a proxy, at most
+                              CONNECT_TIMEOUT of it is spent on connecting to
+                              each IP address of a site.
 
     Return Value:
     Dictionary containing results from report. Key of dictionary is the name
@@ -334,6 +354,8 @@ def _sherlock_queries(
     timeout: int,
     session: SherlockFuturesSession,
 ) -> dict[str, dict[str, str | QueryResult]]:
+    timeout = request_timeout(timeout, proxy)
+
     # Results from analysis of all sites
     results_total = {}
     request_futures = {}
