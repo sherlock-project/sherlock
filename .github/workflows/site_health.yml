@@ -1,0 +1,122 @@
+name: Site Health Check
+
+on:
+  schedule:
+    - cron: '23 14 * * *' # Runs at 14:23 UTC every day, away from the exclusions updater
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print what would be done
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Contacts the sites, so it gets no write access
+    if: github.repository == 'sherlock-project/sherlock'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install Sherlock
+        run: pip install . rstr
+      - name: Check every site
+        run: python devel/site_health.py check --results results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-health-results
+          path: results.json
+          retention-days: 14
+
+  report:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    defaults:
+      run:
+        shell: bash # Unlike the default, this also fails when a piped command fails
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+      STATE_BRANCH: site-health-state
+      MOVES_BRANCH: site-health-quarantine
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v5
+        with:
+          name: site-health-results
+          path: ${{ runner.temp }}
+      - name: Load the results of earlier days
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git worktree add --detach "$RUNNER_TEMP/state"
+          cd "$RUNNER_TEMP/state"
+          # Only a branch that does not exist may start empty. Any other error must stop the run.
+          existing=$(git ls-remote --heads origin "$STATE_BRANCH")
+          if [ -n "$existing" ]; then
+            git fetch --depth 1 origin "$STATE_BRANCH"
+            git checkout -B "$STATE_BRANCH" FETCH_HEAD
+          else
+            git checkout --orphan "$STATE_BRANCH"
+            git rm -rfq .
+          fi
+      - name: Update issues
+        run: |
+          if [ -z "$DRY_RUN" ]; then
+            gh label create 'health check' --force --color FBCA04 --description 'Opened by the daily site health check'
+          fi
+          python devel/site_health.py report $DRY_RUN \
+            --results "$RUNNER_TEMP/results.json" \
+            --state "$RUNNER_TEMP/state/state.json" \
+            --pr-body "$RUNNER_TEMP/moves.md" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the results for tomorrow
+        # Also after a failure, so that issues already opened are remembered
+        if: ${{ !cancelled() && env.DRY_RUN == '' }}
+        run: |
+          cd "$RUNNER_TEMP/state"
+          [ -f state.json ] || exit 0
+          git add state.json
+          git diff --cached --quiet || git commit -qm 'Update site health state'
+          git push origin "HEAD:refs/heads/$STATE_BRANCH"
+      - name: Propose quarantine moves
+        if: env.DRY_RUN == ''
+        run: |
+          number=$(gh pr list --head "$MOVES_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ ! -f "$RUNNER_TEMP/moves.md" ]; then
+            [ -z "$number" ] || gh pr close "$number" --delete-branch --comment 'No moves are needed any more.'
+            exit 0
+          fi
+          git switch -C "$MOVES_BRANCH"
+          git add sherlock_project/resources/data.json devel/quarantine.json
+          git commit -qm 'Update quarantined sites'
+          git push --force origin "$MOVES_BRANCH"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/moves.md"
+          else
+            gh pr create --head "$MOVES_BRANCH" --base "${{ github.event.repository.default_branch }}" \
+              --title 'Update quarantined sites' --body-file "$RUNNER_TEMP/moves.md"
+          fi
