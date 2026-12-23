@@ -781,7 +781,7 @@
   "Chatujme.cz": {
     "errorMsg": "Tento profil bu\u010f u\u017e neexistuje",
     "errorType": "message",
-    "regexCheck": "^[a-zA-Z][a-zA-Z1-9_-]*$",
+    "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
     "url": "https://profil.chatujme.cz/{}",
     "urlMain": "https://chatujme.cz/",
     "username_claimed": "david"
@@ -2760,7 +2760,7 @@
   },
   "SmugMug": {
     "errorType": "status_code",
-    "regexCheck": "^[a-zA-Z]{1,35}$",
+    "regexCheck": "^[a-zA-Z0-9]{1,35}$",
     "url": "https://{}.smugmug.com",
     "urlMain": "https://smugmug.com",
     "username_claimed": "winchester"

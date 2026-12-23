@@ -105,3 +105,8 @@ def test_claimed_usernames_match_regex_check(sites_info):
         if "regexCheck" in site and re.search(site["regexCheck"], site["username_claimed"]) is None
     ]
     assert mismatched == []
+
+
+@pytest.mark.parametrize("site, username", [("Chatujme.cz", "john10"), ("SmugMug", "photo1")])
+def test_regex_check_allows_digits(sites_info, site, username):
+    assert re.search(sites_info[site]["regexCheck"], username)
