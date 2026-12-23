@@ -52,11 +52,11 @@ jobs:
     strategy:
       # We want to know what specific versions it fails on
       fail-fast: false
-      # Every supported Python version runs on Linux. Windows and macOS run one
+      # Python versions still maintained upstream run on Linux. Windows and macOS run one
       # version each, to catch problems specific to the operating system.
       matrix:
         os: [ubuntu-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.12', '3.13', '3.14']
         include:
           - os: windows-latest
             python-version: '3.13'
