@@ -1053,10 +1053,15 @@ def main():
         latest_release_raw = requests.get(forge_api_latest_release, timeout=10).text
         latest_release_json = json_loads(latest_release_raw)
         latest_remote_tag = latest_release_json["tag_name"]
+        # Releases are tagged "v0.16.2", but the prefix is not part of the
+        # version: slicing it off unconditionally turned a tag of "0.16.3"
+        # into ".16.3", and a tag equal to the installed version into an
+        # update notice.
+        latest_remote_version = str(latest_remote_tag).removeprefix("v")
 
-        if latest_remote_tag[1:] != __version__:
+        if latest_remote_version != __version__:
             print(
-                f"Update available! {__version__} --> {latest_remote_tag[1:]}"
+                f"Update available! {__version__} --> {latest_remote_version}"
                 f"\n{latest_release_json['html_url']}"
             )
 
