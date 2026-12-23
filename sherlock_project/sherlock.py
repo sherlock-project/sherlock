@@ -253,7 +253,15 @@ def check_message_query_status(response_text, errors, status_code) -> QueryStatu
     """
     if isinstance(errors, str):
         errors = [errors]
-    if any(error in response_text for error in errors):
+    # An empty marker is a substring of every page, so it would report every
+    # username as not found. An entry with no usable marker cannot decide the
+    # question either.
+    markers = [
+        error for error in (errors or []) if isinstance(error, str) and error.strip()
+    ]
+    if not markers:
+        return QueryStatus.UNKNOWN
+    if any(marker in response_text for marker in markers):
         return QueryStatus.AVAILABLE
     # 429 Too Many Requests: the body is a rate-limit notice, not the
     # profile page, so a missing "not found" marker proves nothing.
