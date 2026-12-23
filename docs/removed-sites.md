@@ -1964,6 +1964,18 @@ without an API key.
   },
 ```
 
+## Polymart
+__2026-12-22 :__ polymart.org redirects every profile to voxel.shop, which is behind Cloudflare, so existing users are reported as not found.
+```json
+  "Polymart": {
+    "errorType": "response_url",
+    "errorUrl": "https://polymart.org/user/-1",
+    "url": "https://polymart.org/user/{}",
+    "urlMain": "https://polymart.org/",
+    "username_claimed": "craciu25yt"
+  }
+```
+
 ## opennet
 __2026-10-19 :__ JavaScript client-side cookie challenge prevents static inspection
 ```json

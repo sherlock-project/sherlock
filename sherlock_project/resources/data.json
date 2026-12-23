@@ -2445,13 +2445,6 @@
     "urlMain": "https://www.polygon.com/",
     "username_claimed": "swiftstickler"
   },
-  "Polymart": {
-    "errorType": "response_url",
-    "errorUrl": "https://polymart.org/user/-1",
-    "url": "https://polymart.org/user/{}",
-    "urlMain": "https://polymart.org/",
-    "username_claimed": "craciu25yt"
-  },
   "Pornhub": {
     "errorType": "status_code",
     "isNSFW": true,
