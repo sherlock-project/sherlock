@@ -87,3 +87,51 @@ def test_every_bundled_entry_is_usable():
     manifest.pop("$schema")
     problems = {name: sites._entry_problem(entry) for name, entry in manifest.items()}
     assert {name: problem for name, problem in problems.items() if problem} == {}
+
+
+def test_manifest_download_uses_the_given_timeout(monkeypatch):
+    seen = []
+
+    def fake_get(url=None, timeout=None, **kwargs):
+        seen.append(timeout)
+        response = Mock(status_code=200, text="")
+        response.json.return_value = {"Good": GOOD}
+        return response
+
+    monkeypatch.setattr("sherlock_project.sites.requests.get", fake_get)
+
+    SitesInformation("https://example.com/sites.json", honor_exclusions=False, timeout=7)
+
+    assert seen == [7]
+
+
+def test_exclusions_download_uses_the_given_timeout(monkeypatch):
+    seen = []
+
+    def fake_get(url=None, timeout=None, **kwargs):
+        seen.append((url, timeout))
+        response = Mock(status_code=200, text="")
+        response.json.return_value = {"Good": GOOD}
+        return response
+
+    monkeypatch.setattr("sherlock_project.sites.requests.get", fake_get)
+
+    SitesInformation("https://example.com/sites.json", honor_exclusions=True, timeout=7)
+
+    assert [timeout for _, timeout in seen] == [7, 7]
+
+
+def test_download_timeouts_keep_their_defaults(monkeypatch):
+    seen = []
+
+    def fake_get(url=None, timeout=None, **kwargs):
+        seen.append(timeout)
+        response = Mock(status_code=200, text="")
+        response.json.return_value = {"Good": GOOD}
+        return response
+
+    monkeypatch.setattr("sherlock_project.sites.requests.get", fake_get)
+
+    SitesInformation("https://example.com/sites.json", honor_exclusions=True)
+
+    assert seen == [30, 10]
