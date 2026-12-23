@@ -113,16 +113,6 @@
     "urlMain": "https://www.acast.com/",
     "username_claimed": "john"
   },
-  "HackThisSite": {
-    "errorMsg": "Error!",
-    "errorType": [
-      "message",
-      "status_code"
-    ],
-    "url": "https://hackthissite.org/user/view/{}",
-    "urlMain": "https://hackthissite.org/",
-    "username_claimed": "ace"
-  },
   "AdmireMe.Vip": {
     "errorMsg": "Page Not Found",
     "errorType": "message",
@@ -307,6 +297,7 @@
   },
   "Neocities": {
     "errorType": "status_code",
+    "regexCheck": "^[a-zA-Z0-9]+(-+[a-zA-Z0-9]+)*$",
     "url": "https://neocities.org/site/{}",
     "urlMain": "https://neocities.org/",
     "username_claimed": "neocities"
@@ -317,12 +308,6 @@
     "urlMain": "https://www.nuget.org/",
     "username_claimed": "nuget",
     "request_method": "GET"
-  },
-  "Tilde.club": {
-    "errorType": "status_code",
-    "url": "https://tilde.club/~{}",
-    "urlMain": "https://tilde.club/",
-    "username_claimed": "ape"
   },
   "PowerShell Gallery": {
     "errorType": "status_code",
@@ -1350,6 +1335,16 @@
     "url": "https://forum.hackthebox.com/u/{}",
     "urlMain": "https://forum.hackthebox.com/",
     "username_claimed": "angar"
+  },
+  "HackThisSite": {
+    "errorMsg": "Error!",
+    "errorType": [
+      "message",
+      "status_code"
+    ],
+    "url": "https://hackthissite.org/user/view/{}",
+    "urlMain": "https://hackthissite.org/",
+    "username_claimed": "ace"
   },
   "Hackaday": {
     "errorType": "status_code",
@@ -2795,6 +2790,13 @@
       "Govt. of India decided to block 59 apps"
     ],
     "username_claimed": "charlidamelio"
+  },
+  "Tilde.club": {
+    "errorType": "status_code",
+    "regexCheck": "^[a-zA-Z0-9_]+$",
+    "url": "https://tilde.club/~{}",
+    "urlMain": "https://tilde.club/",
+    "username_claimed": "ape"
   },
   "Tiendanube": {
     "url": "https://{}.mitiendanube.com/",
