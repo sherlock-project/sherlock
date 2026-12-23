@@ -78,6 +78,13 @@
     "errorMsg": "E_USER_NOTFOUND",
     "username_claimed": "purearizona"
   },
+  "OldSchoolRunescape": {
+    "errorMsg": "No player",
+    "errorType": "message",
+    "url": "https://secure.runescape.com/m=hiscore_oldschool/hiscorepersonal.ws?user1={}",
+    "urlMain": "https://oldschool.runescape.com/",
+    "username_claimed": "zezima"
+  },
   "OpenAI Community": {
     "url": "https://community.openai.com/u/{}",
     "urlProbe": "https://community.openai.com/u/{}.json",
