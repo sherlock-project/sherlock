@@ -264,14 +264,16 @@ def check_message_query_status(response_text, errors, status_code) -> QueryStatu
 
 
 def server_did_not_answer(status_code, error_codes=None) -> bool:
-    """Return True for a rate limit (HTTP 429) or server error (HTTP 5xx).
+    """Return True when the response cannot say anything about the username.
 
-    Such a response says nothing about the username, unless the site lists the
-    code in errorCode as its answer for a missing user.
+    A rate limit (HTTP 429), a server error (HTTP 5xx) and a refusal (HTTP 401
+    or 403) all mean the server did not serve the profile page, so the status
+    code says nothing about the username. A site that uses one of those codes
+    as its answer for a missing user lists it in errorCode, and keeps working.
     """
     if error_codes is not None and status_code in error_codes:
         return False
-    return status_code == 429 or 500 <= status_code < 600
+    return status_code in (401, 403, 429) or 500 <= status_code < 600
 
 
 def sherlock(

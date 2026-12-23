@@ -295,3 +295,18 @@ class TestResultFields:
         assert "TARGET NAME   : Fake" in out
         assert "profile page" in out
         assert "VERDICT       : Claimed" in out
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_refused_request_is_unknown_not_available(fake_site, status):
+    """A 401 or 403 is the server refusing to serve the page, not proof that
+    the username is free."""
+    fake_site.route("/alice", status=status)
+
+    assert status_of(fake_site) is QueryStatus.UNKNOWN
+
+
+def test_a_site_can_still_use_403_as_its_not_found_answer(fake_site):
+    fake_site.route("/alice", status=403)
+
+    assert status_of(fake_site, errorCode=403) is QueryStatus.AVAILABLE
