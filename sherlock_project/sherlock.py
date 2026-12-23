@@ -514,7 +514,10 @@ def _sherlock_queries(
         except Exception:
             http_status = "?"
         try:
-            response_text = r.text.encode(r.encoding or "UTF-8")
+            # The field is documented as the text of the response. Encoding it
+            # back to bytes also dropped pages whose declared charset cannot
+            # represent them, leaving an empty string with no warning.
+            response_text = r.text
         except Exception:
             response_text = ""
 
