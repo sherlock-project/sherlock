@@ -70,6 +70,12 @@
     "username_claimed": "stellarix",
     "request_method": "GET"
   },
+  "Gab": {
+    "errorType": "status_code",
+    "url": "https://gab.com/{}",
+    "urlMain": "https://gab.com/",
+    "username_claimed": "a"
+  },
   "Gettr": {
     "url": "https://gettr.com/user/{}",
     "urlProbe": "https://api.gettr.com/s/uinf/{}",
@@ -92,6 +98,12 @@
     "errorType": "status_code",
     "errorCode": 404,
     "username_claimed": "samaltman"
+  },
+  "Otzovik": {
+    "errorType": "status_code",
+    "url": "https://otzovik.com/profile/{}",
+    "urlMain": "https://otzovik.com/",
+    "username_claimed": "blue"
   },
   "Poshmark": {
     "errorType": "status_code",
@@ -3223,6 +3235,12 @@
     "urlMain": "https://www.vlr.gg",
     "username_claimed": "optms"
   },
+  "Wellfound": {
+    "errorType": "status_code",
+    "url": "https://wellfound.com/u/{}",
+    "urlMain": "https://wellfound.com/",
+    "username_claimed": "blue"
+  },
   "WICG Forum": {
     "errorType": "status_code",
     "regexCheck": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
@@ -3786,6 +3804,15 @@
     "url": "https://www.znanylekarz.pl/{}",
     "urlMain": "https://znanylekarz.pl",
     "username_claimed": "janusz-nowak"
+  },
+  "Zomato": {
+    "errorType": "status_code",
+    "url": "https://www.zomato.com/pl/{}/foodjourney",
+    "urlMain": "https://www.zomato.com/",
+    "headers": {
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    "username_claimed": "deepigoyal"
   },
   "Platzi": {
     "errorType": "status_code",
