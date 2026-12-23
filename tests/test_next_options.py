@@ -1,7 +1,10 @@
 import json
 import os
 
+import pytest
+
 from sherlock_project import sherlock as sherlock_module
+from sherlock_project.reports import ReportError
 from sherlock_project.sherlock import report_path
 
 
@@ -11,7 +14,11 @@ def test_filename_prefix_applies_with_and_without_folder():
 
 
 def test_filename_prefix_cannot_escape_the_output_folder():
-    assert report_path("blue", "txt", folderoutput="out", prefix="../x_") == os.path.join("out", "x_blue.txt")
+    """A prefix with a separator in it used to be reduced to its last
+    component, which put the report in a directory the caller did not name.
+    It is refused now."""
+    with pytest.raises(ReportError):
+        report_path("blue", "txt", folderoutput="out", prefix="../x_")
 
 
 def run_main(monkeypatch, tmp_path, *argv):
