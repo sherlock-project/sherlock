@@ -616,10 +616,12 @@ def _sherlock_queries(
                 print(f"RESPONSE CODE : {r.status_code}")
             except Exception:
                 pass
-            try:
-                print(f"ERROR TEXT    : {net_info['errorMsg']}")
-            except KeyError:
-                pass
+            if "errorMsg" in net_info:
+                print(f"NOT-FOUND MSG : {net_info['errorMsg']}")
+            # The exception the request raised, which is what the label says;
+            # the manifest marker was printed here instead.
+            if exception_text is not None:
+                print(f"ERROR TEXT    : {exception_text}")
             print(">>>>> BEGIN RESPONSE TEXT")
             try:
                 print(r.text)
