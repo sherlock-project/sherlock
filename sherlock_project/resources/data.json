@@ -253,6 +253,13 @@
     "urlMain": "https://allmylinks.com/",
     "username_claimed": "blue"
   },
+  "Manifold": {
+    "errorType": "status_code",
+    "url": "https://manifold.markets/{}",
+    "urlMain": "https://manifold.markets/",
+    "urlProbe": "https://manifold.markets/api/v0/user/{}",
+    "username_claimed": "ChrisCanas"
+  },
   "AniWorld": {
     "errorMsg": "Nicht gefunden",
     "errorType": "message",
