@@ -1,10 +1,14 @@
 """Tests for handling usernames with special/unicode characters."""
 
+import io
+import sys
 from concurrent.futures import Future
+from types import SimpleNamespace
 
 import pytest
 from requests.exceptions import ConnectionError, ConnectTimeout, ReadTimeout
 
+from sherlock_project import sherlock as sherlock_module
 from sherlock_project.sherlock import get_response
 
 
@@ -58,3 +62,25 @@ def test_get_response_handles_unicode_encode_error():
     assert response is None
     assert error_context == "Encoding Error"
     assert "ascii" in exception_text
+
+
+def test_main_does_not_crash_when_stdout_cannot_encode_username(monkeypatch):
+    """Redirected output on Windows is cp1252, which has no Cyrillic."""
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252"))
+    monkeypatch.setattr(sys, "argv", ["sherlock", "--local", "--no-color", "\u0438\u0432\u0430\u043d"])
+    monkeypatch.setattr(
+        sherlock_module.requests, "get",
+        lambda *args, **kwargs: SimpleNamespace(text="{}"),
+    )
+
+    def fake_sherlock(username, site_data, query_notify, **kwargs):
+        query_notify.start(username)
+        return {}
+
+    monkeypatch.setattr(sherlock_module, "sherlock", fake_sherlock)
+
+    sherlock_module.main()
+
+    sys.stdout.flush()
+    assert b"\\u0438\\u0432\\u0430\\u043d" in raw.getvalue()

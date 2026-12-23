@@ -861,6 +861,11 @@ def write_xlsx_report(result_file, username, results, print_found=True, print_al
 
 
 def main():
+    # Redirected or piped output on Windows uses the ANSI code page (e.g. cp1252),
+    # which cannot encode every username; escape those characters, don't crash.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
+
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
         description=f"{__longname__} (Version {__version__})",
