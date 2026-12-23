@@ -3434,14 +3434,6 @@
     "urlMain": "https://www.authorstream.com/",
     "username_claimed": "blue"
   },
-  "babyblogRU": {
-    "errorType": "response_url",
-    "errorUrl": "https://www.babyblog.ru/",
-    "request_method": "HEAD",
-    "url": "https://www.babyblog.ru/user/{}",
-    "urlMain": "https://www.babyblog.ru/",
-    "username_claimed": "blue"
-  },
   "couchsurfing": {
     "errorType": "status_code",
     "url": "https://www.couchsurfing.com/people/{}",
