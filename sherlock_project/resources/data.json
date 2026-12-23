@@ -295,12 +295,33 @@
     "urlMain": "https://developer.apple.com",
     "username_claimed": "lio24d"
   },
+  "Kakao Chat": {
+    "errorMsg": "This chatroom is no longer available.",
+    "errorType": "message",
+    "url": "https://open.kakao.com/me/{}",
+    "urlMain": "https://open.kakao.com/",
+    "username_claimed": "john"
+  },
   "Apple Discussions": {
     "errorMsg": "Looking for something in Apple Support Communities?",
     "errorType": "message",
     "url": "https://discussions.apple.com/profile/{}",
     "urlMain": "https://discussions.apple.com",
     "username_claimed": "jason"
+  },
+  "Kakao Story Account": {
+    "errorMsg": [
+      "\"error\":\"profile_not_found\"",
+      "\"error\":\"invalid_request\""
+    ],
+    "errorType": "message",
+    "headers": {
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    "url": "https://story.kakao.com/{}",
+    "urlMain": "https://story.kakao.com/",
+    "urlProbe": "https://story.kakao.com/a/profiles/{}",
+    "username_claimed": "shippingsa"
   },
   "Aparat": {
     "errorType": "status_code",
@@ -309,6 +330,19 @@
     "urlMain": "https://www.aparat.com/",
     "urlProbe": "https://www.aparat.com/api/fa/v1/user/user/information/username/{}",
     "username_claimed": "jadi"
+  },
+  "Kakao Story Channel": {
+    "errorMsg": [
+      "\"error\":\"profile_not_found\""
+    ],
+    "errorType": "message",
+    "headers": {
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    "url": "https://story.kakao.com/ch/{}",
+    "urlMain": "https://story.kakao.com/",
+    "urlProbe": "https://story.kakao.com/a/profiles/@{}",
+    "username_claimed": "dalpangeshop"
   },
   "Archive of Our Own": {
     "errorType": "status_code",
