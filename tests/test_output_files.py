@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import openpyxl
 import pandas as pd
 import pytest
 
@@ -85,3 +86,47 @@ def test_output_refused_with_multiple_formats(stubbed_env, capsys, formats):
     assert exit_info.value.code == 1
     assert "single output format" in capsys.readouterr().out
     assert not Path("out").exists()
+
+
+def test_xlsx_hyperlink_is_empty_when_there_is_no_url():
+    assert sherlock_module.xlsx_hyperlink("") == ""
+    assert sherlock_module.xlsx_hyperlink(None) == ""
+    assert sherlock_module.xlsx_hyperlink("https://example.com/a") == '=HYPERLINK("https://example.com/a")'
+
+
+def test_xlsx_report_leaves_url_user_empty_for_rejected_usernames(monkeypatch, tmp_path):
+    """A site that rejects the username has no profile URL; the cell has to be
+    empty rather than the invalid formula =HYPERLINK("")."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sherlock_module.requests,
+        "get",
+        lambda *args, **kwargs: SimpleNamespace(
+            text=json.dumps({"tag_name": f"v{sherlock_module.__version__}", "html_url": ""})
+        ),
+    )
+    monkeypatch.setattr(
+        sherlock_module,
+        "sherlock",
+        lambda username, site_data, query_notify, **kwargs: {
+            "Illegal": {
+                "url_main": "https://example.com",
+                "url_user": "",
+                "http_status": "",
+                "status": QueryResult(username, "Illegal", "", QueryStatus.ILLEGAL),
+            }
+        },
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["sherlock", "--no-color", "--local", "--print-all", "--xlsx", "blue"]
+    )
+
+    sherlock_module.main()
+
+    # Read the cell itself: pandas turns an invalid formula into a missing
+    # value, which would hide the difference.
+    workbook = openpyxl.load_workbook("blue.xlsx")
+    sheet = workbook.active
+    assert sheet.cell(row=2, column=2).value == "Illegal"
+    assert sheet.cell(row=2, column=4).value != '=HYPERLINK("")'
+    assert sheet.cell(row=2, column=4).value in (None, "")
