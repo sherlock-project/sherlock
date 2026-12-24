@@ -2405,12 +2405,6 @@
     "urlMain": "https://pixelfed.social",
     "username_claimed": "pylapp"
   },
-  "PlayStore": {
-    "errorType": "status_code",
-    "url": "https://play.google.com/store/apps/developer?id={}",
-    "urlMain": "https://play.google.com/store",
-    "username_claimed": "Facebook"
-  },
   "Playstrategy": {
     "errorType": "status_code",
     "url": "https://playstrategy.org/@/{}",
