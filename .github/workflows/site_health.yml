@@ -2,7 +2,7 @@ name: Site Health Check
 
 on:
   schedule:
-    - cron: '23 14 * * *' # Runs at 14:23 UTC every day, away from the exclusions updater
+    - cron: '0 11 * * *' # Runs at 11:00 UTC every day (12:00 in Norway, 13:00 in summer)
   workflow_dispatch:
     inputs:
       dry_run:
