@@ -178,6 +178,8 @@ def read_proxy_file(path: str) -> List[str]:
     Blank lines and lines whose first non-blank character is "#" are ignored.
     A "UTF-8 with BOM" file is accepted, because editors on Windows write one.
     """
+    if os.path.isdir(path):
+        raise ProxySpecError(f"proxy file is a directory: {path}")
     try:
         with open(path, "r", encoding="utf-8-sig") as handle:
             lines = handle.read().splitlines()

@@ -1,4 +1,5 @@
 """Tests for the proxy support: parsing, validation, rotation and reporting."""
+import builtins
 import copy
 import sys
 import threading
@@ -218,6 +219,21 @@ class TestProxyFile:
             read_proxy_file(str(tmp_path / "absent.txt"))
 
     def test_a_directory_is_reported(self, tmp_path):
+        with pytest.raises(ProxySpecError, match="is a directory"):
+            read_proxy_file(str(tmp_path))
+
+    def test_a_directory_is_reported_even_when_open_raises_permission_error(
+        self, tmp_path, monkeypatch
+    ):
+        """Windows refuses to open a directory with PermissionError, not IsADirectoryError."""
+        real_open = builtins.open
+
+        def refuse_directories(path, *args, **kwargs):
+            if str(path) == str(tmp_path):
+                raise PermissionError(13, "Permission denied", str(tmp_path))
+            return real_open(path, *args, **kwargs)
+
+        monkeypatch.setattr(builtins, "open", refuse_directories)
         with pytest.raises(ProxySpecError, match="is a directory"):
             read_proxy_file(str(tmp_path))
 
