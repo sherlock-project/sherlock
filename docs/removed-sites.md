@@ -2112,3 +2112,17 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
     "username_claimed": "blue"
   },
 ```
+
+
+## babyblogRU
+__2026-12-01 :__ The entire site sits behind a Qrator anti-bot wall (HTTP 401 with a JS challenge on every page, including the home page), so profiles cannot be probed.
+```json
+  "babyblogRU": {
+    "errorType": "response_url",
+    "errorUrl": "https://www.babyblog.ru/",
+    "request_method": "HEAD",
+    "url": "https://www.babyblog.ru/user/{}",
+    "urlMain": "https://www.babyblog.ru/",
+    "username_claimed": "blue"
+  },
+```
