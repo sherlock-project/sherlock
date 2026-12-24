@@ -2112,3 +2112,14 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
     "username_claimed": "blue"
   },
 ```
+
+## Envato Forum
+__2026-12-25 :__ The forum has closed. Every address on forums.envato.com, existing profile or not, redirects to the Envato author help center, so every username was reported as claimed.
+```json
+  "Envato Forum": {
+    "errorType": "status_code",
+    "url": "https://forums.envato.com/u/{}",
+    "urlMain": "https://forums.envato.com/",
+    "username_claimed": "enabled"
+  },
+```
