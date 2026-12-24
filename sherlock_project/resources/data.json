@@ -1202,12 +1202,6 @@
     "urlMain": "https://empretienda.com",
     "username_claimed": "camalote"
   },
-  "Envato Forum": {
-    "errorType": "status_code",
-    "url": "https://forums.envato.com/u/{}",
-    "urlMain": "https://forums.envato.com/",
-    "username_claimed": "enabled"
-  },
   "Erome": {
     "errorType": "status_code",
     "isNSFW": true,
