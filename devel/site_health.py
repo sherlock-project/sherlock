@@ -7,6 +7,7 @@
 `check` contacts the sites and needs no credentials. `report` never contacts
 them and needs only the standard library and an authenticated `gh`.
 """
+
 import argparse
 import datetime
 import json
@@ -44,16 +45,26 @@ MAX_INCONCLUSIVE = 0.5
 
 # --- check ---------------------------------------------------------------
 
+
 def random_username(pattern):
     """Return a username that almost certainly does not exist, valid for the site."""
     for length in (16, 14, 12, 10, 20, 8, 6):
-        for alphabet in (string.ascii_lowercase + string.digits, string.ascii_lowercase, string.digits):
+        for alphabet in (
+            string.ascii_lowercase + string.digits,
+            string.ascii_lowercase,
+            string.digits,
+        ):
             for _ in range(5):
-                name = random.choice(alphabet) + "".join(random.choices(alphabet, k=length - 1))
+                name = random.choice(alphabet) + "".join(
+                    random.choices(alphabet, k=length - 1)
+                )
                 if not pattern or re.search(pattern, name):
                     return name
     import rstr
-    return min((rstr.xeger(pattern) for _ in range(20)), key=lambda name: abs(len(name) - 16))
+
+    return min(
+        (rstr.xeger(pattern) for _ in range(20)), key=lambda name: abs(len(name) - 16)
+    )
 
 
 def query(name, info, username):
@@ -76,7 +87,12 @@ def refused(answer):
     """
     code = answer["http"]
     # 202 is what several bot checks answer while the browser solves a challenge
-    return not isinstance(code, int) or code == 202 or code >= 500 or (400 <= code < 500 and code not in (404, 410))
+    return (
+        not isinstance(code, int)
+        or code == 202
+        or code >= 500
+        or (400 <= code < 500 and code not in (404, 410))
+    )
 
 
 def classify(claimed, randoms, error_type):
@@ -140,6 +156,7 @@ def check(args):
 
 # --- report --------------------------------------------------------------
 
+
 def implausible(results):
     """Return why the results as a whole cannot be trusted, or None."""
     counts = Counter(r["verdict"] for r in results.values())
@@ -167,7 +184,14 @@ def update_state(state, results, data, quarantine, open_issues, today):
         if entry is None:
             if verdict == OK and name not in quarantine:
                 continue
-            entry = state[name] = {"kind": None, "bad": 0, "good": 0, "issue": None, "reported": None, "last": None}
+            entry = state[name] = {
+                "kind": None,
+                "bad": 0,
+                "good": 0,
+                "issue": None,
+                "reported": None,
+                "last": None,
+            }
         if entry["last"] == today:  # A second run on the same day is not another day
             continue
         entry["last"] = today
@@ -177,20 +201,34 @@ def update_state(state, results, data, quarantine, open_issues, today):
             entry["good"] += 1
             if entry["good"] >= THRESHOLD and name in data:
                 if entry["issue"] in open_issues:
-                    actions.append(("close", name, f"The site passed {THRESHOLD} daily checks in a row."))
+                    actions.append(
+                        (
+                            "close",
+                            name,
+                            f"The site passed {THRESHOLD} daily checks in a row.",
+                        )
+                    )
                 del state[name]
             continue
 
         entry["good"] = 0
         entry["bad"] = entry["bad"] + 1 if entry["kind"] == verdict else 1
         entry["kind"] = verdict
-        if entry["issue"] and entry["bad"] >= THRESHOLD and entry["reported"] != verdict:
+        if (
+            entry["issue"]
+            and entry["bad"] >= THRESHOLD
+            and entry["reported"] != verdict
+        ):
             entry["reported"] = verdict
             if entry["issue"] in open_issues:
-                actions.append(("comment", name, f"The daily result is now: **{verdict}**."))
+                actions.append(
+                    ("comment", name, f"The daily result is now: **{verdict}**.")
+                )
 
     ready = [n for n, e in state.items() if e["bad"] >= THRESHOLD and not e["issue"]]
-    ready.sort(key=lambda n: (state[n]["kind"] not in QUARANTINED_KINDS, -state[n]["bad"]))
+    ready.sort(
+        key=lambda n: (state[n]["kind"] not in QUARANTINED_KINDS, -state[n]["bad"])
+    )
     actions += [("open", name, None) for name in ready[:MAX_NEW_ISSUES]]
     return actions
 
@@ -201,11 +239,18 @@ def plan_moves(state, data, quarantine, open_issues):
     Closing an issue by hand dismisses it, so that site is left alone.
     """
     out = [
-        n for n, e in state.items()
-        if n in data and e["issue"] in open_issues and e["reported"] in QUARANTINED_KINDS
+        n
+        for n, e in state.items()
+        if n in data
+        and e["issue"] in open_issues
+        and e["reported"] in QUARANTINED_KINDS
         and e["good"] < THRESHOLD
     ]
-    back = [n for n, e in state.items() if n in quarantine and n not in data and e["good"] >= THRESHOLD]
+    back = [
+        n
+        for n, e in state.items()
+        if n in quarantine and n not in data and e["good"] >= THRESHOLD
+    ]
     return sorted(out), sorted(back)
 
 
@@ -227,18 +272,18 @@ def issue_text(name, info, entry, result):
     meaning = {
         FALSE_POSITIVE: "Sherlock reports random usernames as existing on this site.",
         FALSE_NEGATIVE: "Sherlock does not find the claimed username, and the site answers "
-                        "differently than for a username that does not exist.",
+        "differently than for a username that does not exist.",
         USERNAME_MISSING: "The site answers for the claimed username as if it does not exist. The account "
-                          "may be deleted or renamed. A site that moved or hid its profiles looks the same.",
+        "may be deleted or renamed. A site that moved or hid its profiles looks the same.",
     }[kind]
     fix = (
         "If the account is gone, set `username_claimed` in `data.json` to one that exists. "
         "If it still exists, the detection needs fixing."
-        if kind == USERNAME_MISSING else
-        "The site is proposed for quarantine in a pull request. Fix the detection, or remove the site if it cannot be fixed."
+        if kind == USERNAME_MISSING
+        else "The site is proposed for quarantine in a pull request. Fix the detection, or remove the site if it cannot be fixed."
     )
     rows = "\n".join(describe(a) for a in [result["claimed"], *result["randoms"]])
-    body = f"""{meaning} This happened on {entry['bad']} daily checks in a row.
+    body = f"""{meaning} This happened on {entry["bad"]} daily checks in a row.
 
 | Username | Sherlock's answer | HTTP status |
 |---|---|---|
@@ -246,13 +291,13 @@ def issue_text(name, info, entry, result):
 
 The first row is the claimed username, the others are random.
 
-- Site: {info['urlMain']}
-- Claimed profile: {info['url'].replace('{}', info['username_claimed'])}
+- Site: {info["urlMain"]}
+- Claimed profile: {info["url"].replace("{}", info["username_claimed"])}
 
 ### What to do
 
 1. Check from a normal connection, since some sites only misbehave for GitHub's servers:
-   `sherlock --local --site "{name}" {result['claimed']['username']} {result['randoms'][0]['username']}`
+   `sherlock --local --site "{name}" {result["claimed"]["username"]} {result["randoms"][0]["username"]}`
 2. {fix}
 3. If it works for you, close this issue. The site is then left alone until it has recovered and failed again.
 
@@ -281,8 +326,8 @@ def remove_entry(text, name):
     spans = list(entry_spans(text))
     index = next(i for i, span in enumerate(spans) if span[0] == name)
     if index + 1 < len(spans):
-        return text[:spans[index][1]] + text[spans[index + 1][1]:]
-    return text[:spans[index - 1][2]] + text[spans[index][2]:]
+        return text[: spans[index][1]] + text[spans[index + 1][1] :]
+    return text[: spans[index - 1][2]] + text[spans[index][2] :]
 
 
 def insert_entry(text, name, info):
@@ -290,8 +335,8 @@ def insert_entry(text, name, info):
     spans = [span for span in entry_spans(text) if span[0] != "$schema"]
     after = next((span for span in spans if span[0].casefold() > name.casefold()), None)
     if after:
-        return text[:after[1]] + block + ",\n  " + text[after[1]:]
-    return text[:spans[-1][2]] + ",\n  " + block + text[spans[-1][2]:]
+        return text[: after[1]] + block + ",\n  " + text[after[1] :]
+    return text[: spans[-1][2]] + ",\n  " + block + text[spans[-1][2] :]
 
 
 def apply_moves(out, back, state, quarantine, today):
@@ -310,17 +355,28 @@ def apply_moves(out, back, state, quarantine, today):
     json.loads(text)
     DATA.write_text(text, encoding="utf-8", newline="\n")
     ordered = dict(sorted(quarantine.items(), key=lambda item: item[0].casefold()))
-    QUARANTINE.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    QUARANTINE.write_text(
+        json.dumps(ordered, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def moves_text(out, back, state):
-    lines = ["Prepared by the daily site health check. It is rebuilt every day, so edits to this branch are lost.", ""]
+    lines = [
+        "Prepared by the daily site health check. It is rebuilt every day, so edits to this branch are lost.",
+        "",
+    ]
     if out:
         lines += ["### Move to `devel/quarantine.json`", ""]
-        lines += [f"- **{n}**: {state[n]['reported']}, see #{state[n]['issue']}" for n in out] + [""]
+        lines += [
+            f"- **{n}**: {state[n]['reported']}, see #{state[n]['issue']}" for n in out
+        ] + [""]
     if back:
         lines += ["### Restore to `data.json`", ""]
-        lines += [f"- **{n}**: passed {state[n]['good']} daily checks in a row" for n in back] + [""]
+        lines += [
+            f"- **{n}**: passed {state[n]['good']} daily checks in a row" for n in back
+        ] + [""]
     lines += [
         "**Before merging,** check the sites from a normal connection. Some only misbehave for GitHub's servers. "
         "To leave a site where it is, close its issue, and the next run drops it from here.",
@@ -331,12 +387,25 @@ def moves_text(out, back, state):
 
 
 def gh(*args):
-    return subprocess.run(["gh", *args], check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8").stdout
+    return subprocess.run(
+        ["gh", *args], check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8"
+    ).stdout
 
 
 def fetch_open_issues():
     """Return {number: body} for the open issues made by this check."""
-    found = gh("issue", "list", "--label", LABEL, "--state", "open", "--limit", "1000", "--json", "number,body")
+    found = gh(
+        "issue",
+        "list",
+        "--label",
+        LABEL,
+        "--state",
+        "open",
+        "--limit",
+        "1000",
+        "--json",
+        "number,body",
+    )
     return {issue["number"]: issue["body"] for issue in json.loads(found)}
 
 
@@ -347,8 +416,18 @@ def perform(action, name, text, state, issue_numbers, sites, results, dry_run):
         print(f"open issue: {title}")
         if dry_run:
             return
-        labels = [LABEL] + ([entry["kind"]] if entry["kind"] in QUARANTINED_KINDS else [])
-        url = gh("issue", "create", "--title", title, "--body", body, *(f"--label={label}" for label in labels))
+        labels = [LABEL] + (
+            [entry["kind"]] if entry["kind"] in QUARANTINED_KINDS else []
+        )
+        url = gh(
+            "issue",
+            "create",
+            "--title",
+            title,
+            "--body",
+            body,
+            *(f"--label={label}" for label in labels),
+        )
         entry["issue"] = int(url.strip().rsplit("/", 1)[1])
         entry["reported"] = entry["kind"]
     else:
@@ -370,7 +449,11 @@ def report(args):
 
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     state_file = Path(args.state)
-    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+    state = (
+        json.loads(state_file.read_text(encoding="utf-8"))
+        if state_file.exists()
+        else {}
+    )
     data, quarantine = load_sites()
     sites = {**{name: item["entry"] for name, item in quarantine.items()}, **data}
     open_issues = fetch_open_issues()
@@ -378,7 +461,9 @@ def report(args):
     # Adopt issues that an interrupted run opened but did not record.
     for name, entry in state.items():
         if entry["issue"] is None:
-            entry["issue"] = next((n for n, body in open_issues.items() if marker(name) in body), None)
+            entry["issue"] = next(
+                (n for n, body in open_issues.items() if marker(name) in body), None
+            )
             if entry["issue"]:
                 entry["reported"] = entry["kind"]
 
@@ -386,12 +471,16 @@ def report(args):
     actions = update_state(state, results, data, quarantine, open_issues, today)
     try:
         for action, name, text in actions:
-            perform(action, name, text, state, issue_numbers, sites, results, args.dry_run)
+            perform(
+                action, name, text, state, issue_numbers, sites, results, args.dry_run
+            )
             if action == "open" and not args.dry_run:
                 open_issues[state[name]["issue"]] = ""
     finally:
         if not args.dry_run:
-            state_file.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            state_file.write_text(
+                json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+            )
 
     out, back = plan_moves(state, data, quarantine, open_issues)
     print(f"quarantine: {out}\nrestore: {back}")
@@ -401,18 +490,24 @@ def report(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     commands = parser.add_subparsers(required=True)
     command = commands.add_parser("check")
     command.add_argument("--results", required=True)
     command.add_argument("--workers", type=int, default=20)
-    command.add_argument("--sites", help="Comma-separated site names, instead of every site")
+    command.add_argument(
+        "--sites", help="Comma-separated site names, instead of every site"
+    )
     command.set_defaults(run=check)
     command = commands.add_parser("report")
     command.add_argument("--results", required=True)
     command.add_argument("--state", required=True)
     command.add_argument("--pr-body", required=True)
-    command.add_argument("--dry-run", action="store_true", help="Only print what would be done")
+    command.add_argument(
+        "--dry-run", action="store_true", help="Only print what would be done"
+    )
     command.set_defaults(run=report)
     args = parser.parse_args()
     args.run(args)
