@@ -48,11 +48,12 @@ certifi = ">=2019.6.16"
 colorama = "^0.4.1"
 PySocks = "^1.7.0"
 requests = "^2.22.0"
+urllib3 = ">=1.26.0"
 requests-futures = "^1.0.0"
 stem = "^1.8.0"
-pandas = "^2.2.1"
+pandas = ">=2.2.1,<4.0.0"
 openpyxl = "^3.0.10"
-tomli = "^2.2.1"
+tomli = { version = "^2.2.1", python = "<3.11" }
 
 [tool.poetry.group.dev.dependencies]
 jsonschema = "^4.0.0"
@@ -66,6 +67,13 @@ defusedxml = "^0.7.1"
 
 [tool.poetry.scripts]
 sherlock = 'sherlock_project.sherlock:main'
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+# Preserve the pre-0.16 defaults rather than adopting new rules on upgrade.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.ruff.format]
 quote-style = "double"

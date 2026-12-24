@@ -7,7 +7,11 @@ networks.
 
 from importlib.metadata import version as pkg_version, PackageNotFoundError
 import pathlib
-import tomli
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 
 def get_version() -> str:
@@ -19,7 +23,7 @@ def get_version() -> str:
             pathlib.Path(__file__).resolve().parent.parent / "pyproject.toml"
         )
         with pyproject_path.open("rb") as f:
-            pyproject_data = tomli.load(f)
+            pyproject_data = tomllib.load(f)
         return pyproject_data["tool"]["poetry"]["version"]
 
 
