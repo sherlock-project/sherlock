@@ -320,13 +320,6 @@
     "urlMain": "https://open.kakao.com/",
     "username_claimed": "john"
   },
-  "Apple Discussions": {
-    "errorMsg": "Looking for something in Apple Support Communities?",
-    "errorType": "message",
-    "url": "https://discussions.apple.com/profile/{}",
-    "urlMain": "https://discussions.apple.com",
-    "username_claimed": "jason"
-  },
   "Kakao Story Account": {
     "errorMsg": [
       "\"error\":\"profile_not_found\"",
@@ -3426,12 +3419,6 @@
     "request_method": "GET",
     "url": "https://akniga.org/profile/{}",
     "urlMain": "https://akniga.org/",
-    "username_claimed": "blue"
-  },
-  "authorSTREAM": {
-    "errorType": "status_code",
-    "url": "https://www.authorstream.com/{}/",
-    "urlMain": "https://www.authorstream.com/",
     "username_claimed": "blue"
   },
   "babyblogRU": {
