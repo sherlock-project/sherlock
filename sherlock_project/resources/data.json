@@ -2850,13 +2850,6 @@
     "urlMain": "https://splice.com/",
     "username_claimed": "splice"
   },
-  "Splits.io": {
-    "errorType": "status_code",
-    "regexCheck": "^[^.]*?$",
-    "url": "https://splits.io/users/{}",
-    "urlMain": "https://splits.io",
-    "username_claimed": "cambosteve"
-  },
   "Sporcle": {
     "errorType": "status_code",
     "url": "https://www.sporcle.com/user/{}/people",

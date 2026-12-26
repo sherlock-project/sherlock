@@ -2112,3 +2112,17 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
     "username_claimed": "blue"
   },
 ```
+
+## Splits.io
+
+__2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so usernames that exist are reported as not found.
+
+```json
+  "Splits.io": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*?$",
+    "url": "https://splits.io/users/{}",
+    "urlMain": "https://splits.io",
+    "username_claimed": "cambosteve"
+  },
+```
