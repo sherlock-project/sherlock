@@ -1,5 +1,9 @@
 """Offline unit tests for message-type query status detection."""
 
+import re
+
+import pytest
+
 from sherlock_project.result import QueryStatus
 from sherlock_project.sherlock import check_message_query_status
 
@@ -32,3 +36,19 @@ def test_supports_list_of_error_messages():
         check_message_query_status("user not found", ["no such user", "not found"], 200)
         == QueryStatus.AVAILABLE
     )
+
+
+@pytest.mark.parametrize("response_text, expected", [
+    ('{"valid":false,"usernameTaken":true,"messages":["That username is taken."]}', QueryStatus.CLAIMED),
+    ('{"valid":true,"usernameTaken":false,"messages":["Username is valid"]}', QueryStatus.AVAILABLE),
+    ('{"valid":false,"usernameTaken":false,"messages":["That username contains a word that is not allowed."]}',
+     QueryStatus.AVAILABLE),
+    ('{"valid":false,"usernameTaken":false,"messages":["Username must start with a letter or number"]}',
+     QueryStatus.AVAILABLE),
+])
+def test_chess_claims_only_taken_usernames(sites_info, response_text, expected):
+    assert check_message_query_status(response_text, sites_info["Chess"]["errorMsg"], 200) == expected
+
+
+def test_chess_allows_hyphens(sites_info):
+    assert re.search(sites_info["Chess"]["regexCheck"], "john-smith")
