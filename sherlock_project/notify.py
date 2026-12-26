@@ -214,11 +214,13 @@ class QueryNotifyPrint(QueryNotify):
 
         elif result.status == QueryStatus.UNKNOWN:
             if self.print_all:
+                # A result without context printed the word "None".
+                context = f" {self.result.context}" if self.result.context else ""
                 print(Style.BRIGHT + Fore.WHITE + "[" +
                       Fore.RED + "-" +
                       Fore.WHITE + "]" +
                       Fore.GREEN + f" {self.result.site_name}:" +
-                      Fore.RED + f" {self.result.context}" +
+                      Fore.RED + context +
                       Fore.YELLOW + " ")
 
         elif result.status == QueryStatus.ILLEGAL:
