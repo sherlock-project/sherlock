@@ -101,6 +101,10 @@ options:
                         Read usernames from FILE, one per line (use - for standard input). Blank lines and lines starting with # are skipped.
 ```
 
+## Agent skills
+
+This repository ships an agent-skills marketplace at [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json) with a local `sherlock` plugin (skills under `plugins/sherlock/skills/`). Any compatible coding agent can install it from that marketplace. Codex and Claude Code are supported via `plugins/sherlock/.codex-plugin/` and `plugins/sherlock/.claude-plugin/` (see `plugins/sherlock/README.md` for install commands).
+
 ## Contributing site definitions
 
 See the [contribution guide](https://sherlockproject.xyz/contribute) and the
