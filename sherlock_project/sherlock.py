@@ -18,12 +18,9 @@ except ImportError:
     print("This is an outdated method. Please see https://sherlockproject.xyz/installation for up to date instructions.")
     sys.exit(1)
 
-import csv
 import math
 import threading
 import signal
-import pandas as pd
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 import os
 import re
 from urllib.parse import quote, urlparse
@@ -48,6 +45,19 @@ from sherlock_project.result import QueryResult
 from sherlock_project.notify import QueryNotify
 from sherlock_project.notify import QueryNotifyPrint
 from sherlock_project.sites import SitesInformation
+from sherlock_project import reports
+# Re-exported for callers that import these from sherlock; see reports.py.
+from sherlock_project.reports import (  # noqa: F401
+    report_path,
+    safe_result_filename,
+    spreadsheet_safe,
+    write_csv_report,
+    write_txt_report,
+    write_xlsx_report,
+    xlsx_cell,
+    xlsx_hyperlink,
+    xlsx_safe,
+)
 from colorama import init, Fore, Style
 from argparse import ArgumentTypeError
 
@@ -168,23 +178,6 @@ def interpolate_string(input_object, username):
     elif isinstance(input_object, list):
         return [interpolate_string(i, username) for i in input_object]
     return input_object
-
-
-def safe_result_filename(username: str) -> str:
-    """Reduce a username to a single, safe filename component.
-
-    Result files are named after the username, so a username containing path
-    separators (for example "../poc" or an absolute path) would otherwise make
-    the result file escape the output folder. Both "/" and "\\" are treated as
-    separators on every platform. ":" is replaced, because on Windows "D:name"
-    points to another drive and "name:x" to an alternate data stream.
-
-    Raises ValueError if nothing usable remains (e.g. "..", "." or "a/").
-    """
-    filename = username.replace("\\", "/").split("/")[-1].replace(":", "_")
-    if filename in ("", ".", "..") or "\x00" in filename:
-        raise ValueError(f"username {username!r} cannot be used to name a result file")
-    return filename
 
 
 def url_host_is_valid(url: str) -> bool:
@@ -750,116 +743,6 @@ def pull_request_manifest_url(status_code: int, payload) -> str:
     )
 
 
-def report_path(username, extension, output=None, folderoutput=None, prefix=""):
-    """Return the path of the result file for a username and report format."""
-    if output:
-        return output
-    filename = safe_result_filename(f"{prefix}{safe_result_filename(username)}.{extension}")
-    if folderoutput:
-        return os.path.join(folderoutput, filename)
-    return filename
-
-
-def _report_rows(results, print_found, print_all):
-    """Yield (site, result) pairs that belong in the csv/xlsx reports."""
-    for site, result in results.items():
-        if print_found and not print_all and result["status"].status != QueryStatus.CLAIMED:
-            continue
-        yield site, result
-
-
-def write_txt_report(result_file, username, results, print_found=True, print_all=False):
-    with open(result_file, "w", encoding="utf-8") as file:
-        exists_counter = 0
-        for website_name in results:
-            dictionary = results[website_name]
-            if dictionary.get("status").status == QueryStatus.CLAIMED:
-                exists_counter += 1
-                file.write(dictionary["url_user"] + "\n")
-        file.write(f"Total Websites Username Detected On : {exists_counter}\n")
-
-
-def write_csv_report(result_file, username, results, print_found=True, print_all=False):
-    with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
-        writer = csv.writer(csv_report)
-        writer.writerow(
-            ["username", "name", "url_main", "url_user", "exists", "http_status", "response_time_s"]
-        )
-        for site, result in _report_rows(results, print_found, print_all):
-            response_time_s = result["status"].query_time
-            writer.writerow(
-                [
-                    spreadsheet_safe(username),
-                    spreadsheet_safe(site),
-                    spreadsheet_safe(result["url_main"]),
-                    spreadsheet_safe(result["url_user"]),
-                    str(result["status"].status),
-                    result["http_status"],
-                    "" if response_time_s is None else response_time_s,
-                ]
-            )
-
-
-def xlsx_safe(value):
-    """Remove characters that are illegal in XLSX (XML 1.0) content.
-
-    Usernames (and site data) can contain control characters which openpyxl
-    writes verbatim, producing a spreadsheet that Excel cannot open. Strip
-    them so the report stays readable. Non-string values pass through
-    unchanged.
-    """
-    if isinstance(value, str):
-        return ILLEGAL_CHARACTERS_RE.sub("", value)
-    return value
-
-
-def xlsx_hyperlink(url):
-    """Build a HYPERLINK formula for a URL.
-
-    Double quotes inside the URL (e.g. from an unusual username) would
-    otherwise terminate the formula's string literal and corrupt the cell.
-    """
-    safe_url = xlsx_safe(url).replace('"', '""')
-    return f'=HYPERLINK("{safe_url}")'
-
-
-def spreadsheet_safe(value):
-    """Neutralize spreadsheet formula injection (OWASP recommendation).
-
-    Cells whose text begins with one of = + - @ or a tab/carriage return
-    are interpreted as formulas when the report is opened in a spreadsheet
-    program. Prefix such text with an apostrophe so it stays literal.
-    """
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
-        return "'" + value
-    return value
-
-
-def xlsx_cell(value):
-    """Make a plain-text XLSX cell value safe: legal XML, not a formula."""
-    return spreadsheet_safe(xlsx_safe(value))
-
-
-def write_xlsx_report(result_file, username, results, print_found=True, print_all=False):
-    rows = list(_report_rows(results, print_found, print_all))
-    response_times = [r["status"].query_time for _, r in rows]
-    DataFrame = pd.DataFrame(
-        {
-            "username": [xlsx_cell(username)] * len(rows),
-            "name": [xlsx_cell(site) for site, _ in rows],
-            "url_main": [xlsx_hyperlink(r["url_main"]) for _, r in rows],
-            "url_user": [xlsx_hyperlink(r["url_user"]) for _, r in rows],
-            "exists": [str(r["status"].status) for _, r in rows],
-            "http_status": [r["http_status"] for _, r in rows],
-            "response_time_s": ["" if t is None else t for t in response_times],
-        }
-    )
-    # Pass an open file, because pandas rejects file names without an Excel
-    # extension and --output can be any name.
-    with open(result_file, "wb") as xlsx_report:
-        DataFrame.to_excel(xlsx_report, sheet_name="sheet1", index=False, engine="openpyxl")
-
-
 def main():
     parser = ArgumentParser(
         formatter_class=RawDescriptionHelpFormatter,
@@ -1246,24 +1129,33 @@ def main():
             args.output is not None and not args.csv and not args.xlsx
         )
 
-        for extension, enabled, writer in (
-            ("txt", write_txt, write_txt_report),
-            ("csv", args.csv, write_csv_report),
-            ("xlsx", args.xlsx, write_xlsx_report),
-        ):
-            if not enabled:
-                continue
-            result_file = report_path(username, extension, args.output, args.folderoutput, args.filename_prefix)
-            try:
-                if args.folderoutput:
-                    os.makedirs(args.folderoutput, exist_ok=True)
-                writer(result_file, username, results, args.print_found, args.print_all)
-            except OSError as error:
+        formats = [
+            extension
+            for extension, enabled in (
+                ("txt", write_txt),
+                ("csv", args.csv),
+                ("xlsx", args.xlsx),
+            )
+            if enabled
+        ]
+        if formats:
+            summary = reports.write_reports(
+                formats=formats,
+                username=username,
+                results=results,
+                output=args.output,
+                folderoutput=args.folderoutput,
+                prefix=args.filename_prefix,
+                print_found=args.print_found,
+                print_all=args.print_all,
+            )
+            for failure in summary.failed:
                 # Fail soft: report the problem and carry on with the remaining
                 # formats and usernames instead of aborting the whole run.
                 write_failed = True
                 print(
-                    f"Error: could not write {extension} report to '{result_file}': {error}",
+                    f"Error: could not write {failure.extension} report to "
+                    f"'{failure.path}': {failure.reason}",
                     file=sys.stderr,
                 )
 
