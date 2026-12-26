@@ -16,7 +16,8 @@
 $ sherlock --help
 usage: sherlock [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT]
                 [--output OUTPUT] [--csv] [--xlsx] [--site SITE_NAME]
-                [--proxy PROXY_URL] [--dump-response] [--json JSON_FILE]
+                [--proxy PROXY_URL] [--proxy-file PROXY_FILE]
+                [--dump-response] [--json JSON_FILE]
                 [--timeout TIMEOUT] [--print-all] [--print-found] [--no-color]
                 [--browse] [--local] [--nsfw] [--txt] [--ignore-exclusions]
                 USERNAMES [USERNAMES ...]
