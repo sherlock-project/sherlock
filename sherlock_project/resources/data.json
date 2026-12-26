@@ -2036,9 +2036,8 @@
     "username_claimed": "blue"
   },
   "Minecraft": {
-    "errorMsg": "Couldn't find any profile with name",
-    "errorType": "message",
-    "regexCheck": "^.{1,25}$",
+    "errorType": "status_code",
+    "regexCheck": "^[a-zA-Z0-9_]{3,16}$",
     "url": "https://api.mojang.com/users/profiles/minecraft/{}",
     "urlMain": "https://minecraft.net/",
     "username_claimed": "blue"
