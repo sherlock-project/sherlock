@@ -296,19 +296,23 @@ class SitesInformation:
             try:
                 response = requests.get(url=EXCLUSIONS_URL, timeout=10)
                 if response.status_code == 200:
-                    exclusions = response.text.splitlines()
-                    exclusions = [exclusion.strip() for exclusion in exclusions]
+                    # The file is maintained by hand. A UTF-8 BOM in front of
+                    # the first name, or a name written in another case than
+                    # in the manifest, used to leave that site in the list.
+                    exclusions = response.text.removeprefix("\ufeff").splitlines()
+                    excluded = {
+                        exclusion.strip().casefold()
+                        for exclusion in exclusions
+                        if exclusion.strip()
+                    }
 
                     for site in do_not_exclude:
-                        for exclusion in list(exclusions):
-                            if exclusion.casefold() == site.casefold():
-                                exclusions.remove(exclusion)
+                        excluded.discard(site.casefold())
 
-                    for exclusion in exclusions:
-                        try:
-                            site_data.pop(exclusion, None)
-                        except KeyError:
-                            pass
+                    for site_name in [
+                        name for name in site_data if name.casefold() in excluded
+                    ]:
+                        site_data.pop(site_name, None)
 
                 else:
                     # A non-200 response (e.g. 403/404/503) does not raise,

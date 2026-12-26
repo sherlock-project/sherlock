@@ -47,3 +47,17 @@ def test_non_200_exclusions_response_warns_and_keeps_sites(capsys):
     assert 'Warning: Could not load exclusions' in captured.out
     assert 'Reddit' in sites.sites
     assert 'Twitter' in sites.sites
+
+
+def test_exclusion_with_bom_and_different_case_is_applied():
+    """The exclusions file is maintained by hand: a BOM in front of the first
+    name, or a name written in another case than in the manifest, still has to
+    exclude that site."""
+    with patch(
+        'sherlock_project.sites.requests.get',
+        return_value=FakeResponse(200, '\ufeffreddit\nTWITTER\n'),
+    ):
+        sites = SitesInformation(data_file_path=local_manifest_path())
+    assert 'Reddit' not in sites.sites
+    assert 'Twitter' not in sites.sites
+    assert 'GitHub' in sites.sites
