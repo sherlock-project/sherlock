@@ -3865,6 +3865,7 @@
   },
   "Campsite": {
     "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://campsite.bio/{}",
     "urlMain": "https://campsite.bio/",
     "username_claimed": "blue"
