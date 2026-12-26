@@ -1079,6 +1079,13 @@ def main():
         print("You can only use one of the output methods.")
         sys.exit(1)
 
+    # --filename-prefix is a prefix, not a path. A separator in it was dropped
+    # when the result file name was reduced to one component, so the report was
+    # written somewhere other than the caller asked for, without a word.
+    if any(separator in args.filename_prefix for separator in ("/", "\\")):
+        print("Error: --filename-prefix must not contain a path separator.")
+        sys.exit(1)
+
     # Expand any {?} wildcards up front, so that every username-based check
     # below (and the --output guard in particular) sees the real list of
     # usernames before any network request is made.
