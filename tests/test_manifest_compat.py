@@ -87,3 +87,39 @@ def test_every_bundled_entry_is_usable():
     manifest.pop("$schema")
     problems = {name: sites._entry_problem(entry) for name, entry in manifest.items()}
     assert {name: problem for name, problem in problems.items() if problem} == {}
+
+
+def write_local_manifest(tmp_path, manifest):
+    path = tmp_path / "sites.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    return str(path)
+
+
+def test_local_entry_in_unknown_format_is_skipped(tmp_path, capsys):
+    path = write_local_manifest(
+        tmp_path, {"Good": GOOD, "Newer": {**GOOD, "errorType": "json_path"}}
+    )
+
+    loaded = SitesInformation(path, honor_exclusions=False)
+
+    assert loaded.site_name_list() == ["Good"]
+    output = capsys.readouterr().out
+    assert "Skipping 1 site(s)" in output
+    assert "Newer" in output
+
+
+def test_local_entry_without_error_type_is_skipped(tmp_path, capsys):
+    entry = {key: value for key, value in GOOD.items() if key != "errorType"}
+    path = write_local_manifest(tmp_path, {"Good": GOOD, "Broken": entry})
+
+    loaded = SitesInformation(path, honor_exclusions=False)
+
+    assert loaded.site_name_list() == ["Good"]
+    assert "Broken" in capsys.readouterr().out
+
+
+def test_local_manifest_without_usable_entries_is_an_error(tmp_path):
+    path = write_local_manifest(tmp_path, {"Newer": {**GOOD, "errorType": "json_path"}})
+
+    with pytest.raises(ValueError, match="no entries"):
+        SitesInformation(path, honor_exclusions=False)

@@ -126,11 +126,13 @@ def _entry_problem(entry) -> Optional[str]:
     return None
 
 
-def _drop_unusable_entries(site_data):
+def _drop_unusable_entries(site_data, remote=True):
     """Return site_data without the entries this version cannot use.
 
     The live manifest can be newer than the installed version. An entry written
-    in a format this version does not know must not stop the whole run.
+    in a format this version does not know must not stop the whole run. A local
+    manifest can be written for a newer version or edited by hand, so it gets
+    the same check.
     """
     problems = {
         name: problem
@@ -141,9 +143,10 @@ def _drop_unusable_entries(site_data):
         shown = ", ".join(f"{name} ({problem})" for name, problem in list(problems.items())[:5])
         if len(problems) > 5:
             shown += f" and {len(problems) - 5} more"
+        hint = "Updating Sherlock may help." if remote else "Fix or remove those entries."
         print(
             f"Warning: Skipping {len(problems)} site(s) this version of Sherlock cannot check: "
-            f"{shown}. Updating Sherlock may help."
+            f"{shown}. {hint}"
         )
     usable = {name: entry for name, entry in site_data.items() if name not in problems}
     if problems and not usable.keys() - {"$schema"}:
@@ -266,7 +269,9 @@ class SitesInformation:
             # users from creating issue about false positives which has already been fixed or having outdated data
             data_file_path = MANIFEST_URL
 
+        using_remote_manifest = False
         if data_file_path.lower().startswith(("http://", "https://")):
+            using_remote_manifest = True
             try:
                 site_data = _load_manifest_url(data_file_path)
                 if isinstance(site_data, dict):
@@ -291,6 +296,13 @@ class SitesInformation:
             )
 
         site_data.pop('$schema', None)
+
+        if not using_remote_manifest:
+            # The downloaded manifest is checked as it arrives, but a local one
+            # was used as-is: an entry this version cannot check (for example
+            # one without errorType, or with a type added later) then crashed
+            # the whole run with a KeyError once the first query reached it.
+            site_data = _drop_unusable_entries(site_data, remote=False)
 
         if honor_exclusions:
             try:
