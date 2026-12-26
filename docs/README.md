@@ -57,7 +57,7 @@ To search for more than one user:
 sherlock user1 user2 user3
 ```
 
-Accounts found will be stored in an individual text file with the corresponding username (e.g ```user123.txt```).
+Results are printed to the terminal. Add `--txt` to also save the accounts found to a text file named after the username (e.g. `user123.txt`), or `--csv` / `--xlsx` for a spreadsheet.
 
 ```console
 $ sherlock --help
