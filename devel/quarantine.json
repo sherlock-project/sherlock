@@ -1,1 +1,62 @@
-{}
+{
+  "Apple Discussions": {
+    "reason": "false positive",
+    "issue": 3394,
+    "date": "2026-12-26",
+    "entry": {
+      "errorMsg": "Looking for something in Apple Support Communities?",
+      "errorType": "message",
+      "url": "https://discussions.apple.com/profile/{}",
+      "urlMain": "https://discussions.apple.com",
+      "username_claimed": "jason"
+    }
+  },
+  "Blogger": {
+    "reason": "false positive",
+    "issue": 3395,
+    "date": "2026-12-26",
+    "entry": {
+      "errorType": "status_code",
+      "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+      "url": "https://{}.blogspot.com",
+      "urlMain": "https://www.blogger.com/",
+      "username_claimed": "blue"
+    }
+  },
+  "Championat": {
+    "reason": "false positive",
+    "issue": 3396,
+    "date": "2026-12-26",
+    "entry": {
+      "errorType": "status_code",
+      "url": "https://www.championat.com/user/{}",
+      "urlMain": "https://www.championat.com/",
+      "username_claimed": "blue"
+    }
+  },
+  "Pychess": {
+    "reason": "false negative",
+    "issue": 3397,
+    "date": "2026-12-26",
+    "entry": {
+      "errorType": "message",
+      "errorMsg": "404",
+      "url": "https://www.pychess.org/@/{}",
+      "urlMain": "https://www.pychess.org",
+      "username_claimed": "gbtami"
+    }
+  },
+  "RocketTube": {
+    "reason": "false positive",
+    "issue": 3398,
+    "date": "2026-12-26",
+    "entry": {
+      "errorMsg": "OOPS! Houston, we have a problem",
+      "errorType": "message",
+      "isNSFW": true,
+      "url": "https://www.rockettube.com/{}",
+      "urlMain": "https://www.rockettube.com/",
+      "username_claimed": "Tatteddick5600"
+    }
+  }
+}
