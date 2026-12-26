@@ -805,9 +805,14 @@
     "username_claimed": "david"
   },
   "ChaturBate": {
-    "errorType": "status_code",
+    "errorMsg": "HTTP 404 - Page Not Found",
+    "errorType": [
+      "message",
+      "response_url"
+    ],
+    "errorUrl": "https://chaturbate.com/?next=/{}/",
     "isNSFW": true,
-    "url": "https://chaturbate.com/{}",
+    "url": "https://chaturbate.com/{}/",
     "urlMain": "https://chaturbate.com",
     "username_claimed": "cute18cute"
   },
