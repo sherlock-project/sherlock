@@ -48,6 +48,7 @@ from sherlock_project.result import QueryResult
 from sherlock_project.notify import QueryNotify
 from sherlock_project.notify import QueryNotifyPrint
 from sherlock_project.sites import SitesInformation
+from sherlock_project import waf
 from colorama import init, Fore, Style
 from argparse import ArgumentTypeError
 
@@ -281,6 +282,7 @@ def sherlock(
     dump_response: bool = False,
     proxy: Optional[str] = None,
     timeout: int = 60,
+    waf_matcher: Optional["waf.WafMatcher"] = None,
 ) -> dict[str, dict[str, str | QueryResult]]:
     """Run Sherlock Analysis.
 
@@ -296,6 +298,9 @@ def sherlock(
     proxy                  -- String indicating the proxy URL
     timeout                -- Time in seconds to wait before timing out request.
                               Default is 60 seconds.
+    waf_matcher            -- Fingerprints used to recognise a bot challenge
+                              page. Default is the set that ships with this
+                              version.
 
     Return Value:
     Dictionary containing results from report. Key of dictionary is the name
@@ -322,8 +327,28 @@ def sherlock(
         max_workers=max_workers, session=underlying_session
     ) as session:
         return _sherlock_queries(
-            username, site_data, query_notify, dump_response, proxy, timeout, session
+            username,
+            site_data,
+            query_notify,
+            dump_response,
+            proxy,
+            timeout,
+            session,
+            waf_matcher if waf_matcher is not None else waf.FINGERPRINTS,
         )
+
+
+def waf_overrides_for(site_name, net_info) -> "waf.SiteOverrides":
+    """Read a site's wafFingerprints entry, ignoring one that cannot be used.
+
+    A manifest that reaches this point has been checked when it was loaded, so
+    an unusable entry here means a caller built site_data by hand; the site is
+    still searched, with the shipped fingerprints.
+    """
+    try:
+        return waf.SiteOverrides.from_dict(net_info.get("wafFingerprints"))
+    except waf.FingerprintError:
+        return waf.SiteOverrides()
 
 
 def _sherlock_queries(
@@ -334,9 +359,18 @@ def _sherlock_queries(
     proxy: Optional[str],
     timeout: int,
     session: SherlockFuturesSession,
+    waf_matcher: "waf.WafMatcher",
 ) -> dict[str, dict[str, str | QueryResult]]:
     # Results from analysis of all sites
     results_total = {}
+
+    # A site's manifest entry can disable a fingerprint that misfires on it, or
+    # enable one that only it needs. The matcher is the same for every site, so
+    # the per-site view is built once and reused.
+    site_matchers = {
+        name: waf_matcher.for_site(name, waf_overrides_for(name, info))
+        for name, info in site_data.items()
+    }
     request_futures = {}
 
     head_fallbacks = {}
@@ -521,42 +555,21 @@ def _sherlock_queries(
         query_status = QueryStatus.UNKNOWN
         error_context = None
 
-        # As WAFs advance and evolve, they will occasionally block Sherlock and
-        # lead to false positives and negatives. Fingerprints should be added
-        # here to filter results that fail to bypass WAFs. Fingerprints should
-        # be highly targeted. Comment at the end of each fingerprint to
-        # indicate target and date fingerprinted.
-        WAFHitMsgs = [
-            r'.loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark', # 2024-05-13 Cloudflare
-            r'<span id="challenge-error-text">', # 2024-11-11 Cloudflare error page
-            r'AwsWafIntegration.forceRefreshToken', # 2024-11-11 Cloudfront (AWS)
-            r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:', # 2024-04-09 PerimeterX / Human Security
-            r'name="jsc_token"', # 2026-11-08 Reddit JS challenge page (#3183)
-            r"fetch('/validate-captcha', {", # 2026-11-17 DDoS-Guard captcha page, baby.ru (#3236)
-            r'Client does not have access rights to the content so server is rejecting to give proper response.', # 2026-11-10 DDoS-Guard 403 page, AniWorld (#3202)
-            r'SlardarWAF', # 2025-05-17 TikTok SlardarWAF / ByteDance (#2958)
-            r'<title>Client Challenge</title>', # 2026-11-10 bot challenge page served with HTTP 200, Houzz (#3224)
-            r'window.POW_CHALLENGE_DATA=', # 2026-12-21 proof-of-work page served with HTTP 202, Airliners and fixya
-            r'<h1>Just a moment...</h1>', # 2026-12-21 bot check page served with HTTP 200, Realmeye
-            r'<title>Security Verification</title>', # 2026-12-21 bot check page served with HTTP 200, Apple Developer
-            r'onload="onCaptchaScriptLoaded()"', # 2026-12-21 Yandex SmartCaptcha page served with HTTP 200, igromania
-        ]
-
-        WAFHitHeaders = {
-            "cf-mitigated": "challenge", # 2026-04-05 Cloudflare challenge header on HEAD/GET
-        }
+        # WAFs answer with a bot challenge instead of the page, which makes a
+        # real profile look free and a free name look claimed. The fingerprints
+        # live in resources/waf_fingerprints.json; see sherlock_project/waf.py.
+        waf_rule = (
+            site_matchers[social_network].match(r, social_network)
+            if error_text is None
+            else None
+        )
 
         if error_text is not None:
             error_context = error_text
 
-        elif any(hitMsg in r.text for hitMsg in WAFHitMsgs):
+        elif waf_rule is not None:
             query_status = QueryStatus.WAF
-
-        elif any(
-            (getattr(r, "headers", None) or {}).get(header_name, "").lower() == expected_value
-            for header_name, expected_value in WAFHitHeaders.items()
-        ):
-            query_status = QueryStatus.WAF
+            error_context = waf_rule.note or None
 
         else:
             if any(errtype not in ["message", "status_code", "response_url"] for errtype in error_type):
@@ -1022,6 +1035,15 @@ def main():
     )
 
     parser.add_argument(
+        "--waf-fingerprints",
+        metavar="FILE",
+        action="append",
+        dest="waf_fingerprints",
+        default=[],
+        help="Load WAF fingerprints from FILE, in the same format as the shipped file. A rule with the id of a shipped rule replaces it. Repeatable.",
+    )
+
+    parser.add_argument(
         "--ignore-exclusions",
         action="store_true",
         dest="ignore_exclusions",
@@ -1170,6 +1192,13 @@ def main():
     if not args.nsfw:
         sites.remove_nsfw_sites(do_not_remove=args.site_list)
 
+    # Fingerprints can be extended or corrected without editing the package.
+    try:
+        waf_matcher = waf.load_fingerprints(args.waf_fingerprints or None)
+    except waf.FingerprintError as error:
+        print(f"ERROR: {error}")
+        sys.exit(1)
+
     # Create original dictionary from SitesInformation() object.
     # Eventually, the rest of the code will be updated to use the new object
     # directly, but this will glue the two pieces together.
@@ -1221,6 +1250,7 @@ def main():
             dump_response=args.dump_response,
             proxy=args.proxy,
             timeout=args.timeout,
+            waf_matcher=waf_matcher,
         )
 
         # Sites that do not allow the username were never queried.

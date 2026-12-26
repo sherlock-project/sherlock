@@ -16,6 +16,15 @@
         "urlMain": { "type": "string" },
         "urlProbe": { "type": "string" },
         "username_claimed": { "type": "string" },
+        "wafFingerprints": {
+          "type": "object",
+          "description": "WAF fingerprints this site needs to disable or enable, by rule id. See sherlock_project/waf.py.",
+          "additionalProperties": false,
+          "properties": {
+            "disable": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "enable": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          }
+        },
         "regexCheck": { "type": "string" },
         "isNSFW": { "type": "boolean" },
         "headers": { "type": "object" },

@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "cloudflare-challenge-page",
+      "note": "Cloudflare challenge page, 2024-05-13",
+      "body_contains": [
+        ".loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark"
+      ]
+    },
+    {
+      "id": "cloudflare-error-page",
+      "note": "Cloudflare error page, 2024-11-11",
+      "body_contains": [
+        "<span id=\"challenge-error-text\">"
+      ]
+    },
+    {
+      "id": "cloudflare-mitigated-header",
+      "note": "Cloudflare challenge header on HEAD or GET, 2026-04-05",
+      "headers": {
+        "cf-mitigated": "challenge"
+      }
+    },
+    {
+      "id": "cloudfront-aws-waf",
+      "note": "Cloudfront (AWS) WAF integration, 2024-11-11",
+      "body_contains": [
+        "AwsWafIntegration.forceRefreshToken"
+      ]
+    },
+    {
+      "id": "perimeterx-human",
+      "note": "PerimeterX / Human Security, 2024-04-09",
+      "body_contains": [
+        "{return l.onPageView}}),Object.defineProperty(r,\"perimeterxIdentifiers\",{enumerable:"
+      ]
+    },
+    {
+      "id": "reddit-js-challenge",
+      "note": "Reddit JavaScript challenge page, 2026-11-08 (#3183)",
+      "body_contains": [
+        "name=\"jsc_token\""
+      ]
+    },
+    {
+      "id": "ddos-guard-captcha",
+      "note": "DDoS-Guard captcha page, baby.ru, 2026-11-17 (#3236)",
+      "body_contains": [
+        "fetch('/validate-captcha', {"
+      ]
+    },
+    {
+      "id": "ddos-guard-forbidden",
+      "note": "DDoS-Guard 403 page, AniWorld, 2026-11-10 (#3202)",
+      "body_contains": [
+        "Client does not have access rights to the content so server is rejecting to give proper response."
+      ]
+    },
+    {
+      "id": "bytedance-slardar",
+      "note": "TikTok SlardarWAF / ByteDance, 2025-05-17 (#2958)",
+      "body_contains": [
+        "SlardarWAF"
+      ]
+    },
+    {
+      "id": "generic-client-challenge",
+      "note": "Bot challenge page served with HTTP 200, Houzz, 2026-11-10 (#3224)",
+      "body_contains": [
+        "<title>Client Challenge</title>"
+      ]
+    },
+    {
+      "id": "proof-of-work-challenge",
+      "note": "Proof-of-work page served with HTTP 202, Airliners and fixya, 2026-12-21",
+      "body_contains": [
+        "window.POW_CHALLENGE_DATA="
+      ],
+      "statuses": [
+        202
+      ]
+    },
+    {
+      "id": "cloudflare-just-a-moment",
+      "note": "Bot check page served with HTTP 200, Realmeye, 2026-12-21",
+      "body_contains": [
+        "<h1>Just a moment...</h1>"
+      ]
+    },
+    {
+      "id": "apple-developer-verification",
+      "note": "Bot check page served with HTTP 200, Apple Developer, 2026-12-21",
+      "body_contains": [
+        "<title>Security Verification</title>"
+      ]
+    },
+    {
+      "id": "yandex-smartcaptcha",
+      "note": "Yandex SmartCaptcha page served with HTTP 200, igromania, 2026-12-21",
+      "body_contains": [
+        "onload=\"onCaptchaScriptLoaded()\""
+      ]
+    }
+  ]
+}
