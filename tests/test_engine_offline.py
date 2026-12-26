@@ -295,3 +295,15 @@ class TestResultFields:
         assert "TARGET NAME   : Fake" in out
         assert "profile page" in out
         assert "VERDICT       : Claimed" in out
+
+
+def test_response_text_is_the_response_text(fake_site):
+    """The result field is documented as text and was stored as bytes.
+
+    A message-type site reads the body, so the page is fetched with GET.
+    """
+    fake_site.route("/alice", status=200, body="profile page")
+
+    result = check(fake_site, errorType="message", errorMsg="not found")
+
+    assert result["response_text"] == "profile page"
