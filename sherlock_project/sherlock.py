@@ -1079,6 +1079,15 @@ def main():
         print("You can only use one of the output methods.")
         sys.exit(1)
 
+    # An empty value is falsy everywhere below, so the report was written
+    # under the default name in the current directory instead of failing.
+    if args.output is not None and not args.output.strip():
+        print("Error: --output needs a file name.")
+        sys.exit(1)
+    if args.folderoutput is not None and not args.folderoutput.strip():
+        print("Error: --folderoutput needs a folder name.")
+        sys.exit(1)
+
     # Expand any {?} wildcards up front, so that every username-based check
     # below (and the --output guard in particular) sees the real list of
     # usernames before any network request is made.
