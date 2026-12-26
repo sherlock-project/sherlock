@@ -814,11 +814,16 @@ def xlsx_safe(value):
 
 
 def xlsx_hyperlink(url):
-    """Build a HYPERLINK formula for a URL.
+    """Build a HYPERLINK formula for a URL, or plain text when there is none.
 
     Double quotes inside the URL (e.g. from an unusual username) would
     otherwise terminate the formula's string literal and corrupt the cell.
+    A site that rejected the username has no profile URL at all, and
+    =HYPERLINK("") is not a valid formula: the cell shows #VALUE! instead of
+    staying empty.
     """
+    if not url:
+        return ""
     safe_url = xlsx_safe(url).replace('"', '""')
     return f'=HYPERLINK("{safe_url}")'
 
