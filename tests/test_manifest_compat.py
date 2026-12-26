@@ -1,6 +1,7 @@
 """The live manifest can be newer than the installed version (#2613, #3334)."""
 import json
 import os
+import pathlib
 from unittest.mock import Mock
 
 import pytest
@@ -87,3 +88,11 @@ def test_every_bundled_entry_is_usable():
     manifest.pop("$schema")
     problems = {name: sites._entry_problem(entry) for name, entry in manifest.items()}
     assert {name: problem for name, problem in problems.items() if problem} == {}
+
+
+def test_accepts_a_pathlib_path():
+    path = pathlib.Path(sites.BUNDLED_MANIFEST_PATH)
+
+    loaded = SitesInformation(path, honor_exclusions=False)
+
+    assert "GitHub" in loaded.site_name_list()

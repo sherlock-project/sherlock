@@ -266,6 +266,10 @@ class SitesInformation:
             # users from creating issue about false positives which has already been fixed or having outdated data
             data_file_path = MANIFEST_URL
 
+        # Accept os.PathLike too: a caller embedding Sherlock passes a
+        # pathlib.Path, and .lower() on it raised AttributeError.
+        data_file_path = os.fspath(data_file_path)
+
         if data_file_path.lower().startswith(("http://", "https://")):
             try:
                 site_data = _load_manifest_url(data_file_path)
