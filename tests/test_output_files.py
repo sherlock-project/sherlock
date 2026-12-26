@@ -85,3 +85,20 @@ def test_output_refused_with_multiple_formats(stubbed_env, capsys, formats):
     assert exit_info.value.code == 1
     assert "single output format" in capsys.readouterr().out
     assert not Path("out").exists()
+
+
+def test_folderoutput_alone_writes_the_text_report(stubbed_env, tmp_path):
+    """--folderoutput names the folder for the text report, so it has to write
+    one; it used to be accepted and produce no file at all."""
+    stubbed_env("--local", "-fo", "reports", "blue")
+
+    report = tmp_path / "reports" / "blue.txt"
+    assert report.exists()
+    assert "https://example.com/blue" in report.read_text(encoding="utf-8")
+
+
+def test_folderoutput_with_a_format_flag_writes_only_that_format(stubbed_env, tmp_path):
+    stubbed_env("--local", "-fo", "reports", "--csv", "blue")
+
+    written = sorted(path.name for path in (tmp_path / "reports").iterdir())
+    assert written == ["blue.csv"]

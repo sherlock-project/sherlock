@@ -1242,8 +1242,13 @@ def main():
 
         # --output on its own (no format flag) keeps its historical meaning of
         # "write the text report to this file".
+        # --output and --folderoutput both name a place for the text report.
+        # Asking for a folder on its own used to write nothing at all, while
+        # --output on its own wrote the report.
         write_txt = args.output_txt or (
-            args.output is not None and not args.csv and not args.xlsx
+            (args.output is not None or args.folderoutput is not None)
+            and not args.csv
+            and not args.xlsx
         )
 
         for extension, enabled, writer in (
