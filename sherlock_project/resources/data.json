@@ -1349,6 +1349,9 @@
   "GNOME VCS": {
     "errorMsg": "<title>Sign in",
     "errorType": "message",
+    "headers": {
+      "User-Agent": "Sherlock (https://github.com/sherlock-project/sherlock)"
+    },
     "regexCheck": "^(?!-)[a-zA-Z0-9_.-]{2,255}(?<!\\.)$",
     "url": "https://gitlab.gnome.org/{}",
     "urlMain": "https://gitlab.gnome.org/",
