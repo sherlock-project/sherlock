@@ -320,13 +320,6 @@
     "urlMain": "https://open.kakao.com/",
     "username_claimed": "john"
   },
-  "Apple Discussions": {
-    "errorMsg": "Looking for something in Apple Support Communities?",
-    "errorType": "message",
-    "url": "https://discussions.apple.com/profile/{}",
-    "urlMain": "https://discussions.apple.com",
-    "username_claimed": "jason"
-  },
   "Kakao Story Account": {
     "errorMsg": [
       "\"error\":\"profile_not_found\"",
@@ -636,13 +629,6 @@
     "urlMain": "https://blitztactics.com/",
     "username_claimed": "Lance5500"
   },
-  "Blogger": {
-    "errorType": "status_code",
-    "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
-    "url": "https://{}.blogspot.com",
-    "urlMain": "https://www.blogger.com/",
-    "username_claimed": "blue"
-  },
   "Bluesky": {
     "errorType": "status_code",
     "url": "https://bsky.app/profile/{}.bsky.social",
@@ -783,12 +769,6 @@
     "url": "https://cash.app/${}",
     "urlMain": "https://cash.app",
     "username_claimed": "hotdiggitydog"
-  },
-  "Championat": {
-    "errorType": "status_code",
-    "url": "https://www.championat.com/user/{}",
-    "urlMain": "https://www.championat.com/",
-    "username_claimed": "blue"
   },
   "Chaos": {
     "errorType": "status_code",
@@ -2477,13 +2457,6 @@
     "urlMain": "https://programming.dev",
     "username_claimed": "pylapp"
   },
-  "Pychess": {
-    "errorType": "message",
-    "errorMsg": "404",
-    "url": "https://www.pychess.org/@/{}",
-    "urlMain": "https://www.pychess.org",
-    "username_claimed": "gbtami"
-  },
   "PromoDJ": {
     "errorType": "status_code",
     "url": "https://promodj.com/{}",
@@ -2605,14 +2578,6 @@
     "url": "https://www.roblox.com/user.aspx?username={}",
     "urlMain": "https://www.roblox.com/",
     "username_claimed": "bluewolfekiller"
-  },
-  "RocketTube": {
-    "errorMsg": "OOPS! Houston, we have a problem",
-    "errorType": "message",
-    "isNSFW": true,
-    "url": "https://www.rockettube.com/{}",
-    "urlMain": "https://www.rockettube.com/",
-    "username_claimed": "Tatteddick5600"
   },
   "RoyalCams": {
     "errorType": "status_code",
