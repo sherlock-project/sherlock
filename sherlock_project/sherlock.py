@@ -170,6 +170,16 @@ def interpolate_string(input_object, username):
     return input_object
 
 
+WINDOWS_DEVICE_NAMES = {
+    "CON",
+    "PRN",
+    "AUX",
+    "NUL",
+    *(f"COM{number}" for number in range(1, 10)),
+    *(f"LPT{number}" for number in range(1, 10)),
+}
+
+
 def safe_result_filename(username: str) -> str:
     """Reduce a username to a single, safe filename component.
 
@@ -182,8 +192,15 @@ def safe_result_filename(username: str) -> str:
     Raises ValueError if nothing usable remains (e.g. "..", "." or "a/").
     """
     filename = username.replace("\\", "/").split("/")[-1].replace(":", "_")
+    # Windows ignores a trailing dot or space, so "alice." is written as
+    # "alice" and "alice " as "alice".
+    filename = filename.rstrip(" .")
     if filename in ("", ".", "..") or "\x00" in filename:
         raise ValueError(f"username {username!r} cannot be used to name a result file")
+    # CON, PRN, AUX, NUL, COM1-9 and LPT1-9 name devices, not files, with or
+    # without an extension: open() fails with OSError on Windows.
+    if filename.split(".")[0].upper() in WINDOWS_DEVICE_NAMES:
+        filename = f"_{filename}"
     return filename
 
 

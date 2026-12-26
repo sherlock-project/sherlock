@@ -223,3 +223,25 @@ def test_sigint_handler_exits_immediately(monkeypatch):
 def test_message_site_rate_limited_is_unknown_not_claimed():
     status = sherlock_mod.check_message_query_status("Rate limit exceeded", "[]", 429)
     assert status is QueryStatus.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "username,expected",
+    [
+        ("CON", "_CON"),
+        ("con.txt", "_con.txt"),
+        ("COM1", "_COM1"),
+        ("lpt9", "_lpt9"),
+        ("alice.", "alice"),
+        ("alice ", "alice"),
+    ],
+)
+def test_result_filename_is_safe_on_windows(username, expected):
+    """Windows drops a trailing dot or space, and a device name addresses a
+    device instead of a file, so open() fails there."""
+    assert sherlock_mod.safe_result_filename(username) == expected
+
+
+def test_result_filename_of_only_dots_is_refused():
+    with pytest.raises(ValueError):
+        sherlock_mod.safe_result_filename("...")
