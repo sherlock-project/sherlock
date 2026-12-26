@@ -110,3 +110,18 @@ def test_claimed_usernames_match_regex_check(sites_info):
 @pytest.mark.parametrize("site, username", [("Chatujme.cz", "john10"), ("SmugMug", "photo1")])
 def test_regex_check_allows_digits(sites_info, site, username):
     assert re.search(sites_info[site]["regexCheck"], username)
+
+
+@pytest.mark.parametrize("site, username", [
+    ("Audiojungle", "pro-sound"),
+    ("DEV Community", "007"),
+    ("DeviantArt", "3d-art"),
+    ("Dribbble", "99designs"),
+    ("Flipboard", "HarvardBusinessReview"),
+    ("Genius (Artists)", "Jay-z"),
+    ("Genius (Artists)", "U2"),
+    ("LiveJournal", "365"),
+    ("WordPress", "3dprinting"),
+])
+def test_regex_check_allows_existing_accounts(sites_info, site, username):
+    assert re.search(sites_info[site]["regexCheck"], username)
