@@ -32,6 +32,12 @@
     "urlMain": "https://www.1337x.to/",
     "username_claimed": "FitGirl"
   },
+  "Cnblogs": {
+    "errorType": "status_code",
+    "url": "https://www.cnblogs.com/{}/",
+    "urlMain": "https://www.cnblogs.com/",
+    "username_claimed": "dudu"
+  },
   "23HQ": {
     "errorType": "status_code",
     "url": "https://www.23hq.com/{}",
@@ -123,11 +129,24 @@
   "urlMain": "https://rive.app/",
   "username_claimed": "blue"
   },
+  "LOFTER": {
+    "errorType": "status_code",
+    "url": "https://www.lofter.com/front/blog/home-page/{}",
+    "urlMain": "https://www.lofter.com/",
+    "username_claimed": "laofanqie"
+  },
   "7Cups": {
     "errorType": "status_code",
     "url": "https://www.7cups.com/@{}",
     "urlMain": "https://www.7cups.com/",
     "username_claimed": "blue"
+  },
+  "NGA": {
+    "errorMsg": "找不到用户",
+    "errorType": "message",
+    "url": "https://bbs.nga.cn/nuke.php?func=ucp&username={}",
+    "urlMain": "https://bbs.nga.cn/",
+    "username_claimed": "laofanqie"
   },
   "9GAG": {
     "errorType": "status_code",
@@ -3783,6 +3802,12 @@
     "urlMain": "https://xhamster.com",
     "urlProbe": "https://xhamster.com/users/{}?old_browser=true",
     "username_claimed": "blue"
+  },
+  "Yuque": {
+    "errorType": "status_code",
+    "url": "https://www.yuque.com/{}",
+    "urlMain": "https://www.yuque.com/",
+    "username_claimed": "yuque"
   },
   "znanylekarz.pl": {
     "errorType": "status_code",
