@@ -19,11 +19,11 @@ EXCLUSIONS_URL = "https://raw.githubusercontent.com/sherlock-project/sherlock/re
 BUNDLED_MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "resources", "data.json")
 
 
-def _load_manifest_url(data_file_path):
+def _load_manifest_url(data_file_path, timeout=30):
     """Download and parse a manifest from a URL."""
     # Reference is to a URL.
     try:
-        response = requests.get(url=data_file_path, timeout=30)
+        response = requests.get(url=data_file_path, timeout=timeout)
     except Exception as error:
         raise FileNotFoundError(
             f"Problem while attempting to access data file URL '{data_file_path}':  {error}"
@@ -222,6 +222,7 @@ class SitesInformation:
             data_file_path: Optional[str] = None,
             honor_exclusions: bool = True,
             do_not_exclude: list[str] | None = None,
+            timeout: Optional[float] = None,
         ):
         """Create Sites Information Object.
 
@@ -252,6 +253,10 @@ class SitesInformation:
                                   If this option is not specified, then a
                                   default site list will be used.
 
+        timeout                -- Seconds to wait for the manifest and the
+                                  exclusions download. None keeps the
+                                  built-in limits.
+
         Return Value:
         Nothing.
         """
@@ -268,7 +273,9 @@ class SitesInformation:
 
         if data_file_path.lower().startswith(("http://", "https://")):
             try:
-                site_data = _load_manifest_url(data_file_path)
+                site_data = _load_manifest_url(
+                    data_file_path, timeout=30 if timeout is None else timeout
+                )
                 if isinstance(site_data, dict):
                     site_data = _drop_unusable_entries(site_data)
             except (FileNotFoundError, ValueError) as error:
@@ -294,7 +301,9 @@ class SitesInformation:
 
         if honor_exclusions:
             try:
-                response = requests.get(url=EXCLUSIONS_URL, timeout=10)
+                response = requests.get(
+                    url=EXCLUSIONS_URL, timeout=10 if timeout is None else timeout
+                )
                 if response.status_code == 200:
                     exclusions = response.text.splitlines()
                     exclusions = [exclusion.strip() for exclusion in exclusions]

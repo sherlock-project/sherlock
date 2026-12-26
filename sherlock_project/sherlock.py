@@ -1132,6 +1132,7 @@ def main():
             sites = SitesInformation(
                 os.path.join(os.path.dirname(__file__), "resources/data.json"),
                 honor_exclusions=False,
+                timeout=args.timeout,
             )
         else:
             json_file_location = args.json_file
@@ -1162,6 +1163,7 @@ def main():
                 data_file_path=json_file_location,
                 honor_exclusions=not args.ignore_exclusions,
                 do_not_exclude=args.site_list,
+                timeout=args.timeout,
             )
     except Exception as error:
         print(f"ERROR:  {error}")
