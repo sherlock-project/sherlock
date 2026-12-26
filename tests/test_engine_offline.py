@@ -295,3 +295,29 @@ class TestResultFields:
         assert "TARGET NAME   : Fake" in out
         assert "profile page" in out
         assert "VERDICT       : Claimed" in out
+
+
+def test_dump_response_shows_the_request_error(fake_site, capsys):
+    """--dump-response labelled the manifest's not-found marker "ERROR TEXT"
+    and threw the exception the request actually raised away."""
+    base = fake_site.base
+    info = {
+        "url": base + "/{}",
+        "urlMain": base,
+        "errorType": "status_code",
+        "errorMsg": "not found",
+    }
+    fake_site.close()
+
+    sherlock(
+        username="alice",
+        site_data={"Fake": info},
+        query_notify=QueryNotify(),
+        dump_response=True,
+        timeout=1,
+    )
+
+    output = capsys.readouterr().out
+    assert "NOT-FOUND MSG : not found" in output
+    assert "ERROR TEXT    :" in output
+    assert "ERROR TEXT    : not found" not in output
