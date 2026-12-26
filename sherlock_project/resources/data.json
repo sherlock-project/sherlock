@@ -2478,8 +2478,8 @@
     "username_claimed": "pylapp"
   },
   "Pychess": {
-    "errorType": "message",
-    "errorMsg": "404",
+    "errorType": "status_code",
+    "request_method": "GET",
     "url": "https://www.pychess.org/@/{}",
     "urlMain": "https://www.pychess.org",
     "username_claimed": "gbtami"
