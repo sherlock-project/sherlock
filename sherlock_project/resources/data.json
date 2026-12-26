@@ -637,8 +637,11 @@
     "username_claimed": "Lance5500"
   },
   "Blogger": {
+    "__comment__": "GET (not HEAD) plus errorCode 204: HEAD returns 204 for both claimed and unclaimed blogs from some networks, which reported random usernames as claimed (#3395)",
+    "errorCode": 204,
     "errorType": "status_code",
     "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "request_method": "GET",
     "url": "https://{}.blogspot.com",
     "urlMain": "https://www.blogger.com/",
     "username_claimed": "blue"
