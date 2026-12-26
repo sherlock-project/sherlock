@@ -19,7 +19,14 @@ def test_run_cli_uses_current_interpreter_and_preserves_quoted_arguments(monkeyp
     assert Interactives.run_cli('--site "Some Site" --version') == "Sherlock output\n"
     assert len(calls) == 1
     command, options = calls[0]
-    assert command == [interpreter, "-m", "sherlock_project", "--site", "Some Site", "--version"]
+    assert command == [
+        interpreter,
+        "-m",
+        "sherlock_project",
+        "--site",
+        "Some Site",
+        "--version",
+    ]
     assert options["stderr"] == subprocess.STDOUT
     assert options["text"] is True
     assert options["encoding"] == "utf-8"

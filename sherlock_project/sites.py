@@ -3,6 +3,7 @@
 This module supports storing information about websites.
 This is the raw data that will be used to search for usernames.
 """
+
 from __future__ import annotations
 
 import json
@@ -16,7 +17,9 @@ from typing import Optional
 MANIFEST_URL = "https://data.sherlockproject.xyz"
 EXCLUSIONS_URL = "https://raw.githubusercontent.com/sherlock-project/sherlock/refs/heads/exclusions/false_positive_exclusions.txt"
 
-BUNDLED_MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "resources", "data.json")
+BUNDLED_MANIFEST_PATH = os.path.join(
+    os.path.dirname(__file__), "resources", "data.json"
+)
 
 
 def _load_manifest_url(data_file_path):
@@ -63,9 +66,9 @@ def _load_manifest_file(data_file_path):
                 )
 
     except FileNotFoundError:
-        raise FileNotFoundError(f"Problem while attempting to access "
-                                f"data file '{data_file_path}'."
-                                )
+        raise FileNotFoundError(
+            f"Problem while attempting to access data file '{data_file_path}'."
+        )
 
     return site_data
 
@@ -98,19 +101,27 @@ def _entry_problem(entry) -> Optional[str]:
     error_msg = entry.get("errorMsg")
     if "message" in error_types and not (
         isinstance(error_msg, str)
-        or (isinstance(error_msg, list) and error_msg and all(isinstance(m, str) for m in error_msg))
+        or (
+            isinstance(error_msg, list)
+            and error_msg
+            and all(isinstance(m, str) for m in error_msg)
+        )
     ):
         return "missing or invalid errorMsg"
 
     error_code = entry.get("errorCode")
     if error_code is not None and not (
         isinstance(error_code, int)
-        or (isinstance(error_code, list) and all(isinstance(c, int) for c in error_code))
+        or (
+            isinstance(error_code, list) and all(isinstance(c, int) for c in error_code)
+        )
     ):
         return "invalid errorCode"
 
     method = entry.get("request_method")
-    if method is not None and (not isinstance(method, str) or method not in SUPPORTED_REQUEST_METHODS):
+    if method is not None and (
+        not isinstance(method, str) or method not in SUPPORTED_REQUEST_METHODS
+    ):
         return f"unknown request_method {method!r}"
 
     if not isinstance(entry.get("urlProbe", ""), str):
@@ -138,7 +149,9 @@ def _drop_unusable_entries(site_data):
         if name != "$schema" and (problem := _entry_problem(entry)) is not None
     }
     if problems:
-        shown = ", ".join(f"{name} ({problem})" for name, problem in list(problems.items())[:5])
+        shown = ", ".join(
+            f"{name} ({problem})" for name, problem in list(problems.items())[:5]
+        )
         if len(problems) > 5:
             shown += f" and {len(problems) - 5} more"
         print(
@@ -147,13 +160,23 @@ def _drop_unusable_entries(site_data):
         )
     usable = {name: entry for name, entry in site_data.items() if name not in problems}
     if problems and not usable.keys() - {"$schema"}:
-        raise ValueError("The site list has no entries this version of Sherlock can use.")
+        raise ValueError(
+            "The site list has no entries this version of Sherlock can use."
+        )
     return usable
 
 
 class SiteInformation:
-    def __init__(self, name, url_home, url_username_format, username_claimed,
-                information, is_nsfw, username_unclaimed=None):
+    def __init__(
+        self,
+        name,
+        url_home,
+        url_username_format,
+        username_claimed,
+        information,
+        is_nsfw,
+        username_unclaimed=None,
+    ):
         """Create Site Information Object.
 
         Contains information about a specific website.
@@ -197,11 +220,12 @@ class SiteInformation:
 
         self.username_claimed = username_claimed
         self.username_unclaimed = (
-            username_unclaimed if username_unclaimed is not None else secrets.token_urlsafe(32)
+            username_unclaimed
+            if username_unclaimed is not None
+            else secrets.token_urlsafe(32)
         )
         self.information = information
         self.is_nsfw = is_nsfw
-
 
     def __str__(self):
         """Convert Object To String.
@@ -218,11 +242,11 @@ class SiteInformation:
 
 class SitesInformation:
     def __init__(
-            self,
-            data_file_path: Optional[str] = None,
-            honor_exclusions: bool = True,
-            do_not_exclude: list[str] | None = None,
-        ):
+        self,
+        data_file_path: Optional[str] = None,
+        honor_exclusions: bool = True,
+        do_not_exclude: list[str] | None = None,
+    ):
         """Create Sites Information Object.
 
         Contains information about all supported websites.
@@ -279,7 +303,9 @@ class SitesInformation:
                 # Fall back to the manifest bundled with this release rather
                 # than refusing to run at all (#2924).
                 print(f"Warning: {error}")
-                print("Warning: Falling back to the site list bundled with this version of Sherlock.")
+                print(
+                    "Warning: Falling back to the site list bundled with this version of Sherlock."
+                )
                 data_file_path = BUNDLED_MANIFEST_PATH
                 site_data = _load_manifest_file(data_file_path)
         else:
@@ -290,7 +316,7 @@ class SitesInformation:
                 f"Problem parsing json contents at '{data_file_path}': expected a JSON object."
             )
 
-        site_data.pop('$schema', None)
+        site_data.pop("$schema", None)
 
         if honor_exclusions:
             try:
@@ -313,7 +339,9 @@ class SitesInformation:
                 else:
                     # A non-200 response (e.g. 403/404/503) does not raise,
                     # so warn here just like the except below does.
-                    print("Warning: Could not load exclusions, continuing without them.")
+                    print(
+                        "Warning: Could not load exclusions, continuing without them."
+                    )
                     honor_exclusions = False
 
             except Exception:
@@ -326,23 +354,22 @@ class SitesInformation:
         # Add all site information from the json file to internal site list.
         for site_name in site_data:
             try:
-
-                self.sites[site_name] = \
-                    SiteInformation(site_name,
-                                    site_data[site_name]["urlMain"],
-                                    site_data[site_name]["url"],
-                                    site_data[site_name]["username_claimed"],
-                                    site_data[site_name],
-                                    site_data[site_name].get("isNSFW",False)
-
-                                    )
+                self.sites[site_name] = SiteInformation(
+                    site_name,
+                    site_data[site_name]["urlMain"],
+                    site_data[site_name]["url"],
+                    site_data[site_name]["username_claimed"],
+                    site_data[site_name],
+                    site_data[site_name].get("isNSFW", False),
+                )
             except KeyError as error:
                 raise ValueError(
                     f"Problem parsing json contents at '{data_file_path}':  Missing attribute {error}."
                 )
             except TypeError:
-                print(f"Encountered TypeError parsing json contents for target '{site_name}' at {data_file_path}\nSkipping target.\n")
-
+                print(
+                    f"Encountered TypeError parsing json contents for target '{site_name}' at {data_file_path}\nSkipping target.\n"
+                )
 
     def remove_nsfw_sites(self, do_not_remove: list | None = None):
         """
@@ -362,7 +389,7 @@ class SitesInformation:
             if self.sites[site].is_nsfw and site.casefold() not in do_not_remove:
                 continue
             sites[site] = self.sites[site]
-        self.sites =  sites
+        self.sites = sites
 
     def site_name_list(self):
         """Get Site Name List.

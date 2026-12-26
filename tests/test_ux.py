@@ -12,34 +12,43 @@ from sherlock_project.notify import QueryNotify
 from sherlock_project.sites import SiteInformation
 from sherlock_project.result import QueryResult, QueryStatus
 
+
 def test_remove_nsfw(sites_obj):
-    nsfw_target: str = 'Xvideos'
+    nsfw_target: str = "Xvideos"
     assert nsfw_target in {site.name: site.information for site in sites_obj}
     sites_obj.remove_nsfw_sites()
     assert nsfw_target not in {site.name: site.information for site in sites_obj}
 
 
 # Parametrized sites should *not* include Motherless, which is acting as the control
-@pytest.mark.parametrize('nsfwsites', [
-    ['Xvideos'],
-    ['Xvideos', 'Erome'],
-])
+@pytest.mark.parametrize(
+    "nsfwsites",
+    [
+        ["Xvideos"],
+        ["Xvideos", "Erome"],
+    ],
+)
 def test_nsfw_explicit_selection(sites_obj, nsfwsites):
     for site in nsfwsites:
         assert site in {site.name: site.information for site in sites_obj}
     sites_obj.remove_nsfw_sites(do_not_remove=nsfwsites)
     for site in nsfwsites:
         assert site in {site.name: site.information for site in sites_obj}
-        assert 'Motherless' not in {site.name: site.information for site in sites_obj}
+        assert "Motherless" not in {site.name: site.information for site in sites_obj}
+
 
 def test_wildcard_username_expansion():
-    assert sherlock.check_for_parameter('test{?}test') is True
-    assert sherlock.check_for_parameter('test{.}test') is False
-    assert sherlock.check_for_parameter('test{}test') is False
-    assert sherlock.check_for_parameter('testtest') is False
-    assert sherlock.check_for_parameter('test{?test') is False
-    assert sherlock.check_for_parameter('test?}test') is False
-    assert sherlock.multiple_usernames('test{?}test') == ["test_test" , "test-test" , "test.test"]
+    assert sherlock.check_for_parameter("test{?}test") is True
+    assert sherlock.check_for_parameter("test{.}test") is False
+    assert sherlock.check_for_parameter("test{}test") is False
+    assert sherlock.check_for_parameter("testtest") is False
+    assert sherlock.check_for_parameter("test{?test") is False
+    assert sherlock.check_for_parameter("test?}test") is False
+    assert sherlock.multiple_usernames("test{?}test") == [
+        "test_test",
+        "test-test",
+        "test.test",
+    ]
 
 
 def test_site_information_preserves_explicit_unclaimed_username():
@@ -106,58 +115,88 @@ def test_sherlock_does_not_mutate_input_site_data(monkeypatch):
     assert site_data == original_site_data
 
 
-@pytest.mark.parametrize('cliargs', [
-    '',
-    '--site urghrtuight --egiotr',
-    '--',
-])
+@pytest.mark.parametrize(
+    "cliargs",
+    [
+        "",
+        "--site urghrtuight --egiotr",
+        "--",
+    ],
+)
 def test_no_usernames_provided(cliargs):
-    with pytest.raises(InteractivesSubprocessError, match=r"error: the following arguments are required: USERNAMES"):
+    with pytest.raises(
+        InteractivesSubprocessError,
+        match=r"error: the following arguments are required: USERNAMES",
+    ):
         Interactives.run_cli(cliargs)
 
+
 def test_all_queries_failed_warning():
-    out = Interactives.run_cli("--timeout 1 --site GitHub --proxy socks5://127.0.0.1:9 fakeuser987654")
+    out = Interactives.run_cli(
+        "--timeout 1 --site GitHub --proxy socks5://127.0.0.1:9 fakeuser987654"
+    )
     assert "Warning: all 1 site queries failed" in out
+
 
 def test_timeout_check_rejects_nonfinite_values():
     with pytest.raises(ArgumentTypeError):
-        sherlock.timeout_check('inf')
+        sherlock.timeout_check("inf")
     with pytest.raises(ArgumentTypeError):
-        sherlock.timeout_check('nan')
+        sherlock.timeout_check("nan")
 
 
 def test_timeout_check_accepts_finite_positive_values():
-    assert sherlock.timeout_check('1e5') == 100000.0
+    assert sherlock.timeout_check("1e5") == 100000.0
+
 
 @pytest.fixture()
 def offline_sherlock_main(monkeypatch):
     """Stub out sherlock() and all network access so main() runs fully offline"""
+
     def fake(username, site_data, query_notify, **kw):
-        return {'Example': {
-            'url_main': 'https://example.com',
-            'url_user': f'https://example.com/{username}',
-            'status': QueryResult(username, 'Example', f'https://example.com/{username}', QueryStatus.CLAIMED),
-            'http_status': 200,
-            'response_text': b'',
-        }}
+        return {
+            "Example": {
+                "url_main": "https://example.com",
+                "url_user": f"https://example.com/{username}",
+                "status": QueryResult(
+                    username,
+                    "Example",
+                    f"https://example.com/{username}",
+                    QueryStatus.CLAIMED,
+                ),
+                "http_status": 200,
+                "response_text": b"",
+            }
+        }
 
-    monkeypatch.setattr(sherlock, 'sherlock', fake)
-    monkeypatch.setattr(sherlock.requests, 'get', lambda *a, **kw: (_ for _ in ()).throw(RuntimeError('offline')))
+    monkeypatch.setattr(sherlock, "sherlock", fake)
+    monkeypatch.setattr(
+        sherlock.requests,
+        "get",
+        lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("offline")),
+    )
 
 
-def test_output_single_username_enforced_after_wildcard_expansion(tmp_path, monkeypatch, offline_sherlock_main):
-    output_file = tmp_path / 'results.txt'
-    monkeypatch.setattr('sys.argv', [
-        'sherlock',
-        '--local',
-        '--txt',
-        '--output', str(output_file),
-        'user{?}',
-    ])
+def test_output_single_username_enforced_after_wildcard_expansion(
+    tmp_path, monkeypatch, offline_sherlock_main
+):
+    output_file = tmp_path / "results.txt"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "sherlock",
+            "--local",
+            "--txt",
+            "--output",
+            str(output_file),
+            "user{?}",
+        ],
+    )
     with pytest.raises(SystemExit) as excinfo:
         sherlock.main()
     assert excinfo.value.code == 1
     assert not output_file.exists()
+
 
 @pytest.mark.parametrize(
     "manifest",
@@ -183,7 +222,8 @@ def test_no_sites_available(tmp_path, monkeypatch, capsys, manifest):
     monkeypatch.setattr(sherlock.requests, "get", lambda *args, **kwargs: release)
     monkeypatch.setattr(sherlock.signal, "signal", lambda *args: None)
     monkeypatch.setattr(
-        sys, "argv",
+        sys,
+        "argv",
         ["sherlock", "--json", str(manifest_path), "--ignore-exclusions", "example"],
     )
 
@@ -192,12 +232,19 @@ def test_no_sites_available(tmp_path, monkeypatch, capsys, manifest):
 
     assert error.value.code == 1
     assert "No sites available to search" in capsys.readouterr().out
-@pytest.mark.parametrize('cliargs', [
-    '--timeout abc testuser',
-    '--timeout not-a-number testuser',
-])
+
+
+@pytest.mark.parametrize(
+    "cliargs",
+    [
+        "--timeout abc testuser",
+        "--timeout not-a-number testuser",
+    ],
+)
 def test_invalid_timeout_reports_argparse_error(cliargs):
-    with pytest.raises(InteractivesSubprocessError, match=r"argument --timeout: Invalid timeout value"):
+    with pytest.raises(
+        InteractivesSubprocessError, match=r"argument --timeout: Invalid timeout value"
+    ):
         Interactives.run_cli(cliargs)
 
 
@@ -214,7 +261,10 @@ def test_merge_usernames_keeps_order_and_drops_repeats():
 def test_input_file_with_no_usernames_is_an_error(tmp_path):
     names = tmp_path / "names.txt"
     names.write_text("# only a comment\n", encoding="utf-8")
-    with pytest.raises(InteractivesSubprocessError, match=r"error: the following arguments are required: USERNAMES"):
+    with pytest.raises(
+        InteractivesSubprocessError,
+        match=r"error: the following arguments are required: USERNAMES",
+    ):
         Interactives.run_cli(["--input-file", str(names)])
 
 
@@ -224,5 +274,7 @@ def test_missing_input_file_is_reported():
 
 
 def test_unrecognized_arguments_are_still_rejected():
-    with pytest.raises(InteractivesSubprocessError, match=r"error: unrecognized arguments: --bogus"):
+    with pytest.raises(
+        InteractivesSubprocessError, match=r"error: unrecognized arguments: --bogus"
+    ):
         Interactives.run_cli("someuser --bogus")

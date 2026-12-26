@@ -59,7 +59,12 @@ class FakeSite:
         self.server.server_close()
 
     def route(self, path, status=200, body="", headers=None, delay=0):
-        self.routes[path] = {"status": status, "body": body, "headers": headers or {}, "delay": delay}
+        self.routes[path] = {
+            "status": status,
+            "body": body,
+            "headers": headers or {},
+            "delay": delay,
+        }
 
 
 @pytest.fixture()
@@ -69,9 +74,15 @@ def fake_site():
     site.close()
 
 
-def check(fake_site, username="alice", dump_response=False, proxy=None, timeout=5, **site_info):
+def check(
+    fake_site, username="alice", dump_response=False, proxy=None, timeout=5, **site_info
+):
     """Run one site through sherlock() and return its result dict."""
-    info = {"url": fake_site.base + "/{}", "urlMain": fake_site.base, "errorType": "status_code"}
+    info = {
+        "url": fake_site.base + "/{}",
+        "urlMain": fake_site.base,
+        "errorType": "status_code",
+    }
     info.update(copy.deepcopy(site_info))
     results = sherlock(
         username=username,
@@ -119,11 +130,17 @@ class TestStatusCode:
 class TestMessage:
     def test_missing_message_is_claimed(self, fake_site):
         fake_site.route("/alice", 200, body="profile page")
-        assert status_of(fake_site, errorType="message", errorMsg="no such user") is QueryStatus.CLAIMED
+        assert (
+            status_of(fake_site, errorType="message", errorMsg="no such user")
+            is QueryStatus.CLAIMED
+        )
 
     def test_error_message_is_available(self, fake_site):
         fake_site.route("/alice", 200, body="<h1>no such user</h1>")
-        assert status_of(fake_site, errorType="message", errorMsg="no such user") is QueryStatus.AVAILABLE
+        assert (
+            status_of(fake_site, errorType="message", errorMsg="no such user")
+            is QueryStatus.AVAILABLE
+        )
 
     @pytest.mark.parametrize(
         "body,expected",
@@ -136,7 +153,11 @@ class TestMessage:
     def test_error_message_list(self, fake_site, body, expected):
         fake_site.route("/alice", 200, body=body)
         assert (
-            status_of(fake_site, errorType="message", errorMsg=["Not Found", "User does not exist"])
+            status_of(
+                fake_site,
+                errorType="message",
+                errorMsg=["Not Found", "User does not exist"],
+            )
             is expected
         )
 
@@ -150,29 +171,44 @@ class TestResponseUrl:
     def test_redirects_are_not_followed(self, fake_site):
         fake_site.route("/alice", 302, headers={"Location": "/missing"})
         fake_site.route("/missing", 200, body="home")
-        result = check(fake_site, errorType="response_url", errorUrl=fake_site.base + "/missing")
+        result = check(
+            fake_site, errorType="response_url", errorUrl=fake_site.base + "/missing"
+        )
         assert result["status"].status is QueryStatus.AVAILABLE
         assert [r["path"] for r in fake_site.requests] == ["/alice"]
 
     def test_2xx_is_claimed(self, fake_site):
         fake_site.route("/alice", 200, body="profile")
-        assert status_of(fake_site, errorType="response_url", errorUrl=fake_site.base + "/missing") is QueryStatus.CLAIMED
+        assert (
+            status_of(
+                fake_site,
+                errorType="response_url",
+                errorUrl=fake_site.base + "/missing",
+            )
+            is QueryStatus.CLAIMED
+        )
 
 
 class TestCombinedErrorTypes:
     def test_message_and_status_code_both_must_agree_on_claimed(self, fake_site):
         fake_site.route("/alice", 200, body="profile page")
-        status = status_of(fake_site, errorType=["message", "status_code"], errorMsg="no such user")
+        status = status_of(
+            fake_site, errorType=["message", "status_code"], errorMsg="no such user"
+        )
         assert status is QueryStatus.CLAIMED
 
     def test_message_found_wins_over_a_2xx(self, fake_site):
         fake_site.route("/alice", 200, body="no such user")
-        status = status_of(fake_site, errorType=["message", "status_code"], errorMsg="no such user")
+        status = status_of(
+            fake_site, errorType=["message", "status_code"], errorMsg="no such user"
+        )
         assert status is QueryStatus.AVAILABLE
 
     def test_status_code_failing_wins_over_a_clean_page(self, fake_site):
         fake_site.route("/alice", 404, body="profile page")
-        status = status_of(fake_site, errorType=["message", "status_code"], errorMsg="no such user")
+        status = status_of(
+            fake_site, errorType=["message", "status_code"], errorMsg="no such user"
+        )
         assert status is QueryStatus.AVAILABLE
 
 
@@ -255,7 +291,10 @@ class TestFailures:
     )
     def test_waf_fingerprint_is_reported_as_waf(self, fake_site, body):
         fake_site.route("/alice", 200, body=body)
-        assert status_of(fake_site, errorType="message", errorMsg="no such user") is QueryStatus.WAF
+        assert (
+            status_of(fake_site, errorType="message", errorMsg="no such user")
+            is QueryStatus.WAF
+        )
 
     def test_timeout_is_unknown(self, fake_site):
         fake_site.route("/alice", 200, delay=2)
@@ -290,7 +329,9 @@ class TestResultFields:
 
     def test_dump_response_prints_the_verdict(self, fake_site, capsys):
         fake_site.route("/alice", 200, body="profile page")
-        check(fake_site, errorType="message", errorMsg="no such user", dump_response=True)
+        check(
+            fake_site, errorType="message", errorMsg="no such user", dump_response=True
+        )
         out = capsys.readouterr().out
         assert "TARGET NAME   : Fake" in out
         assert "profile page" in out

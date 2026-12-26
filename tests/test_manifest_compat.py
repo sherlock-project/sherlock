@@ -1,4 +1,5 @@
 """The live manifest can be newer than the installed version (#2613, #3334)."""
+
 import json
 import os
 from unittest.mock import Mock
@@ -19,24 +20,31 @@ GOOD = {
 def serve(monkeypatch, manifest):
     response = Mock(status_code=200)
     response.json.return_value = manifest
-    monkeypatch.setattr("sherlock_project.sites.requests.get", Mock(return_value=response))
+    monkeypatch.setattr(
+        "sherlock_project.sites.requests.get", Mock(return_value=response)
+    )
 
 
-@pytest.mark.parametrize("change, problem", [
-    ({"errorType": "json_path"}, "unknown errorType 'json_path'"),
-    ({"errorType": ["status_code", "json_path"]}, "unknown errorType 'json_path'"),
-    ({"errorType": {"type": "status_code"}}, "invalid errorType"),
-    ({"errorType": [["status_code"]]}, "unknown errorType"),
-    ({"errorType": "message"}, "invalid errorMsg"),
-    ({"errorType": "message", "errorMsg": {"any": ["x"]}}, "invalid errorMsg"),
-    ({"errorCode": "404"}, "invalid errorCode"),
-    ({"request_method": "PATCH"}, "unknown request_method 'PATCH'"),
-    ({"url": ["https://example.com/{}"]}, "invalid url"),
-    ({"username_claimed": None}, "invalid username_claimed"),
-    ({"regexCheck": "("}, "invalid regexCheck"),
-    ({"headers": ["Accept"]}, "invalid headers"),
-])
-def test_remote_entry_in_unknown_format_is_skipped(monkeypatch, capsys, change, problem):
+@pytest.mark.parametrize(
+    "change, problem",
+    [
+        ({"errorType": "json_path"}, "unknown errorType 'json_path'"),
+        ({"errorType": ["status_code", "json_path"]}, "unknown errorType 'json_path'"),
+        ({"errorType": {"type": "status_code"}}, "invalid errorType"),
+        ({"errorType": [["status_code"]]}, "unknown errorType"),
+        ({"errorType": "message"}, "invalid errorMsg"),
+        ({"errorType": "message", "errorMsg": {"any": ["x"]}}, "invalid errorMsg"),
+        ({"errorCode": "404"}, "invalid errorCode"),
+        ({"request_method": "PATCH"}, "unknown request_method 'PATCH'"),
+        ({"url": ["https://example.com/{}"]}, "invalid url"),
+        ({"username_claimed": None}, "invalid username_claimed"),
+        ({"regexCheck": "("}, "invalid regexCheck"),
+        ({"headers": ["Accept"]}, "invalid headers"),
+    ],
+)
+def test_remote_entry_in_unknown_format_is_skipped(
+    monkeypatch, capsys, change, problem
+):
     serve(monkeypatch, {"$schema": "x", "Good": GOOD, "Newer": {**GOOD, **change}})
 
     loaded = SitesInformation("https://example.com/sites.json", honor_exclusions=False)
@@ -56,7 +64,9 @@ def test_unknown_extra_fields_are_accepted(monkeypatch, capsys):
     assert capsys.readouterr().out == ""
 
 
-def test_default_manifest_without_usable_entries_falls_back_to_bundled(monkeypatch, capsys):
+def test_default_manifest_without_usable_entries_falls_back_to_bundled(
+    monkeypatch, capsys
+):
     serve(monkeypatch, {"Newer": {**GOOD, "errorType": "json_path"}})
 
     loaded = SitesInformation(honor_exclusions=False)
@@ -75,9 +85,13 @@ def test_custom_manifest_without_usable_entries_is_an_error(monkeypatch):
 def test_checks_agree_with_the_schema():
     """A detection type or method added to the schema must be added here too."""
     folder = os.path.dirname(sites.__file__)
-    with open(os.path.join(folder, "resources", "data.schema.json"), encoding="utf-8") as file:
+    with open(
+        os.path.join(folder, "resources", "data.schema.json"), encoding="utf-8"
+    ) as file:
         properties = json.load(file)["patternProperties"]["^(?!\\$).*?$"]["properties"]
-    assert set(properties["errorType"]["oneOf"][0]["enum"]) == sites.SUPPORTED_ERROR_TYPES
+    assert (
+        set(properties["errorType"]["oneOf"][0]["enum"]) == sites.SUPPORTED_ERROR_TYPES
+    )
     assert set(properties["request_method"]["enum"]) == sites.SUPPORTED_REQUEST_METHODS
 
 

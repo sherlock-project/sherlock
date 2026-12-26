@@ -54,4 +54,7 @@ def test_response_time_includes_redirect_hops() -> None:
     session.close()
 
     assert response.url == "mock://site/final"
-    assert 1.8 * DELAY <= response.elapsed <= 1.1 * wall_time, (response.elapsed, wall_time)
+    assert 1.8 * DELAY <= response.elapsed <= 1.1 * wall_time, (
+        response.elapsed,
+        wall_time,
+    )

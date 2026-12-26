@@ -12,10 +12,12 @@ from __future__ import annotations
 import sys
 
 try:
-    from sherlock_project.__init__ import import_error_test_var # noqa: F401
+    from sherlock_project.__init__ import import_error_test_var  # noqa: F401
 except ImportError:
     print("Did you run Sherlock with `python3 sherlock/sherlock.py ...`?")
-    print("This is an outdated method. Please see https://sherlockproject.xyz/installation for up to date instructions.")
+    print(
+        "This is an outdated method. Please see https://sherlockproject.xyz/installation for up to date instructions."
+    )
     sys.exit(1)
 
 import csv
@@ -95,7 +97,6 @@ class SherlockFuturesSession(FuturesSession):
             nonlocal total_elapsed
             total_elapsed += resp.elapsed.total_seconds()
             resp.elapsed = total_elapsed
-
 
         # Install hook to execute when response completes.
         # Make sure that the time measurement hook is first, so we will not
@@ -318,9 +319,12 @@ def sherlock(
     # This is probably vastly overkill.
     max_workers = min(20, max(1, len(site_data)))
 
-    with requests.session() as underlying_session, SherlockFuturesSession(
-        max_workers=max_workers, session=underlying_session
-    ) as session:
+    with (
+        requests.session() as underlying_session,
+        SherlockFuturesSession(
+            max_workers=max_workers, session=underlying_session
+        ) as session,
+    ):
         return _sherlock_queries(
             username, site_data, query_notify, dump_response, proxy, timeout, session
         )
@@ -372,11 +376,16 @@ def _sherlock_queries(
         # (e.g. "alice." or a 70 character name on https://{}.example.com).
         # urllib3 raises LocationParseError for those, so skip them as
         # illegal for this site instead of sending the request (#2970).
-        if username == "" or (
-            regex_check and re.search(regex_check, username) is None
-        ) or not url_host_is_valid(url) or (
-            net_info.get("urlProbe") is not None
-            and not url_host_is_valid(interpolate_string(net_info["urlProbe"], encoded_username))
+        if (
+            username == ""
+            or (regex_check and re.search(regex_check, username) is None)
+            or not url_host_is_valid(url)
+            or (
+                net_info.get("urlProbe") is not None
+                and not url_host_is_valid(
+                    interpolate_string(net_info["urlProbe"], encoded_username)
+                )
+            )
         ):
             # No need to do the check at the site: this username is not allowed.
             results_site["status"] = QueryResult(
@@ -527,23 +536,23 @@ def _sherlock_queries(
         # be highly targeted. Comment at the end of each fingerprint to
         # indicate target and date fingerprinted.
         WAFHitMsgs = [
-            r'.loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark', # 2024-05-13 Cloudflare
-            r'<span id="challenge-error-text">', # 2024-11-11 Cloudflare error page
-            r'AwsWafIntegration.forceRefreshToken', # 2024-11-11 Cloudfront (AWS)
-            r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:', # 2024-04-09 PerimeterX / Human Security
-            r'name="jsc_token"', # 2026-11-08 Reddit JS challenge page (#3183)
-            r"fetch('/validate-captcha', {", # 2026-11-17 DDoS-Guard captcha page, baby.ru (#3236)
-            r'Client does not have access rights to the content so server is rejecting to give proper response.', # 2026-11-10 DDoS-Guard 403 page, AniWorld (#3202)
-            r'SlardarWAF', # 2025-05-17 TikTok SlardarWAF / ByteDance (#2958)
-            r'<title>Client Challenge</title>', # 2026-11-10 bot challenge page served with HTTP 200, Houzz (#3224)
-            r'window.POW_CHALLENGE_DATA=', # 2026-12-21 proof-of-work page served with HTTP 202, Airliners and fixya
-            r'<h1>Just a moment...</h1>', # 2026-12-21 bot check page served with HTTP 200, Realmeye
-            r'<title>Security Verification</title>', # 2026-12-21 bot check page served with HTTP 200, Apple Developer
-            r'onload="onCaptchaScriptLoaded()"', # 2026-12-21 Yandex SmartCaptcha page served with HTTP 200, igromania
+            r".loading-spinner{visibility:hidden}body.no-js .challenge-running{display:none}body.dark{background-color:#222;color:#d9d9d9}body.dark a{color:#fff}body.dark a:hover{color:#ee730a;text-decoration:underline}body.dark .lds-ring div{border-color:#999 transparent transparent}body.dark .font-red{color:#b20f03}body.dark",  # 2024-05-13 Cloudflare
+            r'<span id="challenge-error-text">',  # 2024-11-11 Cloudflare error page
+            r"AwsWafIntegration.forceRefreshToken",  # 2024-11-11 Cloudfront (AWS)
+            r'{return l.onPageView}}),Object.defineProperty(r,"perimeterxIdentifiers",{enumerable:',  # 2024-04-09 PerimeterX / Human Security
+            r'name="jsc_token"',  # 2026-11-08 Reddit JS challenge page (#3183)
+            r"fetch('/validate-captcha', {",  # 2026-11-17 DDoS-Guard captcha page, baby.ru (#3236)
+            r"Client does not have access rights to the content so server is rejecting to give proper response.",  # 2026-11-10 DDoS-Guard 403 page, AniWorld (#3202)
+            r"SlardarWAF",  # 2025-05-17 TikTok SlardarWAF / ByteDance (#2958)
+            r"<title>Client Challenge</title>",  # 2026-11-10 bot challenge page served with HTTP 200, Houzz (#3224)
+            r"window.POW_CHALLENGE_DATA=",  # 2026-12-21 proof-of-work page served with HTTP 202, Airliners and fixya
+            r"<h1>Just a moment...</h1>",  # 2026-12-21 bot check page served with HTTP 200, Realmeye
+            r"<title>Security Verification</title>",  # 2026-12-21 bot check page served with HTTP 200, Apple Developer
+            r'onload="onCaptchaScriptLoaded()"',  # 2026-12-21 Yandex SmartCaptcha page served with HTTP 200, igromania
         ]
 
         WAFHitHeaders = {
-            "cf-mitigated": "challenge", # 2026-04-05 Cloudflare challenge header on HEAD/GET
+            "cf-mitigated": "challenge",  # 2026-04-05 Cloudflare challenge header on HEAD/GET
         }
 
         if error_text is not None:
@@ -553,14 +562,20 @@ def _sherlock_queries(
             query_status = QueryStatus.WAF
 
         elif any(
-            (getattr(r, "headers", None) or {}).get(header_name, "").lower() == expected_value
+            (getattr(r, "headers", None) or {}).get(header_name, "").lower()
+            == expected_value
             for header_name, expected_value in WAFHitHeaders.items()
         ):
             query_status = QueryStatus.WAF
 
         else:
-            if any(errtype not in ["message", "status_code", "response_url"] for errtype in error_type):
-                error_context = f"Unknown error type '{error_type}' for {social_network}"
+            if any(
+                errtype not in ["message", "status_code", "response_url"]
+                for errtype in error_type
+            ):
+                error_context = (
+                    f"Unknown error type '{error_type}' for {social_network}"
+                )
                 query_status = QueryStatus.UNKNOWN
             else:
                 error_codes = net_info.get("errorCode")
@@ -578,7 +593,10 @@ def _sherlock_queries(
                     if r.status_code == 403 and 403 not in (error_codes or []):
                         no_answer = True
 
-                if "status_code" in error_type and query_status is not QueryStatus.AVAILABLE:
+                if (
+                    "status_code" in error_type
+                    and query_status is not QueryStatus.AVAILABLE
+                ):
                     query_status = QueryStatus.CLAIMED
 
                     if error_codes is not None and r.status_code in error_codes:
@@ -588,7 +606,10 @@ def _sherlock_queries(
                     elif r.status_code >= 300 or r.status_code < 200:
                         query_status = QueryStatus.AVAILABLE
 
-                if "response_url" in error_type and query_status is not QueryStatus.AVAILABLE:
+                if (
+                    "response_url" in error_type
+                    and query_status is not QueryStatus.AVAILABLE
+                ):
                     # For this detection method, we have turned off the redirect.
                     # So, there is no need to check the response URL: it will always
                     # match the request.  Instead, we will ensure that the response
@@ -754,7 +775,9 @@ def report_path(username, extension, output=None, folderoutput=None, prefix=""):
     """Return the path of the result file for a username and report format."""
     if output:
         return output
-    filename = safe_result_filename(f"{prefix}{safe_result_filename(username)}.{extension}")
+    filename = safe_result_filename(
+        f"{prefix}{safe_result_filename(username)}.{extension}"
+    )
     if folderoutput:
         return os.path.join(folderoutput, filename)
     return filename
@@ -763,7 +786,11 @@ def report_path(username, extension, output=None, folderoutput=None, prefix=""):
 def _report_rows(results, print_found, print_all):
     """Yield (site, result) pairs that belong in the csv/xlsx reports."""
     for site, result in results.items():
-        if print_found and not print_all and result["status"].status != QueryStatus.CLAIMED:
+        if (
+            print_found
+            and not print_all
+            and result["status"].status != QueryStatus.CLAIMED
+        ):
             continue
         yield site, result
 
@@ -783,7 +810,15 @@ def write_csv_report(result_file, username, results, print_found=True, print_all
     with open(result_file, "w", newline="", encoding="utf-8") as csv_report:
         writer = csv.writer(csv_report)
         writer.writerow(
-            ["username", "name", "url_main", "url_user", "exists", "http_status", "response_time_s"]
+            [
+                "username",
+                "name",
+                "url_main",
+                "url_user",
+                "exists",
+                "http_status",
+                "response_time_s",
+            ]
         )
         for site, result in _report_rows(results, print_found, print_all):
             response_time_s = result["status"].query_time
@@ -840,7 +875,9 @@ def xlsx_cell(value):
     return spreadsheet_safe(xlsx_safe(value))
 
 
-def write_xlsx_report(result_file, username, results, print_found=True, print_all=False):
+def write_xlsx_report(
+    result_file, username, results, print_found=True, print_all=False
+):
     rows = list(_report_rows(results, print_found, print_all))
     response_times = [r["status"].query_time for _, r in rows]
     DataFrame = pd.DataFrame(
@@ -857,7 +894,9 @@ def write_xlsx_report(result_file, username, results, print_found=True, print_al
     # Pass an open file, because pandas rejects file names without an Excel
     # extension and --output can be any name.
     with open(result_file, "wb") as xlsx_report:
-        DataFrame.to_excel(xlsx_report, sheet_name="sheet1", index=False, engine="openpyxl")
+        DataFrame.to_excel(
+            xlsx_report, sheet_name="sheet1", index=False, engine="openpyxl"
+        )
 
 
 def main():
@@ -1193,12 +1232,18 @@ def main():
                 site_missing.append(site)
 
         if site_missing:
-            print(f"Error: Desired sites not found: {', '.join(repr(site) for site in site_missing)}.")
+            print(
+                f"Error: Desired sites not found: {', '.join(repr(site) for site in site_missing)}."
+            )
             canonical_names = {name.lower(): name for name in site_data_all}
             for missing_site in site_missing:
-                matches = get_close_matches(missing_site.lower(), canonical_names, n=3, cutoff=0.8)
+                matches = get_close_matches(
+                    missing_site.lower(), canonical_names, n=3, cutoff=0.8
+                )
                 if matches:
-                    suggestions = ', '.join(repr(canonical_names[name]) for name in matches)
+                    suggestions = ", ".join(
+                        repr(canonical_names[name]) for name in matches
+                    )
                     print(f"For {missing_site!r}: Did you mean {suggestions}?")
 
     if not site_data:
@@ -1225,18 +1270,27 @@ def main():
 
         # Sites that do not allow the username were never queried.
         total_queries = sum(
-            1 for site in results if results[site].get("status").status is not QueryStatus.ILLEGAL
+            1
+            for site in results
+            if results[site].get("status").status is not QueryStatus.ILLEGAL
         )
         failed_queries = sum(
-            1 for site in results if results[site].get("status").status in (QueryStatus.UNKNOWN, QueryStatus.WAF)
+            1
+            for site in results
+            if results[site].get("status").status
+            in (QueryStatus.UNKNOWN, QueryStatus.WAF)
         )
         if total_queries > 0 and failed_queries == total_queries and not args.print_all:
             print(
-                Style.BRIGHT + Fore.RED + "[" +
-                Fore.YELLOW + "!" +
-                Fore.RED + f"] Warning: all {total_queries} site queries failed (errors/timeouts) "
-                f"- check network/proxy, or use --print-all for per-site details." +
-                Style.RESET_ALL,
+                Style.BRIGHT
+                + Fore.RED
+                + "["
+                + Fore.YELLOW
+                + "!"
+                + Fore.RED
+                + f"] Warning: all {total_queries} site queries failed (errors/timeouts) "
+                f"- check network/proxy, or use --print-all for per-site details."
+                + Style.RESET_ALL,
                 file=sys.stderr,
             )
 
@@ -1253,7 +1307,13 @@ def main():
         ):
             if not enabled:
                 continue
-            result_file = report_path(username, extension, args.output, args.folderoutput, args.filename_prefix)
+            result_file = report_path(
+                username,
+                extension,
+                args.output,
+                args.folderoutput,
+                args.filename_prefix,
+            )
             try:
                 if args.folderoutput:
                     os.makedirs(args.folderoutput, exist_ok=True)

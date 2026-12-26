@@ -1,4 +1,5 @@
 """A block or error page must not be reported as a found account (#2734, #2960)."""
+
 import json
 from datetime import timedelta
 from pathlib import Path
@@ -16,8 +17,12 @@ MANIFEST = Path(sherlock_mod.__file__).parent / "resources" / "data.json"
 def check(monkeypatch, code, text="", **site):
     """Run one site check against a canned response."""
     response = SimpleNamespace(
-        status_code=code, text=text, encoding="utf-8", headers={},
-        elapsed=timedelta(seconds=0.1), url="https://example.com/user",
+        status_code=code,
+        text=text,
+        encoding="utf-8",
+        headers={},
+        elapsed=timedelta(seconds=0.1),
+        url="https://example.com/user",
     )
     monkeypatch.setattr(
         sherlock_mod, "get_response", lambda **kwargs: (response, None, None)

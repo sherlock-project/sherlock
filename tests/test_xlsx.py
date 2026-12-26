@@ -27,7 +27,7 @@ def test_xlsx_safe_passes_non_strings_through():
 
 
 def test_xlsx_hyperlink_escapes_quotes():
-    formula = sherlock_module.xlsx_hyperlink("https://example.com/user/a\"b")
+    formula = sherlock_module.xlsx_hyperlink('https://example.com/user/a"b')
     assert formula == '=HYPERLINK("https://example.com/user/a""b")'
 
 
@@ -38,7 +38,9 @@ def test_xlsx_hyperlink_strips_illegal_characters():
 
 def test_spreadsheet_safe_prefixes_formula_triggers():
     for trigger in ("=", "+", "-", "@", "\t", "\r"):
-        assert sherlock_module.spreadsheet_safe(trigger + "1+1") == "'" + trigger + "1+1"
+        assert (
+            sherlock_module.spreadsheet_safe(trigger + "1+1") == "'" + trigger + "1+1"
+        )
 
 
 def test_spreadsheet_safe_leaves_normal_values():
@@ -110,12 +112,16 @@ def test_xlsx_report_with_control_characters_stays_openable(tmp_path, monkeypatc
     username = "ab\x08cd"
     # The control character belongs in the cell, not in the file name: Windows
     # rejects it in a path with OSError EINVAL before the workbook is written.
-    _run_main_with_username(tmp_path, monkeypatch, username, "--xlsx", "--output", "report.xlsx")
+    _run_main_with_username(
+        tmp_path, monkeypatch, username, "--xlsx", "--output", "report.xlsx"
+    )
 
     report = tmp_path / "report.xlsx"
     assert report.exists()
     workbook = load_workbook(report)
-    cell_usernames = [row[0] for row in workbook.active.iter_rows(min_row=2, values_only=True)]
+    cell_usernames = [
+        row[0] for row in workbook.active.iter_rows(min_row=2, values_only=True)
+    ]
     assert cell_usernames == ["abcd"]
 
 

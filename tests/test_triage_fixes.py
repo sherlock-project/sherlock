@@ -19,6 +19,7 @@ from sherlock_project.result import QueryStatus
 
 # --- --timeout validation (#2866, #3120) -----------------------------------
 
+
 @pytest.mark.parametrize("value", ["abc", "inf", "-inf", "nan", "0", "-1", "1e300"])
 def test_timeout_check_rejects_invalid_values(value):
     with pytest.raises(ArgumentTypeError):
@@ -31,6 +32,7 @@ def test_timeout_check_accepts_valid_values(value, expected):
 
 
 # --- invalid host names (#2970) --------------------------------------------
+
 
 @pytest.mark.parametrize(
     "url,valid",
@@ -70,6 +72,7 @@ def test_bundled_manifest_hosts_are_valid_for_claimed_usernames(sites_info):
 
 # --- result file naming (#3207) --------------------------------------------
 
+
 @pytest.mark.parametrize(
     "username,expected",
     [("blue", "blue"), ("../poc", "poc"), ("/tmp/x", "x"), ("a\\b", "b")],
@@ -86,11 +89,14 @@ def test_safe_result_filename_rejects_unusable(username):
 
 def test_report_path():
     assert sherlock_mod.report_path("blue", "csv") == "blue.csv"
-    assert sherlock_mod.report_path("../blue", "xlsx", folderoutput="out") == os.path.join("out", "blue.xlsx")
+    assert sherlock_mod.report_path(
+        "../blue", "xlsx", folderoutput="out"
+    ) == os.path.join("out", "blue.xlsx")
     assert sherlock_mod.report_path("blue", "csv", output="custom.csv") == "custom.csv"
 
 
 # --- CLI output behaviour --------------------------------------------------
+
 
 @pytest.fixture()
 def offline_manifest(tmp_path):
@@ -109,7 +115,15 @@ def offline_manifest(tmp_path):
 
 def run_cli(args, cwd):
     return subprocess.run(
-        [sys.executable, "-m", "sherlock_project", "--no-color", "--timeout", "2", *args],
+        [
+            sys.executable,
+            "-m",
+            "sherlock_project",
+            "--no-color",
+            "--timeout",
+            "2",
+            *args,
+        ],
         cwd=cwd,
         capture_output=True,
         check=False,
@@ -119,13 +133,26 @@ def run_cli(args, cwd):
 
 
 def test_output_without_txt_writes_text_report(tmp_path, offline_manifest):  # 2992
-    proc = run_cli(["--json", offline_manifest, "--output", "out.txt", "blue"], tmp_path)
+    proc = run_cli(
+        ["--json", offline_manifest, "--output", "out.txt", "blue"], tmp_path
+    )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert (tmp_path / "out.txt").read_text().startswith("Total Websites")
 
 
 def test_output_with_csv_writes_only_csv(tmp_path, offline_manifest):  # 3118
-    proc = run_cli(["--json", offline_manifest, "--csv", "--print-all", "--output", "out.csv", "blue"], tmp_path)
+    proc = run_cli(
+        [
+            "--json",
+            offline_manifest,
+            "--csv",
+            "--print-all",
+            "--output",
+            "out.csv",
+            "blue",
+        ],
+        tmp_path,
+    )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     with open(tmp_path / "out.csv", newline="") as f:
         rows = list(csv.reader(f))
@@ -135,21 +162,28 @@ def test_output_with_csv_writes_only_csv(tmp_path, offline_manifest):  # 3118
 
 
 def test_output_with_xlsx_honours_output(tmp_path, offline_manifest):  # 3118
-    proc = run_cli(["--json", offline_manifest, "--xlsx", "--output", "out.xlsx", "blue"], tmp_path)
+    proc = run_cli(
+        ["--json", offline_manifest, "--xlsx", "--output", "out.xlsx", "blue"], tmp_path
+    )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert (tmp_path / "out.xlsx").exists()
     assert not (tmp_path / "blue.xlsx").exists()
 
 
 def test_xlsx_honours_folderoutput(tmp_path, offline_manifest):  # 3115
-    proc = run_cli(["--json", offline_manifest, "--xlsx", "--folderoutput", "res", "blue"], tmp_path)
+    proc = run_cli(
+        ["--json", offline_manifest, "--xlsx", "--folderoutput", "res", "blue"],
+        tmp_path,
+    )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert (tmp_path / "res" / "blue.xlsx").exists()
     assert not (tmp_path / "blue.xlsx").exists()
 
 
 def test_output_rejects_wildcard_before_searching(tmp_path, offline_manifest):  # 3114
-    proc = run_cli(["--json", offline_manifest, "--output", "out.txt", "bl{?}ue"], tmp_path)
+    proc = run_cli(
+        ["--json", offline_manifest, "--output", "out.txt", "bl{?}ue"], tmp_path
+    )
     assert proc.returncode == 1
     assert "single username" in proc.stdout
     assert "Checking username" not in proc.stdout
@@ -172,7 +206,15 @@ def test_unwritable_output_fails_soft(tmp_path, offline_manifest):  # 3119
     blocker = tmp_path / "blocker"
     blocker.write_text("not a directory")
     proc = run_cli(
-        ["--json", offline_manifest, "--txt", "--folderoutput", str(blocker), "first", "second"],
+        [
+            "--json",
+            offline_manifest,
+            "--txt",
+            "--folderoutput",
+            str(blocker),
+            "first",
+            "second",
+        ],
         tmp_path,
     )
     assert proc.returncode == 1
@@ -183,6 +225,7 @@ def test_unwritable_output_fails_soft(tmp_path, offline_manifest):  # 3119
 
 
 # --- default manifest fallback (#2924) -------------------------------------
+
 
 class _FakeResponse:
     def __init__(self, status_code, text=""):
@@ -197,7 +240,9 @@ class _FakeResponse:
 def test_default_manifest_falls_back_to_bundled_copy(monkeypatch, capsys):
     from sherlock_project import sites
 
-    monkeypatch.setattr(sites.requests, "get", lambda *a, **k: _FakeResponse(404, "gone"))
+    monkeypatch.setattr(
+        sites.requests, "get", lambda *a, **k: _FakeResponse(404, "gone")
+    )
     info = sites.SitesInformation(honor_exclusions=False)
     assert len(info) > 100
     assert "Falling back" in capsys.readouterr().out
@@ -206,12 +251,17 @@ def test_default_manifest_falls_back_to_bundled_copy(monkeypatch, capsys):
 def test_explicit_manifest_url_does_not_fall_back(monkeypatch):
     from sherlock_project import sites
 
-    monkeypatch.setattr(sites.requests, "get", lambda *a, **k: _FakeResponse(404, "gone"))
+    monkeypatch.setattr(
+        sites.requests, "get", lambda *a, **k: _FakeResponse(404, "gone")
+    )
     with pytest.raises(FileNotFoundError):
-        sites.SitesInformation("https://example.invalid/data.json", honor_exclusions=False)
+        sites.SitesInformation(
+            "https://example.invalid/data.json", honor_exclusions=False
+        )
 
 
 # --- Ctrl-C (#2756) --------------------------------------------------------
+
 
 def test_sigint_handler_exits_immediately(monkeypatch):
     calls = []

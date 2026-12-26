@@ -23,7 +23,9 @@ def _patch_sessions(monkeypatch, fail_init=False):
     underlying = _context(events, "underlying")
     futures = _context(events, "futures")
     response = Future()
-    response.set_result(SimpleNamespace(status_code=200, text="", elapsed=0.01, encoding="utf-8"))
+    response.set_result(
+        SimpleNamespace(status_code=200, text="", elapsed=0.01, encoding="utf-8")
+    )
     futures.head.return_value = response
     created = {}
 
@@ -55,14 +57,24 @@ def test_closes_sessions_after_normal_exit(monkeypatch):
     results = _run()
     assert results["Example"]["status"].status is QueryStatus.CLAIMED
     assert created["max_workers"] == 1 and created["session"] is underlying
-    assert events == ["underlying.enter", "futures.enter", "futures.exit", "underlying.exit"]
+    assert events == [
+        "underlying.enter",
+        "futures.enter",
+        "futures.exit",
+        "underlying.exit",
+    ]
 
 
 def test_closes_sessions_after_loop_exception(monkeypatch):
     events, _, _ = _patch_sessions(monkeypatch)
     with pytest.raises(RuntimeError, match="Unsupported request_method"):
         _run(request_method="DELETE")
-    assert events == ["underlying.enter", "futures.enter", "futures.exit", "underlying.exit"]
+    assert events == [
+        "underlying.enter",
+        "futures.enter",
+        "futures.exit",
+        "underlying.exit",
+    ]
 
 
 def test_closes_underlying_session_if_futures_init_fails(monkeypatch):

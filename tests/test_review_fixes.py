@@ -12,11 +12,14 @@ from sherlock_project.notify import QueryNotify
 from sherlock_project.result import QueryResult, QueryStatus
 from sherlock_project.sherlock import safe_result_filename, url_host_is_valid
 
-MANIFEST = os.path.join(os.path.dirname(sherlock_module.__file__), "resources", "data.json")
+MANIFEST = os.path.join(
+    os.path.dirname(sherlock_module.__file__), "resources", "data.json"
+)
 
 
 def run_main(monkeypatch, tmp_path, *argv, statuses=(QueryStatus.CLAIMED,)):
     """Run the CLI without network access. Returns the usernames searched."""
+
     class Response:
         text = json.dumps({"tag_name": f"v{sherlock_module.__version__}"})
 
@@ -29,7 +32,9 @@ def run_main(monkeypatch, tmp_path, *argv, statuses=(QueryStatus.CLAIMED,)):
                 "url_main": "https://example.com",
                 "url_user": f"https://example.com/{username}",
                 "http_status": 200,
-                "status": QueryResult(username, f"Site{i}", "https://example.com", status, query_time=0.1),
+                "status": QueryResult(
+                    username, f"Site{i}", "https://example.com", status, query_time=0.1
+                ),
             }
             for i, status in enumerate(statuses)
         }
@@ -46,7 +51,11 @@ def run_main(monkeypatch, tmp_path, *argv, statuses=(QueryStatus.CLAIMED,)):
 @pytest.mark.parametrize("username", ["a[b", "a]b", "a\u2100b"])
 def test_username_that_breaks_url_parsing_is_illegal(username):
     assert not url_host_is_valid(f"https://{username}.example.com/")
-    site = {"url": "https://{}.example.invalid", "urlMain": "https://example.invalid", "errorType": "status_code"}
+    site = {
+        "url": "https://{}.example.invalid",
+        "urlMain": "https://example.invalid",
+        "errorType": "status_code",
+    }
     result = sherlock_module.sherlock(username, {"Fake": site}, QueryNotify())
     assert result["Fake"]["status"].status is QueryStatus.ILLEGAL
 
@@ -58,7 +67,10 @@ def test_xlsx_output_accepts_any_file_name(monkeypatch, tmp_path, name):
         assert openpyxl.load_workbook(report)["sheet1"]["A2"].value == "blue"
 
 
-@pytest.mark.parametrize("username,expected", [("D:evil", "D_evil"), ("blue:x", "blue_x"), ("a/D:evil", "D_evil")])
+@pytest.mark.parametrize(
+    "username,expected",
+    [("D:evil", "D_evil"), ("blue:x", "blue_x"), ("a/D:evil", "D_evil")],
+)
 def test_colon_is_not_kept_in_file_names(username, expected):
     assert safe_result_filename(username) == expected
 
@@ -76,19 +88,38 @@ def test_usernames_sharing_a_file_name_are_fine_without_reports(monkeypatch, tmp
 
 
 def test_username_repeated_by_a_wildcard_is_searched_once(monkeypatch, tmp_path):
-    assert run_main(monkeypatch, tmp_path, "--csv", "a{?}b", "a_b") == ["a_b", "a-b", "a.b"]
+    assert run_main(monkeypatch, tmp_path, "--csv", "a{?}b", "a_b") == [
+        "a_b",
+        "a-b",
+        "a.b",
+    ]
 
 
 def test_all_failed_warning_ignores_illegal_sites(monkeypatch, tmp_path, capsys):
-    run_main(monkeypatch, tmp_path, "blue", statuses=(QueryStatus.UNKNOWN, QueryStatus.ILLEGAL))
+    run_main(
+        monkeypatch,
+        tmp_path,
+        "blue",
+        statuses=(QueryStatus.UNKNOWN, QueryStatus.ILLEGAL),
+    )
     assert "all 1 site queries failed" in capsys.readouterr().err
-    for statuses in ((QueryStatus.UNKNOWN, QueryStatus.AVAILABLE), (QueryStatus.ILLEGAL,)):
+    for statuses in (
+        (QueryStatus.UNKNOWN, QueryStatus.AVAILABLE),
+        (QueryStatus.ILLEGAL,),
+    ):
         run_main(monkeypatch, tmp_path, "blue", statuses=statuses)
         assert "queries failed" not in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
-    "error_type", ["message", "status_code", "response_url", ["message", "status_code"], ["status_code", "response_url"]]
+    "error_type",
+    [
+        "message",
+        "status_code",
+        "response_url",
+        ["message", "status_code"],
+        ["status_code", "response_url"],
+    ],
 )
 @pytest.mark.parametrize("code", [429, 500, 503])
 def test_rate_limit_and_server_error_are_unknown(monkeypatch, error_type, code):
@@ -97,7 +128,10 @@ def test_rate_limit_and_server_error_are_unknown(monkeypatch, error_type, code):
 
 @pytest.mark.parametrize("error_type", ["status_code", ["message", "status_code"]])
 def test_server_error_listed_in_error_code_means_available(monkeypatch, error_type):
-    assert engine_status(monkeypatch, 500, errorType=error_type, errorCode=500) is QueryStatus.AVAILABLE
+    assert (
+        engine_status(monkeypatch, 500, errorType=error_type, errorCode=500)
+        is QueryStatus.AVAILABLE
+    )
 
 
 def engine_status(monkeypatch, code, **info):
@@ -108,7 +142,9 @@ def engine_status(monkeypatch, code, **info):
         headers = {}
         elapsed = 0.1
 
-    monkeypatch.setattr(sherlock_module, "get_response", lambda **kwargs: (Response(), None, None))
+    monkeypatch.setattr(
+        sherlock_module, "get_response", lambda **kwargs: (Response(), None, None)
+    )
     site = {
         "url": "http://127.0.0.1:1/{}",
         "urlMain": "http://127.0.0.1:1",
@@ -116,7 +152,9 @@ def engine_status(monkeypatch, code, **info):
         "errorUrl": "http://127.0.0.1:1",
         **info,
     }
-    return sherlock_module.sherlock("blue", {"Fake": site}, QueryNotify())["Fake"]["status"].status
+    return sherlock_module.sherlock("blue", {"Fake": site}, QueryNotify())["Fake"][
+        "status"
+    ].status
 
 
 @pytest.fixture(scope="module")
@@ -129,7 +167,7 @@ def manifest():
 
 def test_profile_links_contain_the_username(manifest):
     # These have no profile page that can be addressed by username.
-    known = {'Diskusjon.no', 'Kvinneguiden', 'Discord'}
+    known = {"Diskusjon.no", "Kvinneguiden", "Discord"}
     assert {name for name, site in manifest.items() if "{}" not in site["url"]} <= known
 
 

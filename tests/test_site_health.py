@@ -10,7 +10,12 @@ spec = importlib.util.spec_from_file_location("site_health", SCRIPT)
 health = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(health)
 
-INFO = {"urlMain": "https://a.example", "url": "https://a.example/{}", "username_claimed": "blue", "errorType": "status_code"}
+INFO = {
+    "urlMain": "https://a.example",
+    "url": "https://a.example/{}",
+    "username_claimed": "blue",
+    "errorType": "status_code",
+}
 
 
 def answer(status, http):
@@ -18,16 +23,24 @@ def answer(status, http):
 
 
 def result(verdict):
-    return {"verdict": verdict, "claimed": answer("CLAIMED", 200), "randoms": [answer("CLAIMED", 200)]}
+    return {
+        "verdict": verdict,
+        "claimed": answer("CLAIMED", 200),
+        "randoms": [answer("CLAIMED", 200)],
+    }
 
 
-def run_days(verdicts, state=None, data=("A",), quarantine=(), open_issues=None, start=1):
+def run_days(
+    verdicts, state=None, data=("A",), quarantine=(), open_issues=None, start=1
+):
     """Feed one verdict per day, giving each opened issue the number 7."""
     state = {} if state is None else state
     open_issues = {} if open_issues is None else open_issues
     log = []
     for day, verdict in enumerate(verdicts, start):
-        actions = health.update_state(state, {"A": result(verdict)}, data, quarantine, open_issues, f"day{day}")
+        actions = health.update_state(
+            state, {"A": result(verdict)}, data, quarantine, open_issues, f"day{day}"
+        )
         for action, name, _ in actions:
             log.append((day, action))
             if action == "open":
@@ -38,24 +51,50 @@ def run_days(verdicts, state=None, data=("A",), quarantine=(), open_issues=None,
     return state, open_issues, log
 
 
-@pytest.mark.parametrize("claimed, randoms, error_type, expected", [
-    (("CLAIMED", 200), [("AVAILABLE", 404)], "status_code", health.OK),
-    (("CLAIMED", 200), [("CLAIMED", 200)] * 3, "status_code", health.FALSE_POSITIVE),
-    (("CLAIMED", 200), [("CLAIMED", 200), ("AVAILABLE", 404)], "status_code", health.OK),
-    (("AVAILABLE", 404), [("AVAILABLE", 404)], "status_code", health.USERNAME_MISSING),
-    (("AVAILABLE", 200), [("AVAILABLE", 200)], "message", health.USERNAME_MISSING),
-    (("AVAILABLE", 302), [("AVAILABLE", 302)], "response_url", health.USERNAME_MISSING),
-    (("AVAILABLE", 200), [("AVAILABLE", 404)], "message", health.FALSE_NEGATIVE),
-    # The site refuses everyone, which says nothing about the username
-    (("AVAILABLE", 403), [("AVAILABLE", 403)], "status_code", health.INCONCLUSIVE),
-    (("AVAILABLE", 403), [("AVAILABLE", 404)], "status_code", health.INCONCLUSIVE),
-    (("CLAIMED", 200), [("CLAIMED", 400)] * 3, "message", health.INCONCLUSIVE),
-    (("CLAIMED", 202), [("CLAIMED", 202)] * 3, "status_code", health.INCONCLUSIVE),
-    (("UNKNOWN", "?"), [("AVAILABLE", 404)], "status_code", health.INCONCLUSIVE),
-    (("WAF", 200), [("WAF", 200)], "status_code", health.INCONCLUSIVE),
-])
+@pytest.mark.parametrize(
+    "claimed, randoms, error_type, expected",
+    [
+        (("CLAIMED", 200), [("AVAILABLE", 404)], "status_code", health.OK),
+        (
+            ("CLAIMED", 200),
+            [("CLAIMED", 200)] * 3,
+            "status_code",
+            health.FALSE_POSITIVE,
+        ),
+        (
+            ("CLAIMED", 200),
+            [("CLAIMED", 200), ("AVAILABLE", 404)],
+            "status_code",
+            health.OK,
+        ),
+        (
+            ("AVAILABLE", 404),
+            [("AVAILABLE", 404)],
+            "status_code",
+            health.USERNAME_MISSING,
+        ),
+        (("AVAILABLE", 200), [("AVAILABLE", 200)], "message", health.USERNAME_MISSING),
+        (
+            ("AVAILABLE", 302),
+            [("AVAILABLE", 302)],
+            "response_url",
+            health.USERNAME_MISSING,
+        ),
+        (("AVAILABLE", 200), [("AVAILABLE", 404)], "message", health.FALSE_NEGATIVE),
+        # The site refuses everyone, which says nothing about the username
+        (("AVAILABLE", 403), [("AVAILABLE", 403)], "status_code", health.INCONCLUSIVE),
+        (("AVAILABLE", 403), [("AVAILABLE", 404)], "status_code", health.INCONCLUSIVE),
+        (("CLAIMED", 200), [("CLAIMED", 400)] * 3, "message", health.INCONCLUSIVE),
+        (("CLAIMED", 202), [("CLAIMED", 202)] * 3, "status_code", health.INCONCLUSIVE),
+        (("UNKNOWN", "?"), [("AVAILABLE", 404)], "status_code", health.INCONCLUSIVE),
+        (("WAF", 200), [("WAF", 200)], "status_code", health.INCONCLUSIVE),
+    ],
+)
 def test_classify(claimed, randoms, error_type, expected):
-    assert health.classify(answer(*claimed), [answer(*r) for r in randoms], error_type) == expected
+    assert (
+        health.classify(answer(*claimed), [answer(*r) for r in randoms], error_type)
+        == expected
+    )
 
 
 def test_random_usernames_fit_every_site(sites_info):
@@ -89,9 +128,14 @@ def test_issue_closes_after_recovery():
     assert state == {}
 
 
-@pytest.mark.parametrize("kind, moved", [
-    (health.FALSE_POSITIVE, ["A"]), (health.FALSE_NEGATIVE, ["A"]), (health.USERNAME_MISSING, []),
-])
+@pytest.mark.parametrize(
+    "kind, moved",
+    [
+        (health.FALSE_POSITIVE, ["A"]),
+        (health.FALSE_NEGATIVE, ["A"]),
+        (health.USERNAME_MISSING, []),
+    ],
+)
 def test_only_false_results_are_quarantined(kind, moved):
     state, open_issues, _ = run_days([kind] * 3)
     assert health.plan_moves(state, {"A": INFO}, {}, open_issues) == (moved, [])
@@ -106,10 +150,14 @@ def test_closing_the_issue_dismisses_the_site():
 
 def test_quarantined_site_is_restored_and_then_closed():
     state, open_issues, _ = run_days([health.FALSE_POSITIVE] * 3)
-    state, open_issues, log = run_days([health.OK] * 3, state, (), ("A",), open_issues, start=4)
+    state, open_issues, log = run_days(
+        [health.OK] * 3, state, (), ("A",), open_issues, start=4
+    )
     assert log == []
     assert health.plan_moves(state, {}, {"A": {}}, open_issues) == ([], ["A"])
-    assert run_days([health.OK], state, ("A",), (), open_issues, start=7)[2] == [(7, "close")]
+    assert run_days([health.OK], state, ("A",), (), open_issues, start=7)[2] == [
+        (7, "close")
+    ]
 
 
 def test_removed_site_closes_its_issue():
@@ -122,13 +170,16 @@ def test_new_issues_are_capped():
     names = [f"S{i}" for i in range(20)]
     state = {}
     for day in range(3):
-        actions = health.update_state(state, {n: result(health.FALSE_POSITIVE) for n in names}, names, (), {}, day)
+        actions = health.update_state(
+            state, {n: result(health.FALSE_POSITIVE) for n in names}, names, (), {}, day
+        )
     assert len(actions) == health.MAX_NEW_ISSUES
 
 
 def test_widespread_failure_is_not_trusted():
     def results(bad, count):
         return {str(i): result(bad if i < count else health.OK) for i in range(100)}
+
     assert health.implausible(results(health.FALSE_POSITIVE, 10)) is None
     assert health.implausible(results(health.FALSE_POSITIVE, 40))
     assert health.implausible(results(health.INCONCLUSIVE, 60))
@@ -156,7 +207,9 @@ def test_moving_there_and_back_changes_nothing_else(tmp_path, monkeypatch):
     assert json.loads(health.QUARANTINE.read_text(encoding="utf-8")) == {}
 
 
-@pytest.mark.parametrize("kind", [health.FALSE_POSITIVE, health.FALSE_NEGATIVE, health.USERNAME_MISSING])
+@pytest.mark.parametrize(
+    "kind", [health.FALSE_POSITIVE, health.FALSE_NEGATIVE, health.USERNAME_MISSING]
+)
 def test_issue_text_names_the_site_and_can_be_found_again(kind):
     title, body = health.issue_text("A", INFO, {"kind": kind, "bad": 3}, result(kind))
     assert title.endswith(": A")

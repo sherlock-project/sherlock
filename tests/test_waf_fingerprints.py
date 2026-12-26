@@ -48,7 +48,9 @@ def _reddit_site():
 
 
 def _challenge_page():
-    fixture = Path(__file__).resolve().parent / "fixtures" / "reddit_challenge_page.html"
+    fixture = (
+        Path(__file__).resolve().parent / "fixtures" / "reddit_challenge_page.html"
+    )
     return fixture.read_text(encoding="utf-8")
 
 

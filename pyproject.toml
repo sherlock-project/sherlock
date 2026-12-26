@@ -74,3 +74,7 @@ target-version = "py39"
 [tool.ruff.lint]
 # Preserve the pre-0.16 defaults rather than adopting new rules on upgrade.
 select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

@@ -7,11 +7,15 @@ from sherlock_project.sherlock import report_path
 
 def test_filename_prefix_applies_with_and_without_folder():
     assert report_path("blue", "txt", prefix="run1_") == "run1_blue.txt"
-    assert report_path("blue", "csv", folderoutput="out", prefix="run1_") == os.path.join("out", "run1_blue.csv")
+    assert report_path(
+        "blue", "csv", folderoutput="out", prefix="run1_"
+    ) == os.path.join("out", "run1_blue.csv")
 
 
 def test_filename_prefix_cannot_escape_the_output_folder():
-    assert report_path("blue", "txt", folderoutput="out", prefix="../x_") == os.path.join("out", "x_blue.txt")
+    assert report_path(
+        "blue", "txt", folderoutput="out", prefix="../x_"
+    ) == os.path.join("out", "x_blue.txt")
 
 
 def run_main(monkeypatch, tmp_path, *argv):

@@ -8,7 +8,13 @@ from sherlock_project.notify import QueryNotify
 
 @pytest.mark.parametrize(
     "username, encoded",
-    [("a?b", "a%3Fb"), ("a#b", "a%23b"), ("a/b", "a%2Fb"), ("a b", "a%20b"), ("a.b-c_d", "a.b-c_d")],
+    [
+        ("a?b", "a%3Fb"),
+        ("a#b", "a%23b"),
+        ("a/b", "a%2Fb"),
+        ("a b", "a%20b"),
+        ("a.b-c_d", "a.b-c_d"),
+    ],
 )
 @pytest.mark.parametrize("probe", [None, "https://api.example.com/users/{}"])
 def test_username_is_encoded_in_urls(monkeypatch, username, encoded, probe):
@@ -16,11 +22,17 @@ def test_username_is_encoded_in_urls(monkeypatch, username, encoded, probe):
 
     def fake_head(self, url, **kwargs):
         requested.append(url)
-        response = SimpleNamespace(status_code=404, text="", encoding="utf-8", elapsed=None)
+        response = SimpleNamespace(
+            status_code=404, text="", encoding="utf-8", elapsed=None
+        )
         return SimpleNamespace(result=lambda: response)
 
     monkeypatch.setattr(sherlock.SherlockFuturesSession, "head", fake_head)
-    site = {"urlMain": "https://example.com", "url": "https://example.com/{}", "errorType": "status_code"}
+    site = {
+        "urlMain": "https://example.com",
+        "url": "https://example.com/{}",
+        "errorType": "status_code",
+    }
     if probe:
         site["urlProbe"] = probe
     result = sherlock.sherlock(username, {"Example": site}, QueryNotify())["Example"]
