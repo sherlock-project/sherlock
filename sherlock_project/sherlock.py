@@ -1100,6 +1100,12 @@ def main():
         )
         sys.exit(1)
 
+    # --output names the file itself, so a prefix has nothing to rename and
+    # was silently ignored.
+    if args.filename_prefix and args.output is not None:
+        print("Error: --filename-prefix cannot be used with --output.")
+        sys.exit(1)
+
     # Check that --output is only combined with a single output format.
     if args.output is not None and sum((args.output_txt, args.csv, args.xlsx)) > 1:
         print("You can only use --output with a single output format")
