@@ -1457,6 +1457,12 @@
     "urlMain": "https://gitee.com/",
     "username_claimed": "wizzer"
   },
+  "Godot Forum": {
+    "errorType": "status_code",
+    "url": "https://forum.godotengine.org/u/{}",
+    "urlMain": "https://forum.godotengine.org/",
+    "username_claimed": "athousandships"
+  },
   "GOG": {
     "errorType": "status_code",
     "url": "https://www.gog.com/u/{}",
