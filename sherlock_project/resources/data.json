@@ -2607,12 +2607,13 @@
     "username_claimed": "bluewolfekiller"
   },
   "RocketTube": {
-    "errorMsg": "OOPS! Houston, we have a problem",
+    "errorMsg": "<title>Webcam Model Directory",
     "errorType": "message",
     "isNSFW": true,
-    "url": "https://www.rockettube.com/{}",
+    "regexCheck": "^[A-Za-z0-9-]+$",
+    "url": "https://www.rockettube.com/models/bios/{}/about.php",
     "urlMain": "https://www.rockettube.com/",
-    "username_claimed": "Tatteddick5600"
+    "username_claimed": "belami-colton"
   },
   "RoyalCams": {
     "errorType": "status_code",
