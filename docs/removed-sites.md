@@ -2113,6 +2113,20 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
   },
 ```
 
+## Splits.io
+
+__2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so usernames that exist are reported as not found.
+
+```json
+  "Splits.io": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*?$",
+    "url": "https://splits.io/users/{}",
+    "urlMain": "https://splits.io",
+    "username_claimed": "cambosteve"
+  },
+```
+
 ## Envato Forum
 __2026-12-25 :__ The forum has closed. Every address on forums.envato.com, existing profile or not, redirects to the Envato author help center, so every username was reported as claimed.
 ```json
