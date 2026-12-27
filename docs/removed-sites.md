@@ -2113,6 +2113,20 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
   },
 ```
 
+
+## PlayStore
+
+__2026-12-01 :__ Google Play no longer serves developer pages by name; both /store/apps/developer?id=<name> and /store/apps/dev?id=<name> return 404 for every name, and working developer pages use numeric account IDs only, so the store can no longer be queried by username.
+
+```json
+  "PlayStore": {
+    "errorType": "status_code",
+    "url": "https://play.google.com/store/apps/developer?id={}",
+    "urlMain": "https://play.google.com/store",
+    "username_claimed": "Facebook"
+  },
+```
+
 ## Splits.io
 
 __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so usernames that exist are reported as not found.
