@@ -2113,6 +2113,22 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
   },
 ```
 
+
+## babyblogRU
+
+__2026-12-01 :__ The entire site sits behind a Qrator anti-bot wall (HTTP 401 with a JS challenge on every page, including the home page), so profiles cannot be probed.
+
+```json
+  "babyblogRU": {
+    "errorType": "response_url",
+    "errorUrl": "https://www.babyblog.ru/",
+    "request_method": "HEAD",
+    "url": "https://www.babyblog.ru/user/{}",
+    "urlMain": "https://www.babyblog.ru/",
+    "username_claimed": "blue"
+  },
+```
+
 ## Splits.io
 
 __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so usernames that exist are reported as not found.
