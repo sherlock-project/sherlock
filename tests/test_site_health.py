@@ -107,9 +107,13 @@ def test_closing_the_issue_dismisses_the_site():
 def test_quarantined_site_is_restored_and_then_closed():
     state, open_issues, _ = run_days([health.FALSE_POSITIVE] * 3)
     state, open_issues, log = run_days([health.OK] * 3, state, (), ("A",), open_issues, start=4)
-    assert log == []
+    # The issue says it closes itself after three good daily checks. A site that
+    # is out of the manifest has had them, so it closes on the third one rather
+    # than three days after the restore.
+    assert log == [(6, "close")]
+    assert open_issues == {}
     assert health.plan_moves(state, {}, {"A": {}}, open_issues) == ([], ["A"])
-    assert run_days([health.OK], state, ("A",), (), open_issues, start=7)[2] == [(7, "close")]
+    assert run_days([health.OK], state, ("A",), (), open_issues, start=7)[2] == []
 
 
 def test_removed_site_closes_its_issue():

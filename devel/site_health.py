@@ -175,10 +175,13 @@ def update_state(state, results, data, quarantine, open_issues, today):
         if verdict == OK:
             entry["bad"] = 0
             entry["good"] += 1
-            if entry["good"] >= THRESHOLD and name in data:
+            if entry["good"] >= THRESHOLD:
                 if entry["issue"] in open_issues:
                     actions.append(("close", name, f"The site passed {THRESHOLD} daily checks in a row."))
-                del state[name]
+                # A site that is out of the manifest keeps its entry until the
+                # restore lands, so that plan_moves can still put it back.
+                if name in data:
+                    del state[name]
             continue
 
         entry["good"] = 0
