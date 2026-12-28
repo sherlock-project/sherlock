@@ -285,12 +285,30 @@ def remove_entry(text, name):
     return text[:spans[index - 1][2]] + text[spans[index][2]:]
 
 
-def insert_entry(text, name, info):
+def previous_entry(text, name):
+    """Return the name of the entry just above `name`, or None if it is first."""
+    keys = [span[0] for span in entry_spans(text) if span[0] != "$schema"]
+    index = keys.index(name)
+    return keys[index - 1] if index else None
+
+
+def insert_entry(text, name, info, after=None):
+    """Put an entry back, after `after` when it is known, else in name order.
+
+    data.json is not sorted, so inserting by name alone moves a site that was
+    restored to a different place in the file than the one it left, and the
+    pull request that restores it then shows a move that has nothing to do with
+    the site.
+    """
     block = json.dumps({name: info}, indent=2, ensure_ascii=False)[1:-1].strip()
     spans = [span for span in entry_spans(text) if span[0] != "$schema"]
-    after = next((span for span in spans if span[0].casefold() > name.casefold()), None)
-    if after:
-        return text[:after[1]] + block + ",\n  " + text[after[1]:]
+    if after is not None:
+        anchor = next((span for span in spans if span[0] == after), None)
+        if anchor is not None:
+            return text[:anchor[2]] + ",\n  " + block + text[anchor[2]:]
+    later = next((span for span in spans if span[0].casefold() > name.casefold()), None)
+    if later:
+        return text[:later[1]] + block + ",\n  " + text[later[1]:]
     return text[:spans[-1][2]] + ",\n  " + block + text[spans[-1][2]:]
 
 
@@ -302,11 +320,13 @@ def apply_moves(out, back, state, quarantine, today):
             "reason": state[name]["reported"],
             "issue": state[name]["issue"],
             "date": today,
+            "after": previous_entry(text, name),
             "entry": data[name],
         }
         text = remove_entry(text, name)
     for name in back:
-        text = insert_entry(text, name, quarantine.pop(name)["entry"])
+        item = quarantine.pop(name)
+        text = insert_entry(text, name, item["entry"], item.get("after"))
     json.loads(text)
     DATA.write_text(text, encoding="utf-8", newline="\n")
     ordered = dict(sorted(quarantine.items(), key=lambda item: item[0].casefold()))

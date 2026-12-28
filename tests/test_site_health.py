@@ -161,3 +161,46 @@ def test_issue_text_names_the_site_and_can_be_found_again(kind):
     title, body = health.issue_text("A", INFO, {"kind": kind, "bad": 3}, result(kind))
     assert title.endswith(": A")
     assert health.marker("A") in body and health.marker("AB") not in body
+
+
+# data.json is not in name order, so a restored site has to go back next to the
+# site it was moved away from, or the pull request that restores it moves an
+# unrelated entry as well.
+
+UNSORTED = json.dumps({
+    "$schema": "https://example.com/schema.json",
+    "Bravo": {"errorType": "status_code", "url": "https://b.example/{}", "urlMain": "https://b.example", "username_claimed": "blue"},
+    "Alpha": {"errorType": "status_code", "url": "https://a.example/{}", "urlMain": "https://a.example", "username_claimed": "blue"},
+    "Charlie": {"errorType": "message", "errorMsg": "no user", "url": "https://c.example/{}", "urlMain": "https://c.example", "username_claimed": "blue"},
+}, indent=2) + "\n"
+
+
+def unsorted_manifest(tmp_path, monkeypatch):
+    monkeypatch.setattr(health, "DATA", tmp_path / "data.json")
+    monkeypatch.setattr(health, "QUARANTINE", tmp_path / "quarantine.json")
+    health.DATA.write_text(UNSORTED, encoding="utf-8")
+    health.QUARANTINE.write_text("{}\n", encoding="utf-8")
+
+
+def test_a_restored_site_goes_back_where_it_was(tmp_path, monkeypatch):
+    unsorted_manifest(tmp_path, monkeypatch)
+    state = {"Alpha": {"reported": health.FALSE_POSITIVE, "issue": 7}}
+    quarantine = {}
+
+    health.apply_moves(["Alpha"], [], state, quarantine, "2026-01-01")
+    assert "Alpha" not in json.loads(health.DATA.read_text(encoding="utf-8"))
+    neighbour = quarantine["Alpha"].get("after")
+
+    health.apply_moves([], ["Alpha"], state, quarantine, "2026-01-02")
+    assert health.DATA.read_text(encoding="utf-8") == UNSORTED
+    assert neighbour == "Bravo"
+
+
+def test_a_restore_without_a_recorded_neighbour_still_lands(tmp_path, monkeypatch):
+    unsorted_manifest(tmp_path, monkeypatch)
+    entry = json.loads(UNSORTED)["Alpha"]
+
+    text = health.insert_entry(health.remove_entry(UNSORTED, "Alpha"), "Alpha", entry, after="Gone")
+
+    assert json.loads(text)["Alpha"] == entry
+    assert list(json.loads(text)) == ["$schema", "Alpha", "Bravo", "Charlie"]
