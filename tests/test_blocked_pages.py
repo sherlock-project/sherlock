@@ -62,7 +62,30 @@ def test_404_is_not_found_when_status_code_is_also_checked(monkeypatch):
     assert check(monkeypatch, 404, errorType=BOTH) is QueryStatus.AVAILABLE
 
 
-@pytest.mark.parametrize("site", ["Giphy", "Heavy-R", "Dribbble"])
+@pytest.mark.parametrize("site", ["Giphy", "Dribbble"])
 def test_sites_with_a_second_not_found_page_check_the_status(site):
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert manifest[site]["errorType"] == BOTH
+
+
+NO_REDIRECT = ["message", "response_url"]
+
+
+def test_heavy_r_does_not_follow_its_ad_redirect():
+    """Where Heavy-R is blocked, every request is redirected to an ad (#2960)."""
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    assert manifest["Heavy-R"]["errorType"] == NO_REDIRECT
+
+
+@pytest.mark.parametrize(
+    ("code", "text", "expected"),
+    [
+        (302, "", QueryStatus.AVAILABLE),
+        (200, "profile", QueryStatus.CLAIMED),
+        (200, "no such user", QueryStatus.AVAILABLE),
+        (404, "", QueryStatus.AVAILABLE),
+        (403, "", QueryStatus.UNKNOWN),
+    ],
+)
+def test_unfollowed_redirect_is_not_an_account(monkeypatch, code, text, expected):
+    assert check(monkeypatch, code, text, errorType=NO_REDIRECT) is expected

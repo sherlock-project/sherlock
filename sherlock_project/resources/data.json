@@ -1603,11 +1603,13 @@
     "username_claimed": "sandeep"
   },
   "Heavy-R": {
+    "__comment__": "response_url stops the redirect to an ad network that every request gets in regions where the site is blocked.",
     "errorMsg": "Channel not found",
     "errorType": [
       "message",
-      "status_code"
+      "response_url"
     ],
+    "errorUrl": "https://go.awdeliverynet.com/",
     "isNSFW": true,
     "url": "https://www.heavy-r.com/user/{}",
     "urlMain": "https://www.heavy-r.com/",
