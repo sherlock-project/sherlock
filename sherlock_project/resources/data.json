@@ -2275,12 +2275,6 @@
     "urlMain": "https://ok.ru/",
     "username_claimed": "odnoklassniki"
   },
-  "Opensource": {
-    "errorType": "status_code",
-    "url": "https://opensource.com/users/{}",
-    "urlMain": "https://opensource.com/",
-    "username_claimed": "red"
-  },
   "OurDJTalk": {
     "errorMsg": "The specified member cannot be found",
     "errorType": "message",
@@ -2444,12 +2438,6 @@
     "urlMain": "https://polarsteps.com/",
     "urlProbe": "https://api.polarsteps.com/users/byusername/{}",
     "username_claimed": "james"
-  },
-  "Polygon": {
-    "errorType": "status_code",
-    "url": "https://www.polygon.com/users/{}",
-    "urlMain": "https://www.polygon.com/",
-    "username_claimed": "swiftstickler"
   },
   "Pornhub": {
     "errorType": "status_code",
@@ -3763,12 +3751,6 @@
     "url": "https://{}.tumblr.com/",
     "urlMain": "https://www.tumblr.com/",
     "username_claimed": "goku"
-  },
-  "uid": {
-    "errorType": "status_code",
-    "url": "https://uid.me/{}",
-    "urlMain": "https://uid.me/",
-    "username_claimed": "blue"
   },
   "write.as": {
     "errorType": "status_code",
