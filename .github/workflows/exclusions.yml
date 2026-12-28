@@ -9,6 +9,8 @@ on:
 jobs:
   update-exclusions:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Pushes the list to the exclusions branch
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5

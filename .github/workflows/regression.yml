@@ -30,6 +30,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+# The jobs only read the code. Without this block, runs on master and
+# release branches get the repository's default token, which can write.
+permissions:
+  contents: read
+
 jobs:
   tox-lint:
     runs-on: ubuntu-latest
@@ -37,6 +42,8 @@ jobs:
     # is used by local runners
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Set up linting environment
         uses: actions/setup-python@v6
         with:
@@ -64,6 +71,8 @@ jobs:
             python-version: '3.13'
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Set up environment ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
@@ -81,6 +90,8 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -96,6 +107,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Get version from pyproject.toml
