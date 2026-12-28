@@ -2126,3 +2126,42 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Polygon
+
+__2026-12-28 :__ The site no longer serves profile pages. Every /users/<name> answers 404, for the claimed username and for a random one alike, so every username is reported as available. The rest of the site is up.
+
+```json
+  "Polygon": {
+      "errorType": "status_code",
+      "url": "https://www.polygon.com/users/{}",
+      "urlMain": "https://www.polygon.com/",
+      "username_claimed": "swiftstickler"
+    }
+```
+
+## Opensource
+
+__2026-12-28 :__ The site no longer serves profile pages. Every /users/<name> answers 404, for the claimed username and for a random one alike, so every username is reported as available. The rest of the site is up.
+
+```json
+  "Opensource": {
+      "errorType": "status_code",
+      "url": "https://opensource.com/users/{}",
+      "urlMain": "https://opensource.com/",
+      "username_claimed": "red"
+    }
+```
+
+## uid
+
+__2026-12-28 :__ uid.me now redirects to old.uid.me, and every /<name> there answers 404, for the claimed username and for a random one alike, so every username is reported as available.
+
+```json
+  "uid": {
+      "errorType": "status_code",
+      "url": "https://uid.me/{}",
+      "urlMain": "https://uid.me/",
+      "username_claimed": "blue"
+    }
+```
