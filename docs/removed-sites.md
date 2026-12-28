@@ -2135,3 +2135,17 @@ __2026-12-23 :__ The site is gone and the domain is for sale. Every URL returns 
     "username_claimed": "blue"
   },
 ```
+
+## Splits.io
+
+__2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so usernames that exist are reported as not found.
+
+```json
+  "Splits.io": {
+    "errorType": "status_code",
+    "regexCheck": "^[^.]*?$",
+    "url": "https://splits.io/users/{}",
+    "urlMain": "https://splits.io",
+    "username_claimed": "cambosteve"
+  },
+```
