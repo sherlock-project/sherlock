@@ -2126,3 +2126,44 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Splice
+
+__2026-12-28 :__ The site no longer serves a profile at this path. Every /<name> answers 404, the claimed username and a random one alike, while the rest of the site is up.
+
+```json
+  "Splice": {
+      "errorType": "status_code",
+      "url": "https://splice.com/{}",
+      "urlMain": "https://splice.com/",
+      "username_claimed": "splice"
+    }
+```
+
+## WICG Forum
+
+__2026-12-28 :__ The Discourse instance is gone: every profile URL answers a GitHub Pages 404, for the claimed username and a random one alike.
+
+```json
+  "WICG Forum": {
+      "errorType": "status_code",
+      "regexCheck": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
+      "url": "https://discourse.wicg.io/u/{}/summary",
+      "urlMain": "https://discourse.wicg.io/",
+      "username_claimed": "stefano"
+    }
+```
+
+## NotABug.org
+
+__2026-12-28 :__ The instance serves an error page at its root and a 404 for every profile URL, the claimed username and a random one alike, so no username can be checked.
+
+```json
+  "NotABug.org": {
+      "errorType": "status_code",
+      "url": "https://notabug.org/{}",
+      "urlMain": "https://notabug.org/",
+      "urlProbe": "https://notabug.org/{}/followers",
+      "username_claimed": "red"
+    }
+```
