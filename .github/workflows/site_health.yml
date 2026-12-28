@@ -25,17 +25,17 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v6.3.0
         with:
           python-version: '3.13'
       - name: Install Sherlock
         run: pip install . rstr
       - name: Check every site
         run: python devel/site_health.py check --results results.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: site-health-results
           path: results.json
@@ -59,13 +59,13 @@ jobs:
       STATE_BRANCH: site-health-state
       MOVES_BRANCH: site-health-quarantine
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v6.3.0
         with:
           python-version: '3.13'
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v5.0.0
         with:
           name: site-health-results
           path: ${{ runner.temp }}
