@@ -3502,7 +3502,7 @@
     "errorType": "status_code",
     "url": "https://www.freecodecamp.org/{}",
     "urlMain": "https://www.freecodecamp.org/",
-    "urlProbe": "https://api.freecodecamp.org/api/users/get-public-profile?username={}",
+    "urlProbe": "https://api.freecodecamp.org/users/get-public-profile?username={}",
     "username_claimed": "naveennamani"
   },
   "furaffinity": {
