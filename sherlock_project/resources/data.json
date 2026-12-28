@@ -773,7 +773,7 @@
   "Cracked": {
     "errorType": "response_url",
     "errorUrl": "https://www.cracked.com/",
-    "url": "https://www.cracked.com/members/{}/",
+    "url": "https://www.cracked.com/members/{}",
     "urlMain": "https://www.cracked.com/",
     "username_claimed": "blue"
   },
@@ -2138,7 +2138,7 @@
     "errorType": "status_code",
     "url": "https://www.chollometro.com/profile/{}",
     "urlMain": "https://www.chollometro.com/",
-    "username_claimed": "blue",
+    "username_claimed": "Chollometro",
     "request_method": "GET"
   },
   "PepperNL": {
