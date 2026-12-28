@@ -241,7 +241,7 @@
     "username_claimed": "blue"
   },
   "All Things Worn": {
-    "errorMsg": "Sell Used Panties",
+    "errorMsg": "<link rel=\"canonical\" href=\"https://www.allthingsworn.com/\">",
     "errorType": "message",
     "isNSFW": true,
     "url": "https://www.allthingsworn.com/profile/{}",
@@ -560,13 +560,6 @@
     "url": "https://www.bandcamp.com/{}",
     "urlMain": "https://www.bandcamp.com/",
     "username_claimed": "blue"
-  },
-  "Bazar.cz": {
-    "errorType": "response_url",
-    "errorUrl": "https://www.bazar.cz/error404.aspx",
-    "url": "https://www.bazar.cz/{}/",
-    "urlMain": "https://www.bazar.cz/",
-    "username_claimed": "pianina"
   },
   "Behance": {
     "errorType": "status_code",
@@ -1392,12 +1385,6 @@
     "url": "https://www.gesundheitsfrage.net/nutzer/{}",
     "urlMain": "https://www.gesundheitsfrage.net/",
     "username_claimed": "gutefrage"
-  },
-  "GetMyUni": {
-    "errorType": "status_code",
-    "url": "https://www.getmyuni.com/user/{}",
-    "urlMain": "https://getmyuni.com/",
-    "username_claimed": "Upneet.Grover17"
   },
   "Giant Bomb": {
     "errorType": "status_code",
