@@ -1746,12 +1746,13 @@
     "username_claimed": "blue"
   },
   "Intigriti": {
-    "errorType": "status_code",
+    "__comment__": "The public profile API this probed answers 404 for every name, a real researcher included. The profile page itself answers 200 either way and the two differ in the title: a profile names the researcher, a name with no account gets the platform's own title.",
+    "errorMsg": "<title>Intigriti - Bug Bounty",
+    "errorType": "message",
     "regexCheck": "[a-z0-9_]{1,25}",
     "request_method": "GET",
     "url": "https://app.intigriti.com/profile/{}",
     "urlMain": "https://app.intigriti.com",
-    "urlProbe": "https://api.intigriti.com/user/public/profile/{}",
     "username_claimed": "blue"
   },
   "Ionic Forum": {
@@ -2670,7 +2671,9 @@
     "username_claimed": "swapd"
   },
   "Sbazar.cz": {
-    "errorType": "status_code",
+    "__comment__": "A seller page answers 404 even when it exists, and a name with no seller is served the home page. The two differ in the title, so the home page's title is the marker.",
+    "errorMsg": "<title>Bazar a",
+    "errorType": "message",
     "url": "https://www.sbazar.cz/{}",
     "urlMain": "https://www.sbazar.cz/",
     "username_claimed": "blue"
