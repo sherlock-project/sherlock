@@ -1562,7 +1562,7 @@ As of 2023.08.29, Munzee requires us to be logged into the site in order to chec
 ```
 
 ## Quizlet
-As of 2023.08.29 Quizlet requires us to enable JavaScript to check if a user exsits on the website
+As of 2023.08.29 Quizlet requires us to enable JavaScript to check if a user exists on the website
 
 ```json
 "Quizlet": {
@@ -1706,7 +1706,7 @@ __2024-04-24 :__ BCF seems to have gone defunct. Uncertain.
 ```
 
 ## Zhihu
-As of 24.06.2024, Zhihu returns false positives as they obfuscate the code thats returned. Checking for patterns may allow us to find a way to detect the existans of a user, this will be need to be worked on later
+As of 24.06.2024, Zhihu returns false positives as they obfuscate the code that's returned. Checking for patterns may allow us to find a way to detect the existence of a user; this will need to be worked on later
 ```json
 
   "Zhihu": {
