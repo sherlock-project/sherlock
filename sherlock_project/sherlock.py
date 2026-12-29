@@ -652,6 +652,42 @@ def _sherlock_queries(
     return results_total
 
 
+_VERSION_RE = re.compile(r"^[vV]?(\d+(?:\.\d+)*)(.*)$")
+
+
+def _parse_version(version: str) -> Optional[tuple[tuple[int, ...], bool]]:
+    """Parse a version string into (numeric_parts, is_final_release).
+
+    Accepts an optional leading ``v``/``V`` prefix. Build metadata (``+...``)
+    is ignored; any other trailing suffix (e.g. ``-rc.1``, ``.dev0``) marks
+    the version as a pre-release. Returns ``None`` if the string does not
+    start with a numeric version.
+    """
+    if not isinstance(version, str):
+        return None
+    match = _VERSION_RE.match(version.strip())
+    if match is None:
+        return None
+    parts = tuple(int(part) for part in match.group(1).split("."))
+    suffix = match.group(2).split("+", 1)[0]
+    return parts, suffix == ""
+
+
+def is_newer_version(current_version: str, latest_tag: str) -> bool:
+    """Return True if ``latest_tag`` represents a newer release than ``current_version``."""
+    current = _parse_version(current_version)
+    latest = _parse_version(latest_tag)
+    if current is None or latest is None:
+        return False
+
+    current_parts, current_is_final = current
+    latest_parts, latest_is_final = latest
+    max_len = max(len(current_parts), len(latest_parts))
+    current_padded = current_parts + (0,) * (max_len - len(current_parts))
+    latest_padded = latest_parts + (0,) * (max_len - len(latest_parts))
+    return (latest_padded, latest_is_final) > (current_padded, current_is_final)
+
+
 def redact_proxy_credentials(proxy: str) -> str:
     # Greedy match: everything up to the last "@" is credentials, so a
     # password that itself contains "@" is not partly printed.
@@ -1054,9 +1090,10 @@ def main():
         latest_release_json = json_loads(latest_release_raw)
         latest_remote_tag = latest_release_json["tag_name"]
 
-        if latest_remote_tag[1:] != __version__:
+        if is_newer_version(__version__, latest_remote_tag):
+            latest_version = latest_remote_tag.strip().lstrip("vV")
             print(
-                f"Update available! {__version__} --> {latest_remote_tag[1:]}"
+                f"Update available! {__version__} --> {latest_version}"
                 f"\n{latest_release_json['html_url']}"
             )
 
