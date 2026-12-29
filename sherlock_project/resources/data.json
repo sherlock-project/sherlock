@@ -3472,12 +3472,6 @@
     "urlMain": "https://www.drive2.ru/",
     "username_claimed": "blue"
   },
-  "eGPU": {
-    "errorType": "status_code",
-    "url": "https://egpu.io/forums/profile/{}/",
-    "urlMain": "https://egpu.io/",
-    "username_claimed": "blue"
-  },
   "fixya": {
     "errorType": "status_code",
     "request_method": "GET",

@@ -2126,3 +2126,16 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## eGPU
+
+__2026-12-29 :__ Every profile URL now answers 404, including profiles linked from the forum itself, so usernames that exist are reported as available.
+
+```json
+  "eGPU": {
+    "errorType": "status_code",
+    "url": "https://egpu.io/forums/profile/{}/",
+    "urlMain": "https://egpu.io/",
+    "username_claimed": "blue"
+  },
+```
