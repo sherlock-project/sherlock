@@ -1834,7 +1834,7 @@
     "url": "https://kick.com/{}",
     "urlMain": "https://kick.com/",
     "urlProbe": "https://kick.com/api/v2/channels/{}",
-    "username_claimed": "blue"
+    "username_claimed": "kick"
   },
   "Kik": {
     "errorMsg": "The page you requested was not found",
