@@ -218,7 +218,13 @@ checksymbols = ["_", "-", "."]
 
 def read_input_file(path):
     if path == "-":
-        text = sys.stdin.read()
+        # Read UTF-8 like for a file. On Windows, piped text would otherwise be
+        # decoded with the ANSI code page, which changes the usernames.
+        data = sys.stdin.buffer.read()
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            text = data.decode(sys.stdin.encoding, sys.stdin.errors)
     else:
         with open(path, encoding="utf-8") as input_file:
             text = input_file.read()

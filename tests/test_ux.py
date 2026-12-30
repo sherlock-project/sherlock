@@ -1,5 +1,6 @@
 from argparse import ArgumentTypeError
 from contextlib import nullcontext
+import io
 import json
 import sys
 from types import SimpleNamespace
@@ -205,6 +206,18 @@ def test_read_input_file_skips_blank_and_comment_lines(tmp_path):
     names = tmp_path / "names.txt"
     names.write_text("\ufeffalice\n\n# a comment\n  bob  \n", encoding="utf-8")
     assert sherlock.read_input_file(str(names)) == ["alice", "bob"]
+
+
+@pytest.mark.parametrize(("data", "expected"), [
+    ("\ufeffalice\r\nbob\r\n".encode("utf-8"), ["alice", "bob"]),
+    ("jos\u00e9\n".encode("utf-8"), ["jos\u00e9"]),
+    ("jos\u00e9\n".encode("cp1252"), ["jos\u00e9"]),
+])
+def test_read_input_file_decodes_standard_input(monkeypatch, data, expected):
+    # Python on Windows opens piped standard input with the ANSI code page.
+    stdin = io.TextIOWrapper(io.BytesIO(data), encoding="cp1252")
+    monkeypatch.setattr(sherlock.sys, "stdin", stdin)
+    assert sherlock.read_input_file("-") == expected
 
 
 def test_merge_usernames_keeps_order_and_drops_repeats():
