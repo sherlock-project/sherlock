@@ -1044,6 +1044,8 @@ def main():
         parser.error("the following arguments are required: USERNAMES")
     if unknown_args:
         parser.error(f"unrecognized arguments: {' '.join(unknown_args)}")
+    if args.local and args.json_file:
+        parser.error("argument --local/-l: not allowed with argument --json/-j")
 
     # If the user presses CTRL-C, exit gracefully without throwing errors
     signal.signal(signal.SIGINT, handler)
