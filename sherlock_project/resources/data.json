@@ -2844,12 +2844,6 @@
     "urlMain": "https://spells8.com",
     "username_claimed": "susurrus"
   },
-  "Splice": {
-    "errorType": "status_code",
-    "url": "https://splice.com/{}",
-    "urlMain": "https://splice.com/",
-    "username_claimed": "splice"
-  },
   "Sporcle": {
     "errorType": "status_code",
     "url": "https://www.sporcle.com/user/{}/people",
