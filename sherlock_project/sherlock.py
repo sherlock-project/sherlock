@@ -1136,8 +1136,8 @@ def main():
         else:
             json_file_location = args.json_file
             if args.json_file:
-                # If --json parameter is a number, interpret it as a pull request number
-                if args.json_file.isnumeric():
+                # If --json parameter is an ASCII integer, interpret it as a pull request number
+                if args.json_file.isascii() and args.json_file.isdigit():
                     pull_number = args.json_file
                     pull_url = f"https://api.github.com/repos/sherlock-project/sherlock/pulls/{pull_number}"
                     response = requests.get(pull_url, timeout=10)
