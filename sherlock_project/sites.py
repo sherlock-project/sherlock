@@ -115,7 +115,10 @@ def _entry_problem(entry) -> Optional[str]:
 
     if not isinstance(entry.get("urlProbe", ""), str):
         return "invalid urlProbe"
-    if not isinstance(entry.get("headers", {}), dict):
+    headers = entry.get("headers", {})
+    if not isinstance(headers, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in headers.items()
+    ):
         return "invalid headers"
 
     try:
