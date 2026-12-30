@@ -1745,15 +1745,6 @@
     "urlProbe": "https://www.instructables.com/json-api/showAuthorExists?screenName={}",
     "username_claimed": "blue"
   },
-  "Intigriti": {
-    "errorType": "status_code",
-    "regexCheck": "[a-z0-9_]{1,25}",
-    "request_method": "GET",
-    "url": "https://app.intigriti.com/profile/{}",
-    "urlMain": "https://app.intigriti.com",
-    "urlProbe": "https://api.intigriti.com/user/public/profile/{}",
-    "username_claimed": "blue"
-  },
   "Ionic Forum": {
     "errorType": "status_code",
     "url": "https://forum.ionicframework.com/u/{}",
@@ -2191,13 +2182,6 @@
     "url": "https://www.nitrotype.com/racer/{}",
     "urlMain": "https://www.nitrotype.com/",
     "username_claimed": "jianclash"
-  },
-  "NotABug.org": {
-    "errorType": "status_code",
-    "url": "https://notabug.org/{}",
-    "urlMain": "https://notabug.org/",
-    "urlProbe": "https://notabug.org/{}/followers",
-    "username_claimed": "red"
   },
   "Notefolio": {
     "errorMsg": "<title>\ub178\ud2b8\ud3f4\ub9ac\uc624</title>",
