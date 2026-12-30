@@ -1393,12 +1393,6 @@
     "urlMain": "https://www.gesundheitsfrage.net/",
     "username_claimed": "gutefrage"
   },
-  "GetMyUni": {
-    "errorType": "status_code",
-    "url": "https://www.getmyuni.com/user/{}",
-    "urlMain": "https://getmyuni.com/",
-    "username_claimed": "Upneet.Grover17"
-  },
   "Giant Bomb": {
     "errorType": "status_code",
     "url": "https://www.giantbomb.com/profile/{}/",
