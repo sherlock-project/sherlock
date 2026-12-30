@@ -566,7 +566,7 @@
     "errorUrl": "https://www.bazar.cz/error404.aspx",
     "url": "https://www.bazar.cz/{}/",
     "urlMain": "https://www.bazar.cz/",
-    "username_claimed": "pianina"
+    "username_claimed": "knihy"
   },
   "Behance": {
     "errorType": "status_code",
@@ -2673,7 +2673,7 @@
     "errorType": "status_code",
     "url": "https://www.sbazar.cz/{}",
     "urlMain": "https://www.sbazar.cz/",
-    "username_claimed": "blue"
+    "username_claimed": "uzivatel"
   },
   "Scratch": {
     "errorType": "status_code",
