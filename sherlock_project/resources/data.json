@@ -2784,6 +2784,13 @@
     "urlMain": "https://www.snapchat.com",
     "username_claimed": "teamsnapchat"
   },
+  "SomewhereInBlog": {
+    "errorMsg": "এই ব্লগটি পাওয়া যায়নি",
+    "errorType": "message",
+    "url": "https://www.somewhereinblog.net/blog/{}",
+    "urlMain": "https://www.somewhereinblog.net/",
+    "username_claimed": "rajib128"
+  },
   "SOOP": {
     "errorType": "status_code",
     "url": "https://www.sooplive.co.kr/station/{}",
