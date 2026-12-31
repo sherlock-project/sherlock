@@ -2126,3 +2126,16 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## uid
+
+__2026-12-31 :__ `https://uid.me/` now redirects to `https://old.uid.me/` (which states uID profile management moved to uCoz), and every username profile URL returns HTTP 404.
+
+```json
+  "uid": {
+    "errorType": "status_code",
+    "url": "https://uid.me/{}",
+    "urlMain": "https://uid.me/",
+    "username_claimed": "blue"
+  },
+```
