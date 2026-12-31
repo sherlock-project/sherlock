@@ -52,12 +52,52 @@ from colorama import init, Fore, Style
 from argparse import ArgumentTypeError
 
 
+MAX_RESPONSE_BYTES = 5 * 1024 * 1024
+_RESPONSE_CHUNK_BYTES = 64 * 1024
+
+
+class ResponseTooLargeError(requests.exceptions.RequestException):
+    """Raised when a response body exceeds MAX_RESPONSE_BYTES."""
+
+
+def _consume_bounded_response(resp, max_bytes: int = MAX_RESPONSE_BYTES) -> None:
+    """Read at most max_bytes of decompressed body from resp, then close it."""
+    if resp._content is not False:
+        if isinstance(resp._content, (bytes, bytearray)) and len(resp._content) > max_bytes:
+            resp.close()
+            raise ResponseTooLargeError(
+                f"Response body exceeded {max_bytes} byte limit"
+            )
+        return
+
+    chunks: list[bytes] = []
+    total = 0
+    try:
+        for chunk in resp.iter_content(chunk_size=_RESPONSE_CHUNK_BYTES):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > max_bytes:
+                raise ResponseTooLargeError(
+                    f"Response body exceeded {max_bytes} byte limit"
+                )
+            chunks.append(chunk)
+        resp._content = b"".join(chunks)
+        resp._content_consumed = True
+    finally:
+        resp.close()
+
+
 class SherlockFuturesSession(FuturesSession):
+    def __init__(self, *args, max_response_bytes: Optional[int] = None, **kwargs):
+        self.max_response_bytes = max_response_bytes
+        super().__init__(*args, **kwargs)
+
     def request(self, method, url, hooks=None, *args, **kwargs):
         """Request URL.
 
         This extends the FuturesSession request method to calculate a response
-        time metric to each request.
+        time metric to each request and enforce a response body size limit.
 
         It is taken (almost) directly from the following Stack Overflow answer:
         https://github.com/ross/requests-futures#working-in-the-background
@@ -74,9 +114,16 @@ class SherlockFuturesSession(FuturesSession):
         Return Value:
         Request object.
         """
-        if hooks is None:
-            hooks = {}
+        hooks = dict(hooks) if hooks is not None else {}
         total_elapsed = 0.0
+        max_response_bytes = (
+            MAX_RESPONSE_BYTES
+            if self.max_response_bytes is None
+            else self.max_response_bytes
+        )
+        caller_stream = kwargs.get("stream")
+        if caller_stream is None:
+            kwargs["stream"] = True
 
         def response_time(resp, *args, **kwargs):
             """Response Time Hook.
@@ -96,24 +143,29 @@ class SherlockFuturesSession(FuturesSession):
             total_elapsed += resp.elapsed.total_seconds()
             resp.elapsed = total_elapsed
 
+        def enforce_response_limit(resp, *args, **kwargs):
+            _consume_bounded_response(resp, max_bytes=max_response_bytes)
 
-        # Install hook to execute when response completes.
+        installed_hooks = [response_time]
+        if caller_stream is not True:
+            installed_hooks.append(enforce_response_limit)
+
+        # Install hooks to execute when response completes.
         # Make sure that the time measurement hook is first, so we will not
         # track any later hook's execution time.
         try:
             if isinstance(hooks["response"], list):
-                hooks["response"].insert(0, response_time)
+                hooks["response"] = [*installed_hooks, *hooks["response"]]
             elif isinstance(hooks["response"], tuple):
                 # Convert tuple to list and insert time measurement hook first.
-                hooks["response"] = list(hooks["response"])
-                hooks["response"].insert(0, response_time)
+                hooks["response"] = [*installed_hooks, *hooks["response"]]
             else:
                 # Must have previously contained a single hook function,
                 # so convert to list.
-                hooks["response"] = [response_time, hooks["response"]]
+                hooks["response"] = [*installed_hooks, hooks["response"]]
         except KeyError:
             # No response hook was already defined, so install it ourselves.
-            hooks["response"] = [response_time]
+            hooks["response"] = installed_hooks
 
         return super(SherlockFuturesSession, self).request(
             method, url, hooks=hooks, *args, **kwargs
@@ -143,6 +195,9 @@ def get_response(request_future, error_type, social_network):
     except requests.exceptions.ConnectionError as errc:
         error_context = "Error Connecting"
         exception_text = str(errc)
+    except ResponseTooLargeError as errl:
+        error_context = "Response Too Large"
+        exception_text = str(errl)
     except requests.exceptions.RequestException as err:
         error_context = "Unknown Error"
         exception_text = str(err)
