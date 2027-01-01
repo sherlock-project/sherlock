@@ -21,7 +21,7 @@ jobs:
       - name: Install Poetry
         uses: abatilo/actions-poetry@0dd19c9498c3dc8728967849d0d2eae428a8a3d8 # v4
         with:
-          poetry-version: 'latest'
+          poetry-version: '2.5.4'
 
       - name: Install dependencies
         run: |
