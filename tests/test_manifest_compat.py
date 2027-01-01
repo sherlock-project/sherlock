@@ -28,6 +28,16 @@ def serve(monkeypatch, manifest):
     ({"errorType": {"type": "status_code"}}, "invalid errorType"),
     ({"errorType": [["status_code"]]}, "unknown errorType"),
     ({"errorType": "message"}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": ""}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": " "}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": "\t\n"}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": None}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": []}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": [""]}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": ["", "x"]}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": [" ", "x"]}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": ["\t\n"]}, "invalid errorMsg"),
+    ({"errorType": "message", "errorMsg": [None]}, "invalid errorMsg"),
     ({"errorType": "message", "errorMsg": {"any": ["x"]}}, "invalid errorMsg"),
     ({"errorCode": "404"}, "invalid errorCode"),
     ({"request_method": "PATCH"}, "unknown request_method 'PATCH'"),
@@ -45,6 +55,16 @@ def test_remote_entry_in_unknown_format_is_skipped(monkeypatch, capsys, change, 
     output = capsys.readouterr().out
     assert "Skipping 1 site(s)" in output
     assert "Newer" in output and problem in output
+
+
+@pytest.mark.parametrize("error_msg", [" padded ", [" padded ", "also fine"]])
+def test_padded_nonempty_error_msg_is_accepted(monkeypatch, capsys, error_msg):
+    serve(monkeypatch, {"Good": {**GOOD, "errorType": "message", "errorMsg": error_msg}})
+
+    loaded = SitesInformation("https://example.com/sites.json", honor_exclusions=False)
+
+    assert loaded.site_name_list() == ["Good"]
+    assert capsys.readouterr().out == ""
 
 
 def test_unknown_extra_fields_are_accepted(monkeypatch, capsys):

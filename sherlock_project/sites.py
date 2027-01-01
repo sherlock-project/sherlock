@@ -95,10 +95,18 @@ def _entry_problem(entry) -> Optional[str]:
         if not isinstance(error_type, str) or error_type not in SUPPORTED_ERROR_TYPES:
             return f"unknown errorType {error_type!r}"
 
+    # An empty or whitespace-only message matches (nearly) every response
+    # body, so it would report every username as available. Reject the
+    # whole entry rather than silently dropping the bad message from a
+    # list. A padded but non-empty message is fine and kept as-is.
     error_msg = entry.get("errorMsg")
     if "message" in error_types and not (
-        isinstance(error_msg, str)
-        or (isinstance(error_msg, list) and error_msg and all(isinstance(m, str) for m in error_msg))
+        (isinstance(error_msg, str) and bool(error_msg.strip()))
+        or (
+            isinstance(error_msg, list)
+            and bool(error_msg)
+            and all(isinstance(m, str) and bool(m.strip()) for m in error_msg)
+        )
     ):
         return "missing or invalid errorMsg"
 
