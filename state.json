@@ -1,106 +1,106 @@
 {
  "APClips": {
-  "bad": 2,
+  "bad": 3,
   "good": 0,
-  "issue": null,
+  "issue": 3477,
   "kind": "false positive",
-  "last": "2026-12-31",
-  "reported": null
+  "last": "2027-01-01",
+  "reported": "false positive"
  },
  "All Things Worn": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3408,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Apple Discussions": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3394,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false positive"
  },
  "Ask Fedora": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3409,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Bazar.cz": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3410,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Bitwarden Forum": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3415,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Blogger": {
   "bad": 0,
-  "good": 1,
+  "good": 2,
   "issue": 3395,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false positive"
  },
  "Championat": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3396,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false positive"
  },
  "Chollometro": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3416,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Cracked": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3417,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "DMOJ": {
-  "bad": 2,
+  "bad": 3,
   "good": 0,
-  "issue": null,
+  "issue": 3478,
   "kind": "false positive",
-  "last": "2026-12-31",
-  "reported": null
+  "last": "2027-01-01",
+  "reported": "false positive"
  },
  "Fanpop": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3418,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "GetMyUni": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3419,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Instagram": {
@@ -112,155 +112,179 @@
   "reported": null
  },
  "Intigriti": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3433,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Kick": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3434,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Kik": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3435,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
+ "Listed": {
+  "bad": 1,
+  "good": 0,
+  "issue": null,
+  "kind": "username missing",
+  "last": "2027-01-01",
+  "reported": null
+ },
  "Ninja Kiwi": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3436,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "NotABug.org": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3437,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Opensource": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3443,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "PlayStore": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3444,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Polygon": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3445,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
- "Portfolium": {
+ "Pornhub": {
   "bad": 1,
   "good": 0,
   "issue": null,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
+  "reported": null
+ },
+ "Portfolium": {
+  "bad": 2,
+  "good": 0,
+  "issue": null,
+  "kind": "false positive",
+  "last": "2027-01-01",
   "reported": null
  },
  "Pychess": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3397,
   "kind": "false negative",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false negative"
  },
+ "RedTube": {
+  "bad": 1,
+  "good": 0,
+  "issue": null,
+  "kind": "false positive",
+  "last": "2027-01-01",
+  "reported": null
+ },
  "RocketTube": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3398,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false positive"
  },
  "RoyalCams": {
-  "bad": 4,
+  "bad": 5,
   "good": 0,
-  "issue": null,
+  "issue": 3479,
   "kind": "username missing",
-  "last": "2026-12-31",
-  "reported": null
+  "last": "2027-01-01",
+  "reported": "username missing"
  },
  "Sbazar.cz": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3446,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Splice": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3447,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "WICG Forum": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3465,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "Xbox Gamertag": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3466,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "YandexMusic": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3406,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false positive"
  },
  "authorSTREAM": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3407,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "false positive"
  },
  "eGPU": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3467,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "forum_guns": {
@@ -272,35 +296,35 @@
   "reported": null
  },
  "freecodecamp": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3468,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "satsisRU": {
   "bad": 4,
   "good": 0,
-  "issue": null,
+  "issue": 3480,
   "kind": "username missing",
   "last": "2026-12-27",
-  "reported": null
+  "reported": "username missing"
  },
  "uid": {
-  "bad": 8,
+  "bad": 9,
   "good": 0,
   "issue": 3469,
   "kind": "username missing",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": "username missing"
  },
  "xHamster": {
-  "bad": 2,
-  "good": 0,
+  "bad": 0,
+  "good": 1,
   "issue": null,
   "kind": "false positive",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "reported": null
  }
 }
