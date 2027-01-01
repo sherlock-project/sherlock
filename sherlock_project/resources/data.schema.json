@@ -52,8 +52,12 @@
         },
         "errorMsg": {
           "oneOf": [
-            { "type": "string" },
-            { "type": "array", "items": { "type": "string" } }
+            { "type": "string", "pattern": "\\S" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "pattern": "\\S" }
+            }
           ]
         },
         "errorCode": {
