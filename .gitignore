@@ -1,40 +1,112 @@
-# Virtual Environments
-venv/
-bin/
-lib/
-pyvenv.cfg
-poetry.lock
-
-# Regression Testing
-.coverage
-.tox/
-
-# Editor Configurations
-.vscode/
-.idea/
-
-# Python
+# Python bytecode and compiled extensions
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+cython_debug/
 
-# Pip
-src/
-
-# Devel, Build, and Installation
+# Builds and distributions
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
 *.egg-info/
-dist/**
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+.pybuilder/
+target/
 
-# Jupyter Notebook
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+bin/
+pyvenv.cfg
+
+# Local package manager settings and artifacts
+poetry.toml
+.pdm.toml
+__pypackages__/
+src/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Tests and coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Linters and type checkers
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+pyrightconfig.json
+
+# Documentation and translations
+docs/_build/
+/site
+*.mo
+*.pot
+
+# Local framework settings and runtime files
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+instance/
+.webassets-cache
+.scrapy
+celerybeat-schedule
+celerybeat.pid
+*.sage.py
+
+# Jupyter and IPython
 .ipynb_checkpoints
 *.ipynb
+profile_default/
+ipython_config.py
 
-# Output files, except requirements.txt
+# Editor settings
+.vscode/
+.idea/
+.spyderproject
+.spyproject
+.ropeproject
+
+# Sherlock output files
 *.txt
 !requirements.txt
-
-# Comma-Separated Values (CSV) Reports
 *.csv
-
-#XLSX Reports
 *.xlsx
 
 # Excluded sites list
