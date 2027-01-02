@@ -104,8 +104,11 @@ def _entry_problem(entry) -> Optional[str]:
 
     error_code = entry.get("errorCode")
     if error_code is not None and not (
-        isinstance(error_code, int)
-        or (isinstance(error_code, list) and all(isinstance(c, int) for c in error_code))
+        (isinstance(error_code, int) and not isinstance(error_code, bool))
+        or (
+            isinstance(error_code, list)
+            and all(isinstance(c, int) and not isinstance(c, bool) for c in error_code)
+        )
     ):
         return "invalid errorCode"
 
