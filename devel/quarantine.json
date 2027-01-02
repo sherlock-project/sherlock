@@ -1,1 +1,141 @@
-{}
+{
+  "APClips": {
+    "reason": "false positive",
+    "issue": 3477,
+    "date": "2027-01-02",
+    "entry": {
+      "errorMsg": "Amateur Porn Content Creators",
+      "errorType": "message",
+      "isNSFW": true,
+      "url": "https://apclips.com/{}",
+      "urlMain": "https://apclips.com/",
+      "username_claimed": "onlybbyraq"
+    }
+  },
+  "Apple Discussions": {
+    "reason": "false positive",
+    "issue": 3394,
+    "date": "2027-01-02",
+    "entry": {
+      "errorMsg": "Looking for something in Apple Support Communities?",
+      "errorType": "message",
+      "url": "https://discussions.apple.com/profile/{}",
+      "urlMain": "https://discussions.apple.com",
+      "username_claimed": "jason"
+    }
+  },
+  "authorSTREAM": {
+    "reason": "false positive",
+    "issue": 3407,
+    "date": "2027-01-02",
+    "entry": {
+      "errorType": "status_code",
+      "url": "https://www.authorstream.com/{}/",
+      "urlMain": "https://www.authorstream.com/",
+      "username_claimed": "blue"
+    }
+  },
+  "Blogger": {
+    "reason": "false positive",
+    "issue": 3395,
+    "date": "2027-01-02",
+    "entry": {
+      "errorType": "status_code",
+      "regexCheck": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+      "url": "https://{}.blogspot.com",
+      "urlMain": "https://www.blogger.com/",
+      "username_claimed": "blue"
+    }
+  },
+  "Championat": {
+    "reason": "false positive",
+    "issue": 3396,
+    "date": "2027-01-02",
+    "entry": {
+      "errorType": "status_code",
+      "url": "https://www.championat.com/user/{}",
+      "urlMain": "https://www.championat.com/",
+      "username_claimed": "blue"
+    }
+  },
+  "DMOJ": {
+    "reason": "false positive",
+    "issue": 3478,
+    "date": "2027-01-02",
+    "entry": {
+      "errorMsg": "No such user",
+      "errorType": "message",
+      "url": "https://dmoj.ca/user/{}",
+      "urlMain": "https://dmoj.ca/",
+      "username_claimed": "junferno"
+    }
+  },
+  "Instagram": {
+    "reason": "false positive",
+    "issue": 3491,
+    "date": "2027-01-02",
+    "entry": {
+      "errorMsg": "<title>Instagram</title>\n",
+      "errorType": "message",
+      "headers": {
+        "User-Agent": "Mozilla/5.0"
+      },
+      "url": "https://www.instagram.com/{}/",
+      "urlMain": "https://www.instagram.com/",
+      "username_claimed": "instagram"
+    }
+  },
+  "Portfolium": {
+    "reason": "false positive",
+    "issue": 3492,
+    "date": "2027-01-02",
+    "entry": {
+      "errorType": "status_code",
+      "url": "https://portfolium.com/{}",
+      "urlMain": "https://portfolium.com/",
+      "username_claimed": "blue"
+    }
+  },
+  "Pychess": {
+    "reason": "false negative",
+    "issue": 3397,
+    "date": "2027-01-02",
+    "entry": {
+      "errorType": "message",
+      "errorMsg": "404",
+      "url": "https://www.pychess.org/@/{}",
+      "urlMain": "https://www.pychess.org",
+      "username_claimed": "gbtami"
+    }
+  },
+  "RocketTube": {
+    "reason": "false positive",
+    "issue": 3398,
+    "date": "2027-01-02",
+    "entry": {
+      "errorMsg": "OOPS! Houston, we have a problem",
+      "errorType": "message",
+      "isNSFW": true,
+      "url": "https://www.rockettube.com/{}",
+      "urlMain": "https://www.rockettube.com/",
+      "username_claimed": "Tatteddick5600"
+    }
+  },
+  "YandexMusic": {
+    "reason": "false positive",
+    "issue": 3406,
+    "date": "2027-01-02",
+    "entry": {
+      "__comment__": "The first and third errorMsg relate to geo-restrictions and bot detection/captchas.",
+      "errorMsg": [
+        "Ошибка 404",
+        "<meta name=\"description\" content=\"Открывайте новую музыку каждый день.",
+        "<input type=\"submit\" class=\"CheckboxCaptcha-Button\""
+      ],
+      "errorType": "message",
+      "url": "https://music.yandex/users/{}/playlists",
+      "urlMain": "https://music.yandex",
+      "username_claimed": "ya.playlist"
+    }
+  }
+}
