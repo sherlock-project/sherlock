@@ -4172,5 +4172,75 @@
     "url": "https://qna.habr.com/user/{}/answers",
     "urlMain": "https://qna.habr.com/",
     "username_claimed": "adam"
+  },
+   "Devpost": {
+    "errorType": "status_code",
+    "url": "https://devpost.com/{}",
+    "urlMain": "https://devpost.com/",
+    "username_claimed": "daniel-java-anderson"
+  },
+  "Exercism": {
+    "errorType": "status_code",
+    "url": "https://exercism.org/profiles/{}",
+    "urlMain": "https://exercism.org/",
+    "username_claimed": "JimmyMcKegger"
+  },
+  "FACEIT": {
+    "errorType": "message",
+    "errorMsg": "user not found",
+    "url": "https://www.faceit.com/en/players/{}",
+    "urlMain": "https://www.faceit.com/",
+    "urlProbe": "https://www.faceit.com/api/users/v1/nicknames/{}",
+    "username_claimed": "s1mple-"
+  },
+  "iNaturalist": {
+    "errorType": "status_code",
+    "url": "https://www.inaturalist.org/people/{}",
+    "urlMain": "https://www.inaturalist.org/",
+    "urlProbe": "https://api.inaturalist.org/v1/users/{}",
+    "username_claimed": "niho"
+  },
+  "Liberapay": {
+    "errorType": "status_code",
+    "url": "https://liberapay.com/{}",
+    "urlMain": "https://liberapay.com/",
+    "username_claimed": "Diffu"
+  },
+  "ListenBrainz": {
+    "errorType": "status_code",
+    "url": "https://listenbrainz.org/user/{}/",
+    "urlMain": "https://listenbrainz.org/",
+    "urlProbe": "https://api.listenbrainz.org/1/user/{}/listen-count",
+    "username_claimed": "papa-banana"
+  },
+  "Lomography": {
+    "errorType": "status_code",
+    "url": "https://www.lomography.com/homes/{}",
+    "urlMain": "https://www.lomography.com/",
+    "username_claimed": "bigfatbambi"
+  },
+  "Printables": {
+    "errorType": "status_code",
+    "url": "https://www.printables.com/@{}",
+    "urlMain": "https://www.printables.com/",
+    "username_claimed": "TheScoutFarmer"
+  },
+  "PyPI": {
+    "errorType": "status_code",
+    "url": "https://pypi.org/user/{}/",
+    "urlMain": "https://pypi.org/",
+    "username_claimed": "guido"
+  },
+  "Rust Users Forum": {
+    "errorType": "status_code",
+    "url": "https://users.rust-lang.org/u/{}/summary",
+    "urlMain": "https://users.rust-lang.org/",
+    "username_claimed": "stonerfish"
+  },
+  "Zenn": {
+    "errorType": "status_code",
+    "url": "https://zenn.dev/{}",
+    "urlMain": "https://zenn.dev/",
+    "username_claimed": "spiegel"
   }
 }
