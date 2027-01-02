@@ -2126,3 +2126,17 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## WICG Forum
+
+__2026-12-31 :__ The forum is now a static archive. Every profile URL returns 404, so usernames that exist are reported as not found.
+
+```json
+  "WICG Forum": {
+    "errorType": "status_code",
+    "regexCheck": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
+    "url": "https://discourse.wicg.io/u/{}/summary",
+    "urlMain": "https://discourse.wicg.io/",
+    "username_claimed": "stefano"
+  }
+```
