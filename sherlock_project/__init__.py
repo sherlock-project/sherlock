@@ -7,10 +7,7 @@ networks.
 
 from importlib.metadata import version as pkg_version, PackageNotFoundError
 import pathlib
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 
 
 def get_version() -> str:

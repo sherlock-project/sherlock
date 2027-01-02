@@ -29,10 +29,10 @@ classifiers = [
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Security"
 ]
 homepage = "https://sherlockproject.xyz/"
@@ -43,22 +43,21 @@ repository = "https://github.com/sherlock-project/sherlock"
 "Bug Tracker" = "https://github.com/sherlock-project/sherlock/issues"
 
 [tool.poetry.dependencies]
-python = "^3.9"
+python = "^3.11"
 certifi = ">=2019.6.16"
 colorama = "^0.4.1"
 PySocks = "^1.7.0"
-requests = "^2.22.0"
-urllib3 = ">=1.26.0"
+requests = "^2.34.2"
+urllib3 = "^2.8.1"
 requests-futures = "^1.0.0"
 stem = "^1.8.0"
 pandas = ">=2.2.1,<4.0.0"
 openpyxl = "^3.0.10"
-tomli = { version = "^2.2.1", python = "<3.11" }
 
 [tool.poetry.group.dev.dependencies]
 jsonschema = "^4.0.0"
 rstr = "^3.2.2"
-pytest = "^8.4.2"
+pytest = "^9.2.0"
 pytest-xdist = "^3.8.0"
 
 
@@ -69,7 +68,7 @@ defusedxml = "^0.7.1"
 sherlock = 'sherlock_project.sherlock:main'
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 
 [tool.ruff.lint]
 # Preserve the pre-0.16 defaults rather than adopting new rules on upgrade.
