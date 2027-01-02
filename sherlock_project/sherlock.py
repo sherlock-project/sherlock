@@ -540,6 +540,7 @@ def _sherlock_queries(
             r'<h1>Just a moment...</h1>', # 2026-12-21 bot check page served with HTTP 200, Realmeye
             r'<title>Security Verification</title>', # 2026-12-21 bot check page served with HTTP 200, Apple Developer
             r'onload="onCaptchaScriptLoaded()"', # 2026-12-21 Yandex SmartCaptcha page served with HTTP 200, igromania
+            r'<title>Login • Instagram</title>', # 2027-01-02 login page served with HTTP 200 for every username, Instagram (#3491)
         ]
 
         WAFHitHeaders = {

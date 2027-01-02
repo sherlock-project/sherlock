@@ -35,7 +35,7 @@ class _FakeFuture:
         return self._response
 
 
-def _reddit_site():
+def _site(name):
     data_path = (
         Path(__file__).resolve().parent.parent
         / "sherlock_project"
@@ -44,7 +44,7 @@ def _reddit_site():
     )
     with data_path.open(encoding="utf-8") as f:
         sites_info = json.load(f)
-    return {"Reddit": sites_info["Reddit"]}
+    return {name: sites_info[name]}
 
 
 def _challenge_page():
@@ -52,17 +52,17 @@ def _challenge_page():
     return fixture.read_text(encoding="utf-8")
 
 
-def _query(monkeypatch, html, username):
+def _query(monkeypatch, html, username, site="Reddit"):
     def fake_get(self, *args, **kwargs):
         return _FakeFuture(_FakeResponse(html))
 
     monkeypatch.setattr(sherlock_mod.SherlockFuturesSession, "get", fake_get)
     result = sherlock_mod.sherlock(
         username=username,
-        site_data=_reddit_site(),
+        site_data=_site(site),
         query_notify=QueryNotify(),
     )
-    return result["Reddit"]["status"].status
+    return result[site]["status"].status
 
 
 def test_reddit_challenge_page_is_waf_for_unknown_username(monkeypatch):
@@ -92,4 +92,29 @@ def test_reddit_profile_page_is_still_claimed(monkeypatch):
     # challenge marker) must still be CLAIMED.
     html = "<html><body><h1>blue</h1><p>u/blue profile page</p></body></html>"
     status = _query(monkeypatch, html, "blue")
+    assert status is QueryStatus.CLAIMED
+
+
+def test_instagram_login_page_is_waf(monkeypatch):
+    # Regression test for #3491: Instagram redirects some IP addresses to its
+    # login page for every username, which used to be reported CLAIMED.
+    html = "<html><head><title>Login • Instagram</title></head></html>"
+    for username in ("instagram", "cho3655jwna389kv"):
+        status = _query(monkeypatch, html, username, site="Instagram")
+        assert status is QueryStatus.WAF
+
+
+def test_instagram_not_found_page_is_still_available(monkeypatch):
+    html = "<html><head><title>Instagram</title>\n</head></html>"
+    status = _query(monkeypatch, html, "cho3655jwna389kv", site="Instagram")
+    assert status is QueryStatus.AVAILABLE
+
+
+def test_instagram_profile_page_is_still_claimed(monkeypatch):
+    # The logo in a real profile page has an SVG title of its own.
+    html = (
+        "<html><head><title>Instagram (&#064;instagram) • Instagram photos and videos</title>\n"
+        "</head><body><svg><title>Instagram</title><path></path></svg></body></html>"
+    )
+    status = _query(monkeypatch, html, "instagram", site="Instagram")
     assert status is QueryStatus.CLAIMED
