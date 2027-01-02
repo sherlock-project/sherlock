@@ -2126,3 +2126,31 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Fanpop
+
+__2026-12-27 :__ Authentication wall: profile URLs redirect to the login page whether or not the username exists, so usernames that exist are reported as not found.
+
+```json
+  "Fanpop": {
+    "errorType": "response_url",
+    "errorUrl": "https://www.fanpop.com/",
+    "url": "https://www.fanpop.com/fans/{}",
+    "urlMain": "https://www.fanpop.com/",
+    "username_claimed": "blue"
+  },
+```
+
+## Ninja Kiwi
+
+__2026-12-27 :__ Profile pages are gone: profile URLs now return 301 to the home page, so usernames that exist are reported as not found.
+
+```json
+  "Ninja Kiwi": {
+    "errorType": "response_url",
+    "errorUrl": "https://ninjakiwi.com/profile/{}",
+    "url": "https://ninjakiwi.com/profile/{}",
+    "urlMain": "https://ninjakiwi.com/",
+    "username_claimed": "Kyruko"
+  },
+```

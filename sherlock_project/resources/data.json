@@ -1252,13 +1252,6 @@
     "urlProbe": "https://community.fandom.com/api.php?action=query&list=users&format=json&ususers={}",
     "username_claimed": "Jungypoo"
   },
-  "Fanpop": {
-    "errorType": "response_url",
-    "errorUrl": "https://www.fanpop.com/",
-    "url": "https://www.fanpop.com/fans/{}",
-    "urlMain": "https://www.fanpop.com/",
-    "username_claimed": "blue"
-  },
   "Filmow": {
     "errorType": "status_code",
     "url": "https://filmow.com/usuario/{}",
@@ -2171,13 +2164,6 @@
     "urlMain": "https://nightbot.tv/",
     "urlProbe": "https://api.nightbot.tv/1/channels/t/{}",
     "username_claimed": "green"
-  },
-  "Ninja Kiwi": {
-    "errorType": "response_url",
-    "errorUrl": "https://ninjakiwi.com/profile/{}",
-    "url": "https://ninjakiwi.com/profile/{}",
-    "urlMain": "https://ninjakiwi.com/",
-    "username_claimed": "Kyruko"
   },
   "NintendoLife": {
     "errorType": "status_code",
