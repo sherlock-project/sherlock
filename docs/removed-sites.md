@@ -2126,3 +2126,16 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## satsisRU
+
+__2027-01-02 :__ The domain is parked. Its certificate does not verify, and the parking page answers HTTP 200 for the claimed username and for a random one, so profiles cannot be checked (#3480).
+
+```json
+  "satsisRU": {
+    "errorType": "status_code",
+    "url": "https://satsis.info/user/{}",
+    "urlMain": "https://satsis.info/",
+    "username_claimed": "red"
+  },
+```
