@@ -2445,12 +2445,6 @@
     "urlProbe": "https://api.polarsteps.com/users/byusername/{}",
     "username_claimed": "james"
   },
-  "Polygon": {
-    "errorType": "status_code",
-    "url": "https://www.polygon.com/users/{}",
-    "urlMain": "https://www.polygon.com/",
-    "username_claimed": "swiftstickler"
-  },
   "Pornhub": {
     "errorType": "status_code",
     "isNSFW": true,
