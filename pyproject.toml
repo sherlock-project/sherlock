@@ -57,7 +57,7 @@ openpyxl = "^3.0.10"
 [tool.poetry.group.dev.dependencies]
 jsonschema = "^4.0.0"
 rstr = "^3.2.2"
-pytest = "^8.4.2"
+pytest = "^9.2.0"
 pytest-xdist = "^3.8.0"
 
 
