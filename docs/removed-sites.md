@@ -2126,3 +2126,59 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Trovo
+
+__2026-12-29 :__ Trovo ended live streaming on 2026-06-30, and trovo.live no longer resolves.
+
+```json
+  "Trovo": {
+    "errorMsg": "Uh Ohhh...",
+    "errorType": "message",
+    "url": "https://trovo.live/s/{}/",
+    "urlMain": "https://trovo.live",
+    "username_claimed": "Aimilios"
+  },
+```
+
+## HubPages
+
+__2026-12-29 :__ The site was wound down in 2026. hubpages.com now resolves only to private addresses (10.x.x.x), so it cannot be reached.
+
+```json
+  "HubPages": {
+    "errorType": "status_code",
+    "url": "https://hubpages.com/@{}",
+    "urlMain": "https://hubpages.com/",
+    "username_claimed": "blue"
+  },
+```
+
+## Motherless
+
+__2026-12-29 :__ The domain has been on registry hold (serverHold) since June 2026 and no longer resolves.
+
+```json
+  "Motherless": {
+    "errorMsg": "no longer a member",
+    "errorType": "message",
+    "isNSFW": true,
+    "url": "https://motherless.com/m/{}",
+    "urlMain": "https://motherless.com/",
+    "username_claimed": "hacker"
+  },
+```
+
+## BreachSta.rs Forum
+
+__2026-12-29 :__ The domain is no longer registered and does not resolve.
+
+```json
+  "BreachSta.rs Forum": {
+    "errorMsg": "<title>Error - BreachStars</title>",
+    "errorType": "message",
+    "url": "https://breachsta.rs/profile/{}",
+    "urlMain": "https://breachsta.rs/",
+    "username_claimed": "Sleepybubble"
+  },
+```

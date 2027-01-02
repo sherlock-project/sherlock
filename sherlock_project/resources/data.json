@@ -685,13 +685,6 @@
     "urlMain": "https://community.brave.com/",
     "username_claimed": "blue"
   },
-  "BreachSta.rs Forum": {
-    "errorMsg": "<title>Error - BreachStars</title>",
-    "errorType": "message",
-    "url": "https://breachsta.rs/profile/{}",
-    "urlMain": "https://breachsta.rs/",
-    "username_claimed": "Sleepybubble"
-  },
   "BugCrowd": {
     "errorType": "status_code",
     "url": "https://bugcrowd.com/{}",
@@ -1653,12 +1646,6 @@
     "urlMain": "https://houzz.com/",
     "username_claimed": "blue"
   },
-  "HubPages": {
-    "errorType": "status_code",
-    "url": "https://hubpages.com/@{}",
-    "urlMain": "https://hubpages.com/",
-    "username_claimed": "blue"
-  },
   "HudsonRock": {
     "errorMsg": "This username is not associated",
     "errorType": "message",
@@ -2064,14 +2051,6 @@
     "urlMain": "https://monkeytype.com/",
     "urlProbe": "https://api.monkeytype.com/users/{}/profile",
     "username_claimed": "Miodec"
-  },
-  "Motherless": {
-    "errorMsg": "no longer a member",
-    "errorType": "message",
-    "isNSFW": true,
-    "url": "https://motherless.com/m/{}",
-    "urlMain": "https://motherless.com/",
-    "username_claimed": "hacker"
   },
   "Motorradfrage": {
     "errorType": "status_code",
@@ -3107,13 +3086,6 @@
     "username_claimed": "xqc"
   },
 
-  "Trovo": {
-    "errorMsg": "Uh Ohhh...",
-    "errorType": "message",
-    "url": "https://trovo.live/s/{}/",
-    "urlMain": "https://trovo.live",
-    "username_claimed": "Aimilios"
-  },
   "Twitter": {
     "errorType": "status_code",
     "regexCheck": "^[a-zA-Z0-9_]{1,15}$",
