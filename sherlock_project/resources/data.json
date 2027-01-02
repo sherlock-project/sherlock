@@ -2649,13 +2649,12 @@
     "username_claimed": "John"
   },
   "RuneScape": {
-    "errorMsg": "{\"error\":\"NO_PROFILE\",\"loggedIn\":\"false\"}",
-    "errorType": "message",
+    "errorType": "status_code",
     "regexCheck": "^(?! )[\\w -]{1,12}(?<! )$",
-    "url": "https://apps.runescape.com/runemetrics/app/overview/player/{}",
+    "url": "https://rs.runescape.com/hiscores/player/{}",
     "urlMain": "https://www.runescape.com/",
-    "urlProbe": "https://apps.runescape.com/runemetrics/profile/profile?user={}",
-    "username_claimed": "L33"
+    "urlProbe": "https://secure.runescape.com/m=hiscore/index_lite.ws?player={}",
+    "username_claimed": "Zezima"
   },
   "Rutube": {
     "errorType": "status_code",
