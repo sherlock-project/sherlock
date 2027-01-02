@@ -3723,12 +3723,6 @@
     "urlMain": "https://prog.hu/",
     "username_claimed": "Sting"
   },
-  "satsisRU": {
-    "errorType": "status_code",
-    "url": "https://satsis.info/user/{}",
-    "urlMain": "https://satsis.info/",
-    "username_claimed": "red"
-  },
   "sessionize": {
     "errorType": "status_code",
     "url": "https://sessionize.com/{}",
