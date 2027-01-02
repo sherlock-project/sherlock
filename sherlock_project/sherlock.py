@@ -76,6 +76,10 @@ class SherlockFuturesSession(FuturesSession):
         """
         if hooks is None:
             hooks = {}
+        else:
+            # Copy caller-owned hooks so reusing a dict/list across requests
+            # does not prepend duplicate response_time hooks.
+            hooks = dict(hooks)
         total_elapsed = 0.0
 
         def response_time(resp, *args, **kwargs):
@@ -102,11 +106,10 @@ class SherlockFuturesSession(FuturesSession):
         # track any later hook's execution time.
         try:
             if isinstance(hooks["response"], list):
-                hooks["response"].insert(0, response_time)
+                hooks["response"] = [response_time, *hooks["response"]]
             elif isinstance(hooks["response"], tuple):
                 # Convert tuple to list and insert time measurement hook first.
-                hooks["response"] = list(hooks["response"])
-                hooks["response"].insert(0, response_time)
+                hooks["response"] = [response_time, *hooks["response"]]
             else:
                 # Must have previously contained a single hook function,
                 # so convert to list.

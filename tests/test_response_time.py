@@ -55,3 +55,22 @@ def test_response_time_includes_redirect_hops() -> None:
 
     assert response.url == "mock://site/final"
     assert 1.8 * DELAY <= response.elapsed <= 1.1 * wall_time, (response.elapsed, wall_time)
+
+
+def test_request_does_not_mutate_caller_hooks() -> None:
+    calls = []
+
+    def user_hook(resp, *args, **kwargs):
+        calls.append(resp.elapsed)
+
+    hooks = {"response": [user_hook]}
+    session = SherlockFuturesSession(max_workers=1)
+    session.mount("mock://", SlowAdapter())
+    first = session.get("mock://site/1", hooks=hooks).result()
+    second = session.get("mock://site/2", hooks=hooks).result()
+    session.close()
+
+    assert hooks["response"] == [user_hook]
+    assert len(calls) == 2
+    assert isinstance(first.elapsed, float)
+    assert isinstance(second.elapsed, float)
