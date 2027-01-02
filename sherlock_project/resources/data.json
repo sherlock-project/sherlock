@@ -3764,12 +3764,6 @@
     "urlMain": "https://www.tumblr.com/",
     "username_claimed": "goku"
   },
-  "uid": {
-    "errorType": "status_code",
-    "url": "https://uid.me/{}",
-    "urlMain": "https://uid.me/",
-    "username_claimed": "blue"
-  },
   "write.as": {
     "errorType": "status_code",
     "url": "https://write.as/{}",
