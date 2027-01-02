@@ -1836,14 +1836,6 @@
     "urlProbe": "https://kick.com/api/v2/channels/{}",
     "username_claimed": "blue"
   },
-  "Kik": {
-    "errorMsg": "The page you requested was not found",
-    "errorType": "message",
-    "url": "https://kik.me/{}",
-    "urlMain": "https://kik.me/",
-    "urlProbe": "https://ws2.kik.com/user/{}",
-    "username_claimed": "blue"
-  },
   "Kongregate": {
     "errorMsg": "User not found",
     "errorType": "message",
