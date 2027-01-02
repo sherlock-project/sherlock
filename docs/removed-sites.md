@@ -2126,3 +2126,14 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Envato Forum
+__2026-12-25 :__ The forum has closed. Every address on forums.envato.com, existing profile or not, redirects to the Envato author help center, so every username was reported as claimed.
+```json
+  "Envato Forum": {
+    "errorType": "status_code",
+    "url": "https://forums.envato.com/u/{}",
+    "urlMain": "https://forums.envato.com/",
+    "username_claimed": "enabled"
+  },
+```
