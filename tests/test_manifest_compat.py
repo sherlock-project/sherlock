@@ -87,3 +87,11 @@ def test_every_bundled_entry_is_usable():
     manifest.pop("$schema")
     problems = {name: sites._entry_problem(entry) for name, entry in manifest.items()}
     assert {name: problem for name, problem in problems.items() if problem} == {}
+
+
+def test_default_manifest_falls_back_to_bundled_on_non_object_json(monkeypatch):
+    """If the default remote manifest returns valid non-object JSON (e.g. []), fall back to bundled."""
+    from sherlock_project import sites
+    monkeypatch.setattr(sites, "_load_manifest_url", lambda url: ["unexpected", "list"])
+    info = sites.SitesInformation(honor_exclusions=False)
+    assert len(info) > 0

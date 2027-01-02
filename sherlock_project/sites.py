@@ -269,8 +269,11 @@ class SitesInformation:
         if data_file_path.lower().startswith(("http://", "https://")):
             try:
                 site_data = _load_manifest_url(data_file_path)
-                if isinstance(site_data, dict):
-                    site_data = _drop_unusable_entries(site_data)
+                if not isinstance(site_data, dict):
+                    raise ValueError(
+                        f"Problem parsing json contents at '{data_file_path}': expected a JSON object."
+                    )
+                site_data = _drop_unusable_entries(site_data)
             except (FileNotFoundError, ValueError) as error:
                 if not using_default_manifest:
                     raise
