@@ -2113,6 +2113,29 @@ __2026-12-01 :__ The site serves a Cloudflare Managed Challenge page (HTTP 403) 
   },
 ```
 
+## Apple Discussions
+__2026-12-23 :__ Apple closed its support forums on 2026-11-20 and every profile URL now redirects to support.apple.com, so all usernames are reported as claimed.
+```json
+  "Apple Discussions": {
+    "errorMsg": "Looking for something in Apple Support Communities?",
+    "errorType": "message",
+    "url": "https://discussions.apple.com/profile/{}",
+    "urlMain": "https://discussions.apple.com",
+    "username_claimed": "jason"
+  },
+```
+
+## authorSTREAM
+__2026-12-23 :__ The site is gone and the domain is for sale. Every URL returns the same HTTP 200 parking page, so all usernames are reported as claimed.
+```json
+  "authorSTREAM": {
+    "errorType": "status_code",
+    "url": "https://www.authorstream.com/{}/",
+    "urlMain": "https://www.authorstream.com/",
+    "username_claimed": "blue"
+  },
+```
+
 ## Splits.io
 
 __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so usernames that exist are reported as not found.
