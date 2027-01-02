@@ -1954,7 +1954,14 @@
     "username_claimed": "paulpfeister"
   },
   "Linktree": {
-    "errorMsg": "\"statusCode\":404",
+    "__comment__": "A profile is the Next.js route /[profile]; every other URL answers 200 as well, so the response body is matched instead. Besides the 404 page, the markers cover the marketing app (/_marketing/), the auth app (/universal-login/), the admin app (linktree-federation-host) and the \"Blocked Account\" page that reserved names are redirected to.",
+    "errorMsg": [
+      "\"statusCode\":404",
+      "/_marketing/",
+      "/universal-login/assets/",
+      "linktree-federation-host",
+      "Blocked Account"
+    ],
     "errorType": "message",
     "regexCheck": "^[\\w\\.]{2,30}$",
     "url": "https://linktr.ee/{}",
