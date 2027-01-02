@@ -2126,3 +2126,18 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Portfolium
+
+__2027-01-02 :__ The site has been retired. Every profile URL now redirects to
+https://portfolium.com/sunset.html ("Portfolium has been retired") with HTTP 200,
+for claimed and unclaimed usernames alike, so every username is reported as claimed.
+
+```json
+  "Portfolium": {
+    "errorType": "status_code",
+    "url": "https://portfolium.com/{}",
+    "urlMain": "https://portfolium.com/",
+    "username_claimed": "blue"
+  },
+```

@@ -4057,12 +4057,6 @@
     "urlMain": "https://www.podomatic.com/",
     "username_claimed": "blue"
   },
-  "Portfolium": {
-    "errorType": "status_code",
-    "url": "https://portfolium.com/{}",
-    "urlMain": "https://portfolium.com/",
-    "username_claimed": "blue"
-  },
   "Qiita": {
     "errorType": "status_code",
     "url": "https://qiita.com/{}",
