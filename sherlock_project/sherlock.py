@@ -653,9 +653,10 @@ def _sherlock_queries(
 
 
 def redact_proxy_credentials(proxy: str) -> str:
-    # Greedy match: everything up to the last "@" is credentials, so a
-    # password that itself contains "@" is not partly printed.
-    return re.sub(r"^((?:[A-Za-z][A-Za-z0-9+.-]*://)?).*@", r"\1***@", proxy)
+    # Match up to the last "@" in the authority (before any path, query, or
+    # fragment) so passwords containing "@" are fully redacted without
+    # consuming "@" characters later in the URL.
+    return re.sub(r"^((?:[A-Za-z][A-Za-z0-9+.-]*://)?)[^/?#]*@", r"\1***@", proxy)
 
 
 def timeout_check(value):
