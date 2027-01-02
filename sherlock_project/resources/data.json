@@ -784,12 +784,6 @@
     "urlMain": "https://cash.app",
     "username_claimed": "hotdiggitydog"
   },
-  "Championat": {
-    "errorType": "status_code",
-    "url": "https://www.championat.com/user/{}",
-    "urlMain": "https://www.championat.com/",
-    "username_claimed": "blue"
-  },
   "Chaos": {
     "errorType": "status_code",
     "url": "https://chaos.social/@{}",

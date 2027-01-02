@@ -2126,3 +2126,16 @@ __2026-12-26 :__ The site has shut down. Every profile URL now returns 404, so u
     "username_claimed": "cambosteve"
   },
 ```
+
+## Championat
+
+__2026-12-27 :__ Authentication wall: every profile URL returns HTTP 200 with a page that redirects to SberID login, whether or not the username exists.
+
+```json
+  "Championat": {
+    "errorType": "status_code",
+    "url": "https://www.championat.com/user/{}",
+    "urlMain": "https://www.championat.com/",
+    "username_claimed": "blue"
+  },
+```
