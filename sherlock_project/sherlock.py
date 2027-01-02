@@ -236,7 +236,7 @@ def merge_usernames(*groups):
 
 
 def multiple_usernames(username):
-    """replace the parameter with with symbols and return a list of usernames"""
+    """replace the parameter with symbols and return a list of usernames"""
     allUsernames = []
     for i in checksymbols:
         allUsernames.append(username.replace("{?}", i))
